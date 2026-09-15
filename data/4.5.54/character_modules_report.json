@@ -1,0 +1,880 @@
+{
+  "version": "4.5.54",
+  "characters": 98,
+  "promotion_stages": 686,
+  "skills": 790,
+  "skill_kinds": {
+    "basic_attack": 142,
+    "skill": 129,
+    "ultimate": 125,
+    "talent": 111,
+    "overworld_attack": 109,
+    "technique": 108,
+    "memosprite_skill": 30,
+    "memosprite_talent": 23,
+    "elation_skill": 10,
+    "unclassified": 3
+  },
+  "traces": 1970,
+  "trace_kinds": {
+    "skill_upgrade": 564,
+    "additional_ability": 324,
+    "stat_bonus": 1080,
+    "special_ability": 2
+  },
+  "trace_levels": 5578,
+  "eidolons": 648,
+  "memosprites": 8,
+  "enhanced_variants": 10,
+  "unique_mechanics": 2,
+  "multiple_skills_same_kind_groups": 71,
+  "multiple_skills_same_kind": [
+    {
+      "character_id": "1014",
+      "variant": "base",
+      "owner_id": "1014",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1014/skills/101401",
+        "1014/skills/101408"
+      ]
+    },
+    {
+      "character_id": "1015",
+      "variant": "base",
+      "owner_id": "1015",
+      "kind": "skill",
+      "skill_ids": [
+        "1015/skills/101502",
+        "1015/skills/101509"
+      ]
+    },
+    {
+      "character_id": "1109",
+      "variant": "base",
+      "owner_id": "1109",
+      "kind": "skill",
+      "skill_ids": [
+        "1109/skills/110902",
+        "1109/skills/110909"
+      ]
+    },
+    {
+      "character_id": "1111",
+      "variant": "base",
+      "owner_id": "1111",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1111/skills/111101",
+        "1111/skills/111108"
+      ]
+    },
+    {
+      "character_id": "1201",
+      "variant": "base",
+      "owner_id": "1201",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1201/skills/120101",
+        "1201/skills/120108"
+      ]
+    },
+    {
+      "character_id": "1205",
+      "variant": "base",
+      "owner_id": "1205",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1205/skills/120501",
+        "1205/skills/120508"
+      ]
+    },
+    {
+      "character_id": "1205",
+      "variant": "enhanced:1",
+      "owner_id": "1205",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1205/enhanced/1/skills/1120501",
+        "1205/enhanced/1/skills/1120508"
+      ]
+    },
+    {
+      "character_id": "1212",
+      "variant": "base",
+      "owner_id": "1212",
+      "kind": "skill",
+      "skill_ids": [
+        "1212/skills/121202",
+        "1212/skills/121209"
+      ]
+    },
+    {
+      "character_id": "1212",
+      "variant": "enhanced:1",
+      "owner_id": "1212",
+      "kind": "skill",
+      "skill_ids": [
+        "1212/enhanced/1/skills/1121202",
+        "1212/enhanced/1/skills/1121209"
+      ]
+    },
+    {
+      "character_id": "1213",
+      "variant": "base",
+      "owner_id": "1213",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1213/skills/121301",
+        "1213/skills/121308",
+        "1213/skills/121310",
+        "1213/skills/121312"
+      ]
+    },
+    {
+      "character_id": "1213",
+      "variant": "base",
+      "owner_id": "1213",
+      "kind": "skill",
+      "skill_ids": [
+        "1213/skills/121302",
+        "1213/skills/121309"
+      ]
+    },
+    {
+      "character_id": "1220",
+      "variant": "base",
+      "owner_id": "1220",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1220/skills/122003",
+        "1220/skills/122008",
+        "1220/skills/122009",
+        "1220/skills/122014"
+      ]
+    },
+    {
+      "character_id": "1224",
+      "variant": "base",
+      "owner_id": "1224",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1224/skills/122401",
+        "1224/skills/122408"
+      ]
+    },
+    {
+      "character_id": "1225",
+      "variant": "base",
+      "owner_id": "1225",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1225/skills/122501",
+        "1225/skills/122508"
+      ]
+    },
+    {
+      "character_id": "1301",
+      "variant": "base",
+      "owner_id": "1301",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1301/skills/130101",
+        "1301/skills/130108"
+      ]
+    },
+    {
+      "character_id": "1302",
+      "variant": "base",
+      "owner_id": "1302",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1302/skills/130203",
+        "1302/skills/130214"
+      ]
+    },
+    {
+      "character_id": "1308",
+      "variant": "base",
+      "owner_id": "1308",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1308/skills/130803",
+        "1308/skills/130814",
+        "1308/skills/130815",
+        "1308/skills/130816",
+        "1308/skills/130817"
+      ]
+    },
+    {
+      "character_id": "1310",
+      "variant": "base",
+      "owner_id": "1310",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1310/skills/131001",
+        "1310/skills/131008"
+      ]
+    },
+    {
+      "character_id": "1310",
+      "variant": "base",
+      "owner_id": "1310",
+      "kind": "skill",
+      "skill_ids": [
+        "1310/skills/131002",
+        "1310/skills/131009"
+      ]
+    },
+    {
+      "character_id": "1310",
+      "variant": "enhanced:1",
+      "owner_id": "1310",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1310/enhanced/1/skills/1131001",
+        "1310/enhanced/1/skills/1131008"
+      ]
+    },
+    {
+      "character_id": "1310",
+      "variant": "enhanced:1",
+      "owner_id": "1310",
+      "kind": "skill",
+      "skill_ids": [
+        "1310/enhanced/1/skills/1131002",
+        "1310/enhanced/1/skills/1131009"
+      ]
+    },
+    {
+      "character_id": "1315",
+      "variant": "base",
+      "owner_id": "1315",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1315/skills/131501",
+        "1315/skills/131508"
+      ]
+    },
+    {
+      "character_id": "1317",
+      "variant": "base",
+      "owner_id": "1317",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1317/skills/131701",
+        "1317/skills/131708",
+        "1317/skills/131710",
+        "1317/skills/131712",
+        "1317/skills/131718"
+      ]
+    },
+    {
+      "character_id": "1401",
+      "variant": "base",
+      "owner_id": "1401",
+      "kind": "skill",
+      "skill_ids": [
+        "1401/skills/140102",
+        "1401/skills/140109"
+      ]
+    },
+    {
+      "character_id": "1402",
+      "variant": "base",
+      "owner_id": "1402",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1402/skills/140201",
+        "1402/skills/140208"
+      ]
+    },
+    {
+      "character_id": "1402",
+      "variant": "base",
+      "owner_id": "1402",
+      "kind": "skill",
+      "skill_ids": [
+        "1402/skills/140202",
+        "1402/skills/140209"
+      ]
+    },
+    {
+      "character_id": "1402",
+      "variant": "base",
+      "owner_id": "1402/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1402/memosprite/skills/1140203",
+        "1402/memosprite/skills/1140205",
+        "1402/memosprite/skills/1140206"
+      ]
+    },
+    {
+      "character_id": "1404",
+      "variant": "base",
+      "owner_id": "1404",
+      "kind": "skill",
+      "skill_ids": [
+        "1404/skills/140402",
+        "1404/skills/140409",
+        "1404/skills/140411"
+      ]
+    },
+    {
+      "character_id": "1407",
+      "variant": "base",
+      "owner_id": "1407",
+      "kind": "skill",
+      "skill_ids": [
+        "1407/skills/140702",
+        "1407/skills/140709"
+      ]
+    },
+    {
+      "character_id": "1407",
+      "variant": "base",
+      "owner_id": "1407/memosprite",
+      "kind": "memosprite_skill",
+      "skill_ids": [
+        "1407/memosprite/skills/1140701",
+        "1407/memosprite/skills/1140702",
+        "1407/memosprite/skills/1140710",
+        "1407/memosprite/skills/1140711",
+        "1407/memosprite/skills/1140712"
+      ]
+    },
+    {
+      "character_id": "1407",
+      "variant": "base",
+      "owner_id": "1407/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1407/memosprite/skills/1140703",
+        "1407/memosprite/skills/1140705",
+        "1407/memosprite/skills/1140706"
+      ]
+    },
+    {
+      "character_id": "1408",
+      "variant": "base",
+      "owner_id": "1408",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1408/skills/140801",
+        "1408/skills/140808"
+      ]
+    },
+    {
+      "character_id": "1408",
+      "variant": "base",
+      "owner_id": "1408",
+      "kind": "skill",
+      "skill_ids": [
+        "1408/skills/140802",
+        "1408/skills/140809",
+        "1408/skills/140811"
+      ]
+    },
+    {
+      "character_id": "1408",
+      "variant": "base",
+      "owner_id": "1408",
+      "kind": "talent",
+      "skill_ids": [
+        "1408/skills/140804",
+        "1408/skills/140805"
+      ]
+    },
+    {
+      "character_id": "1409",
+      "variant": "base",
+      "owner_id": "1409/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1409/memosprite/skills/1140903",
+        "1409/memosprite/skills/1140905",
+        "1409/memosprite/skills/1140906"
+      ]
+    },
+    {
+      "character_id": "1413",
+      "variant": "base",
+      "owner_id": "1413",
+      "kind": "skill",
+      "skill_ids": [
+        "1413/skills/141302",
+        "1413/skills/141309"
+      ]
+    },
+    {
+      "character_id": "1413",
+      "variant": "base",
+      "owner_id": "1413/memosprite",
+      "kind": "memosprite_skill",
+      "skill_ids": [
+        "1413/memosprite/skills/1141301",
+        "1413/memosprite/skills/1141307"
+      ]
+    },
+    {
+      "character_id": "1413",
+      "variant": "base",
+      "owner_id": "1413/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1413/memosprite/skills/1141303",
+        "1413/memosprite/skills/1141305",
+        "1413/memosprite/skills/1141306"
+      ]
+    },
+    {
+      "character_id": "1415",
+      "variant": "base",
+      "owner_id": "1415",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1415/skills/141501",
+        "1415/skills/141508"
+      ]
+    },
+    {
+      "character_id": "1415",
+      "variant": "base",
+      "owner_id": "1415",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1415/skills/141503",
+        "1415/skills/141514"
+      ]
+    },
+    {
+      "character_id": "1415",
+      "variant": "base",
+      "owner_id": "1415",
+      "kind": "overworld_attack",
+      "skill_ids": [
+        "1415/skills/141506",
+        "1415/skills/141519"
+      ]
+    },
+    {
+      "character_id": "1415",
+      "variant": "base",
+      "owner_id": "1415/memosprite",
+      "kind": "memosprite_skill",
+      "skill_ids": [
+        "1415/memosprite/skills/1141501",
+        "1415/memosprite/skills/1141502",
+        "1415/memosprite/skills/1141513",
+        "1415/memosprite/skills/1141514",
+        "1415/memosprite/skills/1141515",
+        "1415/memosprite/skills/1141516",
+        "1415/memosprite/skills/1141517",
+        "1415/memosprite/skills/1141518",
+        "1415/memosprite/skills/1141519",
+        "1415/memosprite/skills/1141520",
+        "1415/memosprite/skills/1141521",
+        "1415/memosprite/skills/1141522",
+        "1415/memosprite/skills/1141523",
+        "1415/memosprite/skills/1141524",
+        "1415/memosprite/skills/1141525",
+        "1415/memosprite/skills/1141526"
+      ]
+    },
+    {
+      "character_id": "1415",
+      "variant": "base",
+      "owner_id": "1415/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1415/memosprite/skills/1141503",
+        "1415/memosprite/skills/1141505"
+      ]
+    },
+    {
+      "character_id": "1501",
+      "variant": "base",
+      "owner_id": "1501",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1501/skills/150101",
+        "1501/skills/150108",
+        "1501/skills/150110"
+      ]
+    },
+    {
+      "character_id": "1501",
+      "variant": "base",
+      "owner_id": "1501",
+      "kind": "skill",
+      "skill_ids": [
+        "1501/skills/150102",
+        "1501/skills/150109"
+      ]
+    },
+    {
+      "character_id": "1503",
+      "variant": "base",
+      "owner_id": "1503",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1503/skills/150301",
+        "1503/skills/150308",
+        "1503/skills/150310"
+      ]
+    },
+    {
+      "character_id": "1506",
+      "variant": "base",
+      "owner_id": "1506",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1506/skills/150601",
+        "1506/skills/150608",
+        "1506/skills/150610",
+        "1506/skills/150612",
+        "1506/skills/150618"
+      ]
+    },
+    {
+      "character_id": "1506",
+      "variant": "base",
+      "owner_id": "1506",
+      "kind": "elation_skill",
+      "skill_ids": [
+        "1506/skills/150620",
+        "1506/skills/150621"
+      ]
+    },
+    {
+      "character_id": "1507",
+      "variant": "base",
+      "owner_id": "1507",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "1507/skills/150701",
+        "1507/skills/150708"
+      ]
+    },
+    {
+      "character_id": "1507",
+      "variant": "base",
+      "owner_id": "1507",
+      "kind": "skill",
+      "skill_ids": [
+        "1507/skills/150702",
+        "1507/skills/150709"
+      ]
+    },
+    {
+      "character_id": "1507",
+      "variant": "base",
+      "owner_id": "1507",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1507/skills/150703",
+        "1507/skills/150714"
+      ]
+    },
+    {
+      "character_id": "1508",
+      "variant": "base",
+      "owner_id": "1508",
+      "kind": "skill",
+      "skill_ids": [
+        "1508/skills/150802",
+        "1508/skills/150809"
+      ]
+    },
+    {
+      "character_id": "1508",
+      "variant": "base",
+      "owner_id": "1508",
+      "kind": "talent",
+      "skill_ids": [
+        "1508/skills/150804",
+        "1508/skills/150805"
+      ]
+    },
+    {
+      "character_id": "1509",
+      "variant": "base",
+      "owner_id": "1509",
+      "kind": "skill",
+      "skill_ids": [
+        "1509/skills/150902",
+        "1509/skills/150909"
+      ]
+    },
+    {
+      "character_id": "1509",
+      "variant": "base",
+      "owner_id": "1509",
+      "kind": "talent",
+      "skill_ids": [
+        "1509/skills/150904",
+        "1509/skills/150905"
+      ]
+    },
+    {
+      "character_id": "1510",
+      "variant": "base",
+      "owner_id": "1510",
+      "kind": "ultimate",
+      "skill_ids": [
+        "1510/skills/151003",
+        "1510/skills/151008",
+        "1510/skills/151009",
+        "1510/skills/151014"
+      ]
+    },
+    {
+      "character_id": "1510",
+      "variant": "base",
+      "owner_id": "1510",
+      "kind": "unclassified",
+      "skill_ids": [
+        "1510/skills/151022",
+        "1510/skills/151025",
+        "1510/skills/151026"
+      ]
+    },
+    {
+      "character_id": "1512",
+      "variant": "base",
+      "owner_id": "1512/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "1512/memosprite/skills/1151203",
+        "1512/memosprite/skills/1151205",
+        "1512/memosprite/skills/1151206"
+      ]
+    },
+    {
+      "character_id": "1513",
+      "variant": "base",
+      "owner_id": "1513",
+      "kind": "elation_skill",
+      "skill_ids": [
+        "1513/skills/151320",
+        "1513/skills/151321"
+      ]
+    },
+    {
+      "character_id": "8001",
+      "variant": "base",
+      "owner_id": "8001",
+      "kind": "ultimate",
+      "skill_ids": [
+        "8001/skills/800103",
+        "8001/skills/800108",
+        "8001/skills/800109"
+      ]
+    },
+    {
+      "character_id": "8002",
+      "variant": "base",
+      "owner_id": "8002",
+      "kind": "ultimate",
+      "skill_ids": [
+        "8002/skills/800203",
+        "8002/skills/800208",
+        "8002/skills/800209"
+      ]
+    },
+    {
+      "character_id": "8003",
+      "variant": "base",
+      "owner_id": "8003",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "8003/skills/800301",
+        "8003/skills/800308"
+      ]
+    },
+    {
+      "character_id": "8004",
+      "variant": "base",
+      "owner_id": "8004",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "8004/skills/800401",
+        "8004/skills/800408"
+      ]
+    },
+    {
+      "character_id": "8007",
+      "variant": "base",
+      "owner_id": "8007",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "8007/skills/800701",
+        "8007/skills/800708"
+      ]
+    },
+    {
+      "character_id": "8007",
+      "variant": "base",
+      "owner_id": "8007",
+      "kind": "skill",
+      "skill_ids": [
+        "8007/skills/800702",
+        "8007/skills/800709"
+      ]
+    },
+    {
+      "character_id": "8007",
+      "variant": "base",
+      "owner_id": "8007/memosprite",
+      "kind": "memosprite_skill",
+      "skill_ids": [
+        "8007/memosprite/skills/1800701",
+        "8007/memosprite/skills/1800707"
+      ]
+    },
+    {
+      "character_id": "8007",
+      "variant": "base",
+      "owner_id": "8007/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "8007/memosprite/skills/1800703",
+        "8007/memosprite/skills/1800705",
+        "8007/memosprite/skills/1800706"
+      ]
+    },
+    {
+      "character_id": "8008",
+      "variant": "base",
+      "owner_id": "8008",
+      "kind": "basic_attack",
+      "skill_ids": [
+        "8008/skills/800801",
+        "8008/skills/800808"
+      ]
+    },
+    {
+      "character_id": "8008",
+      "variant": "base",
+      "owner_id": "8008",
+      "kind": "skill",
+      "skill_ids": [
+        "8008/skills/800802",
+        "8008/skills/800809"
+      ]
+    },
+    {
+      "character_id": "8008",
+      "variant": "base",
+      "owner_id": "8008/memosprite",
+      "kind": "memosprite_skill",
+      "skill_ids": [
+        "8008/memosprite/skills/1800701",
+        "8008/memosprite/skills/1800707"
+      ]
+    },
+    {
+      "character_id": "8008",
+      "variant": "base",
+      "owner_id": "8008/memosprite",
+      "kind": "memosprite_talent",
+      "skill_ids": [
+        "8008/memosprite/skills/1800703",
+        "8008/memosprite/skills/1800705",
+        "8008/memosprite/skills/1800706"
+      ]
+    }
+  ],
+  "metadata_presence": {
+    "sp_base": {
+      "20": 114,
+      "30": 108,
+      "5": 128,
+      "10": 25,
+      "null": 399,
+      "6": 6,
+      "35": 1,
+      "40": 3,
+      "2": 2,
+      "1": 1,
+      "18": 3
+    },
+    "bp_need": {
+      "-1": 675,
+      "1": 109,
+      "null": 3,
+      "2": 2,
+      "3": 1
+    },
+    "bp_add": {
+      "1": 123,
+      "null": 667
+    },
+    "show_stance_list": {
+      "[30,0,0]": 232,
+      "[0,0,0]": 286,
+      "[0,60,0]": 49,
+      "[60,0,0]": 58,
+      "[90,0,0]": 21,
+      "[60,0,30]": 33,
+      "[0,30,0]": 26,
+      "[60,0,60]": 9,
+      "[0,15,0]": 4,
+      "[60,120,0]": 1,
+      "[30,0,30]": 5,
+      "[15,0,0]": 10,
+      "[90,0,30]": 1,
+      "[120,0,60]": 1,
+      "[120,0,0]": 1,
+      "[30,0,15]": 9,
+      "[15,60,0]": 4,
+      "[10,0,0]": 1,
+      "[15,15,0]": 3,
+      "[45,0,0]": 2,
+      "[90,0,45]": 2,
+      "[6,0,0]": 1,
+      "[75,0,45]": 1,
+      "[9,0,0]": 1,
+      "[45,0,30]": 1,
+      "[90,0,60]": 3,
+      "[30,15,0]": 2,
+      "[10,60,0]": 1,
+      "[0,90,0]": 3,
+      "[90,60,0]": 2,
+      "[5,30,0]": 1,
+      "[5,20,0]": 1,
+      "[30,30,0]": 1,
+      "[15,30,0]": 7,
+      "[6,60,0]": 1,
+      "[6,120,0]": 1,
+      "[0,144,0]": 1,
+      "[0,6,0]": 1,
+      "[6,6,0]": 1,
+      "[12,0,0]": 1,
+      "[10,30,0]": 1
+    },
+    "elation_priority_value": {
+      "missing": 780,
+      "144": 1,
+      "116": 1,
+      "104": 1,
+      "146": 1,
+      "999": 2,
+      "156": 2,
+      "120": 2
+    },
+    "skill_combo_value_delta": {
+      "null": 653,
+      "10": 74,
+      "20": 29,
+      "30": 24,
+      "13": 1,
+      "27": 1,
+      "15": 4,
+      "28": 2,
+      "25": 1,
+      "17": 1
+    }
+  }
+}

@@ -1,0 +1,637 @@
+{
+  "schema_version": "0.2",
+  "name": "幕铃",
+  "fictional": true,
+  "element": "雷",
+  "path": "欢愉",
+  "design_note": "欢愉创作结构演示，含参演编号、零回点普攻和零耗点战技。欢愉伤害计算尚未实现。",
+  "skills": [
+    {
+      "id": "basic",
+      "name": "微光叩门",
+      "kind": "普攻",
+      "trigger": "on_cast",
+      "effects": [
+        {
+          "block": "damage",
+          "target": "enemy_single",
+          "ratio": 100,
+          "stat": "攻击力",
+          "element": "雷"
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 6,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation_number": null
+    },
+    {
+      "id": "skill",
+      "name": "借一盏春灯",
+      "kind": "战技",
+      "trigger": "on_cast",
+      "effects": [
+        {
+          "block": "heal",
+          "target": "ally_single",
+          "ratio": 12,
+          "stat": "生命上限",
+          "flat": 320
+        },
+        {
+          "block": "buff",
+          "target": "ally_single",
+          "attribute": "造成的伤害",
+          "amount": 20,
+          "duration": 2,
+          "clock": "target_turn_end",
+          "stacking": "refresh"
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 10,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": "本设计明确声明战技不消耗战技点。"
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation_number": null
+    },
+    {
+      "id": "ultimate",
+      "name": "长夜尽处",
+      "kind": "终结技",
+      "trigger": "on_cast",
+      "effects": [
+        {
+          "block": "damage",
+          "target": "enemy_all",
+          "ratio": 120,
+          "stat": "攻击力",
+          "element": "雷"
+        },
+        {
+          "block": "heal",
+          "target": "ally_all",
+          "ratio": 10,
+          "stat": "生命上限",
+          "flat": 260
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 10,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 5,
+        "cost": 120,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation_number": null
+    },
+    {
+      "id": "talent",
+      "name": "灯火回响",
+      "kind": "天赋",
+      "trigger": "after_self_heal",
+      "limit": {
+        "times": 1,
+        "window": "caster_turn"
+      },
+      "effects": [
+        {
+          "block": "energy",
+          "target": "self",
+          "amount": 5
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 10,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "none",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation_number": null
+    },
+    {
+      "id": "technique",
+      "name": "提灯候雪",
+      "kind": "秘技",
+      "trigger": "battle_start",
+      "effects": [
+        {
+          "block": "shield",
+          "target": "ally_all",
+          "ratio": 8,
+          "stat": "生命上限",
+          "flat": 150,
+          "duration": 2,
+          "clock": "target_turn_end",
+          "stacking": "replace"
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 10,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "none",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation_number": null
+    },
+    {
+      "id": "elation.show",
+      "name": "掌声借我一拍",
+      "kind": "欢愉技",
+      "trigger": "on_cast",
+      "effects": [
+        {
+          "block": "elation_damage",
+          "target": "enemy_all",
+          "ratio": 40,
+          "element": "雷"
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 10,
+      "form": {
+        "label": "基础",
+        "availability": "满足本技能的施放或触发条件",
+        "replaces": [],
+        "shares_level_with": null
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 5,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation_number": 128
+    },
+    {
+      "id": "basic.enhanced",
+      "name": "微光叩门",
+      "kind": "普攻",
+      "trigger": "on_cast",
+      "effects": [
+        {
+          "block": "damage",
+          "target": "enemy_single",
+          "ratio": 100,
+          "stat": "攻击力",
+          "element": "雷"
+        }
+      ],
+      "owner": "character",
+      "level": 1,
+      "max_level": 6,
+      "form": {
+        "label": "强化",
+        "availability": "仅结构演示：设计者启用强化形态时可用",
+        "replaces": [
+          "basic"
+        ],
+        "shares_level_with": "basic"
+      },
+      "term_refs": [],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "元数据仅表示技能固有产出；正文额外回能独立结算。"
+      },
+      "skill_points": {
+        "cost": 2,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation_number": null
+    }
+  ],
+  "rarity": 5,
+  "systems": [
+    "elation"
+  ],
+  "base_attributes": {
+    "level": 80,
+    "hp": 1240,
+    "attack": 540,
+    "defence": 510,
+    "speed": 103,
+    "crit_rate_pct": 5,
+    "crit_damage_pct": 50,
+    "aggro": 100,
+    "energy_max": 120,
+    "other": []
+  },
+  "terms": [],
+  "companions": [],
+  "traces": [
+    {
+      "id": "trace.ability1",
+      "name": "灯路·1",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "治疗量",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "kind": "extra_ability",
+      "unlock": {
+        "ascension": 2,
+        "character_level": 20,
+        "requires": []
+      }
+    },
+    {
+      "id": "trace.ability2",
+      "name": "灯路·2",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "效果抵抗",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "kind": "extra_ability",
+      "unlock": {
+        "ascension": 4,
+        "character_level": 40,
+        "requires": []
+      }
+    },
+    {
+      "id": "trace.ability3",
+      "name": "灯路·3",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "防御力",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "kind": "extra_ability",
+      "unlock": {
+        "ascension": 6,
+        "character_level": 60,
+        "requires": []
+      }
+    },
+    {
+      "id": "trace.hp",
+      "name": "生命强化",
+      "term_refs": [],
+      "rules": [],
+      "stat_bonuses": [
+        {
+          "property": "生命上限",
+          "value": 0.04,
+          "unit": "ratio"
+        }
+      ],
+      "skill_upgrades": [],
+      "kind": "stat_bonus",
+      "unlock": {
+        "ascension": 2,
+        "character_level": 20,
+        "requires": []
+      }
+    }
+  ],
+  "eidolons": [
+    {
+      "id": "eidolon.1",
+      "name": "星灯第1章",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "攻击力",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "rank": 1
+    },
+    {
+      "id": "eidolon.2",
+      "name": "星灯第2章",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "效果抵抗",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "rank": 2
+    },
+    {
+      "id": "eidolon.3",
+      "name": "星灯第3章",
+      "term_refs": [],
+      "rules": [],
+      "stat_bonuses": [],
+      "skill_upgrades": [
+        {
+          "skill_id": "ultimate",
+          "delta": 2,
+          "cap": 15
+        }
+      ],
+      "rank": 3
+    },
+    {
+      "id": "eidolon.4",
+      "name": "星灯第4章",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "防御力",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "rank": 4
+    },
+    {
+      "id": "eidolon.5",
+      "name": "星灯第5章",
+      "term_refs": [],
+      "rules": [],
+      "stat_bonuses": [],
+      "skill_upgrades": [
+        {
+          "skill_id": "skill",
+          "delta": 2,
+          "cap": 15
+        }
+      ],
+      "rank": 5
+    },
+    {
+      "id": "eidolon.6",
+      "name": "星灯第6章",
+      "term_refs": [],
+      "rules": [
+        {
+          "id": "enter",
+          "trigger": "battle_start",
+          "effects": [
+            {
+              "block": "buff",
+              "target": "ally_all",
+              "attribute": "造成的伤害",
+              "amount": 10,
+              "duration": 2,
+              "clock": "target_turn_end",
+              "stacking": "refresh"
+            }
+          ]
+        }
+      ],
+      "stat_bonuses": [],
+      "skill_upgrades": [],
+      "rank": 6
+    }
+  ]
+}

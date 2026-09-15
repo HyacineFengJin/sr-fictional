@@ -1,0 +1,285 @@
+{
+  "unresolved": [],
+  "aliases": {
+    "counter": [
+      "Counter"
+    ],
+    "base chance": [
+      "Base Chance"
+    ],
+    "additional dmg": [
+      "Additional DMG"
+    ],
+    "debuff": [
+      "Debuff"
+    ],
+    "res pen": [
+      "RES PEN"
+    ],
+    "fixed chance": [
+      "Fixed Chance"
+    ],
+    "follow-up atk": [
+      "Follow-Up ATK"
+    ],
+    "delay action": [
+      "Delay Action"
+    ],
+    "effect hit rate": [
+      "Effect Hit Rate"
+    ],
+    "downed state": [
+      "Downed State"
+    ],
+    "crowd control debuff": [
+      "Crowd Control debuff"
+    ],
+    "action advance": [
+      "Action Advance"
+    ],
+    "extra turn": [
+      "Extra Turn"
+    ],
+    "true dmg": [
+      "True DMG"
+    ],
+    "buff": [
+      "Buff"
+    ],
+    "weakness break state": [
+      "Weakness Break State"
+    ],
+    "distribute": [
+      "Distribute"
+    ],
+    "break dmg": [
+      "Break DMG"
+    ],
+    "departed": [
+      "Departed"
+    ],
+    "super break dmg": [
+      "Super Break DMG"
+    ],
+    "arcana": [
+      "Arcana"
+    ],
+    "joint attack": [
+      "Joint Attack"
+    ],
+    "summon memosprite": [
+      "Summon Memosprite"
+    ],
+    "territory": [
+      "Territory"
+    ],
+    "backup": [
+      "Backup"
+    ],
+    "khaslana's extra turn": [
+      "Khaslana's Extra Turn"
+    ],
+    "scourge": [
+      "Scourge"
+    ],
+    "continuous effect": [
+      "Continuous Effect"
+    ],
+    "coup de main": [
+      "Coup de Main"
+    ],
+    "chrysos heir": [
+      "Chrysos Heir"
+    ],
+    "out-of-bounds": [
+      "Out-of-Bounds"
+    ],
+    "punchline": [
+      "Punchline"
+    ],
+    "certified banger": [
+      "Certified Banger"
+    ],
+    "elation dmg": [
+      "Elation DMG"
+    ],
+    "aha": [
+      "Aha"
+    ],
+    "merrymake": [
+      "Merrymake"
+    ],
+    "repellency": [
+      "Repellency"
+    ],
+    "base res": [
+      "Base RES"
+    ],
+    "top loot box": [
+      "Top Loot Box"
+    ],
+    "energy regeneration rate": [
+      "Energy Regeneration Rate"
+    ],
+    "assist skill": [
+      "Assist Skill"
+    ],
+    "trailblaze companions": [
+      "Trailblaze Companions"
+    ],
+    "source energy": [
+      "Source Energy"
+    ],
+    "extra turns": [
+      "Extra Turn"
+    ],
+    "advanced forward": [
+      "Action Advance"
+    ],
+    "action": [
+      "Action Advance"
+    ],
+    "action advanced": [
+      "Action Advance"
+    ],
+    "action advances": [
+      "Action Advance"
+    ],
+    "advances the action": [
+      "Action Advance"
+    ],
+    "advances action": [
+      "Action Advance"
+    ],
+    "advances": [
+      "Action Advance"
+    ],
+    "advances the next action": [
+      "Action Advance"
+    ],
+    "advance castorice's action": [
+      "Action Advance"
+    ],
+    "advances its action": [
+      "Action Advance"
+    ],
+    "advance action": [
+      "Action Advance"
+    ],
+    "advances mydei's action": [
+      "Action Advance"
+    ],
+    "actions delayed": [
+      "Delay Action"
+    ],
+    "actions are delayed": [
+      "Delay Action"
+    ],
+    "delay all enemies' action": [
+      "Delay Action"
+    ],
+    "delay": [
+      "Delay Action"
+    ],
+    "delays the action": [
+      "Delay Action"
+    ],
+    "delaying their action": [
+      "Delay Action"
+    ],
+    "delayed": [
+      "Delay Action"
+    ],
+    "delays their action": [
+      "Delay Action"
+    ],
+    "action delayed": [
+      "Delay Action"
+    ],
+    "counters": [
+      "Counter"
+    ],
+    "counter(s)": [
+      "Counter"
+    ],
+    "follow-up atks": [
+      "Follow-Up ATK"
+    ],
+    "weakness broken": [
+      "Weakness Break State"
+    ],
+    "weakness break": [
+      "Weakness Break State"
+    ],
+    "break their weakness": [
+      "Weakness Break State"
+    ],
+    "weakness-broken": [
+      "Weakness Break State"
+    ],
+    "weakness broken state": [
+      "Weakness Break State"
+    ],
+    "knocked down": [
+      "Downed State"
+    ],
+    "downed": [
+      "Downed State"
+    ],
+    "buff(s)": [
+      "Buff"
+    ],
+    "buffs": [
+      "Buff"
+    ],
+    "debuff(s)": [
+      "Debuff"
+    ],
+    "debuffed": [
+      "Debuff"
+    ],
+    "debuffs": [
+      "Debuff"
+    ],
+    "crowd control debuffs": [
+      "Crowd Control debuff"
+    ],
+    "distributed": [
+      "Distribute"
+    ],
+    "depart": [
+      "Departed"
+    ],
+    "summons the memosprite": [
+      "Summon Memosprite"
+    ],
+    "summons memosprite": [
+      "Summon Memosprite"
+    ],
+    "joint atk": [
+      "Joint Attack"
+    ],
+    "continuous effects": [
+      "Continuous Effect"
+    ],
+    "aha's": [
+      "Aha"
+    ],
+    "punchline(s)": [
+      "Punchline"
+    ],
+    "khaslana's extra turn(s)": [
+      "Khaslana's Extra Turn"
+    ],
+    "khaslana's extra turns": [
+      "Khaslana's Extra Turn"
+    ],
+    "merrymakes": [
+      "Merrymake"
+    ],
+    "joint follow-up atk": [
+      "Joint Attack",
+      "Follow-Up ATK"
+    ]
+  }
+}

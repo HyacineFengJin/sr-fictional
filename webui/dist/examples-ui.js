@@ -1,0 +1,15 @@
+import {getLocale,t} from './i18n.js';
+import {esc} from './engine.js';
+const say=(zh,en)=>getLocale()==='en'?en:zh;
+export function initExamples({actions,action,icon,openDialog,modal,getCatalog}){
+ actions.examples=()=>{
+  const catalog=getCatalog(),lang=getLocale();
+  const cards=(catalog.showcase||[]).map((item,i)=>{
+   const draft=catalog.examples[item.id],copy=item[lang],references=copy.references||[];
+   return `<article class="example-design example-${item.family}"><div class="example-design-top"><span class="example-index">0${i+1}</span><span class="example-path">${icon(['sword','book','spark'][i])}${esc(t(draft.character.path))} · ${esc(t(draft.character.element))}</span></div><h3 data-user-text>${esc(draft.character.name)}</h3><p class="example-subtitle" data-user-text>${esc(copy.subtitle)}</p><div class="example-counts"><span>${draft.skills.length} ${say('技能形态','Ability Forms')}</span><span>${draft.customBlocks.length} ${say('可编辑积木','Editable Blocks')}</span></div><ol class="example-chain">${copy.chain.map(step=>`<li data-user-text>${esc(step)}</li>`).join('')}</ol><details class="example-innovation"><summary>${say('原创机制','Original Mechanic')}</summary><p data-user-text>${esc(copy.innovation)}</p></details><details class="example-sources"><summary>${say('设计参考','Design References')} <span>${references.length}</span></summary><p class="example-reference-note">${say('学习下列整套设计的结构；样例内容为虚构。','The kit structure draws on these references; this sample is fictional.')}</p>${references.map(r=>`<a href="https://hsr.nanoka.cc/character/${encodeURIComponent(r.id)}/" target="_blank" rel="noreferrer" data-user-text><strong>${esc(r.name)}</strong><span>${esc(r.lesson)}</span></a>`).join('')}</details><div class="example-load">${action('load-example',say('载入并拆解','Load & Take Apart')+' '+icon('box'),'btn',`data-example="${item.id}"`)}</div></article>`;
+  }).join('');
+  openDialog(say('角色设计样例','Character Design Studies'),`<div class="examples-intro"><div class="eyebrow">DESIGN ATELIER / 03 STUDIES</div><h3>${say('机制从这里，开始连锁。','Build the Chain. Make It Yours.')}</h3><p>${say('三条设计路线，完整技能、行迹、星魂与专有名词。每段都能拆开、复制，改成你自己的积木。','Three design directions with complete abilities, Traces, Eidolons and glossary entries. Take apart, copy and edit every block.')}</p><small>${say('载入会替换当前草稿，可撤销；三套均为虚构设计，未作战斗平衡验证。','Loading replaces the current draft and can be undone. These are fictional designs, without combat balance validation.')}</small></div><div class="example-design-grid">${cards}</div><details class="example-beginners"><summary>${say('入门结构样例','Starter Examples')}</summary><div>${[['xingzhu','基础技能与六个星魂','Basic abilities and six Eidolons'],['memory_demo','多忆灵技与倍率来源','Memosprite forms and scaling'],['elation_demo','欢愉技与战技点例外','Elation skills and SP exceptions']].map(([id,zh,en])=>`<article><strong data-user-text>${esc(catalog.examples[id].name)}</strong><p>${say(zh,en)}</p>${action('load-example',say('载入','Load'),'btn ghost',`data-example="${id}"`)}</article>`).join('')}</div></details>`);
+  modal.classList.add('examples-dialog');
+ };
+ modal.addEventListener('close',()=>modal.classList.remove('examples-dialog'));
+}

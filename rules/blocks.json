@@ -1,0 +1,70 @@
+{
+  "schema_version": "0.2",
+  "status": "small_curated_prototype",
+  "blocks": {
+    "elation_damage": {
+      "template": "对{target}造成{ratio}%的{element}属性欢愉伤害。",
+      "slots": ["target", "ratio", "element"],
+      "target_side": "enemy",
+      "sources": ["8009/skills/800920/desc"],
+      "design_note": "欢愉伤害倍率独立于攻击力倍率；这里只表达文案，不计算笑点、好活当赏和欢愉度对应的实际伤害。"
+    },
+    "damage": {
+      "template": "对{target}造成等同于{actor}{ratio}%{stat}的{element}属性伤害。",
+      "slots": ["target", "ratio", "stat", "element"],
+      "target_side": "enemy",
+      "sources": ["1202/skills/120201/desc", "1304/skills/130401/desc"]
+    },
+    "heal": {
+      "template": "为{target}回复等同于{actor}{ratio}%{stat}+{flat}的生命值。",
+      "slots": ["target", "ratio", "stat", "flat"],
+      "target_side": "ally",
+      "sources": ["1203/skills/120302/desc", "1503/skills/150302/desc"]
+    },
+    "shield": {
+      "template": "为{target}提供能够抵消等同于{actor}{ratio}%{stat}+{flat}伤害的护盾，持续{duration}回合{clock}。重复获得时{stacking}。",
+      "slots": ["target", "ratio", "stat", "flat", "duration", "clock", "stacking"],
+      "target_side": "ally",
+      "sources": ["1304/skills/130402/desc"],
+      "design_note": "叠加规则与计时归属是原型强制补充的设计字段，不代表来源技能原样语义。"
+    },
+    "buff": {
+      "template": "使{target}{attribute}提高{amount}%，持续{duration}回合{clock}。重复获得时{stacking}。",
+      "slots": ["target", "attribute", "amount", "duration", "clock", "stacking"],
+      "target_side": "ally",
+      "sources": ["1202/skills/120203/desc"],
+      "design_note": "泛化句型；目标属性、刷新方式与计时归属必须显式选择。"
+    },
+    "energy": {
+      "template": "为{target}恢复{amount}点能量。",
+      "slots": ["target", "amount"],
+      "target_side": "ally",
+      "sources": ["1202/skills/120203/desc", "1202/skills/120207/desc"]
+    }
+  },
+  "enums": {
+    "target": {
+      "enemy_single": "指定敌方单体",
+      "enemy_all": "敌方全体",
+      "ally_single": "指定我方单体",
+      "ally_all": "我方全体目标",
+      "self": "自身"
+    },
+    "stat": ["攻击力", "防御力", "生命上限"],
+    "element": ["物理", "火", "冰", "雷", "风", "量子", "虚数"],
+    "attribute": ["攻击力", "防御力", "造成的伤害", "暴击率", "暴击伤害", "效果抵抗", "治疗量"],
+    "clock": {
+      "target_turn_end": "（以受益目标回合结束为计时点）",
+      "caster_turn_end": "（以施放者回合结束为计时点）"
+    },
+    "stacking": {
+      "replace": "替换旧效果并刷新持续时间",
+      "refresh": "仅刷新持续时间，不叠加数值"
+    },
+    "trigger": {
+      "on_cast": "",
+      "battle_start": "进入战斗时，",
+      "after_self_heal": "自身施放技能的治疗效果结算后，"
+    }
+  }
+}

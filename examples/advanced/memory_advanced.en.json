@@ -1,0 +1,2934 @@
+{
+  "format": "starforge-workbench",
+  "version": 1,
+  "catalogVersion": "4.5.54",
+  "contentLocale": "en",
+  "character": {
+    "name": "Palimpsest",
+    "path": "记忆",
+    "element": "虚数",
+    "rarity": 5,
+    "stats": {
+      "level": 80,
+      "hp": 1397,
+      "attack": 446,
+      "defence": 582,
+      "speed": 104,
+      "crit_rate_pct": 5,
+      "crit_damage_pct": 50,
+      "aggro": 100,
+      "energy_max": 140,
+      "other": []
+    }
+  },
+  "skills": [
+    {
+      "id": "palimpsest.basic",
+      "name": "A Margin for the Passing Hours",
+      "kind": "普攻",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.basic",
+          "blockId": "palimpsest.block.basic",
+          "params": {
+            "ratio": 50
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 1,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.basic_enhanced",
+      "name": "Fold This Moment into Tomorrow",
+      "kind": "普攻",
+      "owner": "character",
+      "form": "Enhanced",
+      "availability": "While holding Reprise.",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.basic_enhanced_damage",
+          "blockId": "palimpsest.block.basic_enhanced_damage",
+          "params": {
+            "primary": 35,
+            "all": 25
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.basic_enhanced_reorder",
+          "blockId": "palimpsest.block.basic_enhanced_reorder",
+          "params": {
+            "fixed_1": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          },
+          {
+            "target": "all",
+            "amount": 5,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.skill",
+      "name": "Continue This Unspoken Passage",
+      "kind": "战技",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.skill_summon",
+          "blockId": "palimpsest.block.skill_summon",
+          "params": {
+            "heal": 60
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.skill_mark",
+          "blockId": "palimpsest.block.skill_mark",
+          "params": {
+            "buff": 30,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 1,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.ultimate",
+      "name": "Let the Unfinished Night Have Another Page",
+      "kind": "终结技",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.ultimate_state",
+          "blockId": "palimpsest.block.ultimate_state",
+          "params": {
+            "buff": 40,
+            "fixed_1": 100,
+            "fixed_2": 2,
+            "fixed_3": 2,
+            "fixed_4": 3,
+            "fixed_5": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.ultimate_advance",
+          "blockId": "palimpsest.block.ultimate_advance",
+          "params": {
+            "fixed_1": 100
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 5,
+        "cost": 140,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.talent",
+      "name": "Who Once Lingered Here",
+      "kind": "天赋",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.talent_stats",
+          "blockId": "palimpsest.block.talent_stats",
+          "params": {
+            "hp": 60,
+            "flat": 500,
+            "fixed_1": 140,
+            "fixed_2": 100
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.talent_record",
+          "blockId": "palimpsest.block.talent_record",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.talent_limits",
+          "blockId": "palimpsest.block.talent_limits",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.technique",
+      "name": "Before Farewell Arrives",
+      "kind": "秘技",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.technique",
+          "blockId": "palimpsest.block.technique",
+          "params": {
+            "fixed_1": 20,
+            "fixed_2": 1,
+            "fixed_3": 1,
+            "fixed_4": 6
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_fallback",
+      "name": "Gather the Unclaimed Words",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "Base",
+      "availability": "Used automatically when fewer than 3 Turnprints are held.",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_fallback",
+          "blockId": "palimpsest.block.memo_fallback",
+          "params": {
+            "ratio": 65
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_read",
+      "name": "Stitch the Scattered Pages into Stars",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "Base",
+      "availability": "Requires at least 3 Turnprints; used automatically while not holding Reprise.",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_read_consume",
+          "blockId": "palimpsest.block.memo_read_consume",
+          "params": {
+            "base": 40,
+            "per": 10,
+            "fixed_1": 3,
+            "fixed_2": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_first",
+          "blockId": "palimpsest.block.memo_read_first",
+          "params": {
+            "buff": 30,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_middle",
+          "blockId": "palimpsest.block.memo_read_middle",
+          "params": {
+            "vuln": 10,
+            "heal": 3,
+            "flat": 80,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_last",
+          "blockId": "palimpsest.block.memo_read_last",
+          "params": {
+            "energy": 6,
+            "advance": 15
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_forward",
+      "name": "From Yesterday, Toward Dawn",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "Enhanced · Forward",
+      "availability": "Requires at least 3 Turnprints; can be selected while holding Reprise.",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_forward_consume",
+          "blockId": "palimpsest.block.memo_forward_consume",
+          "params": {
+            "base": 60,
+            "per": 15,
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_first",
+          "blockId": "palimpsest.block.memo_forward_first",
+          "params": {
+            "buff": 45,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_middle",
+          "blockId": "palimpsest.block.memo_forward_middle",
+          "params": {
+            "vuln": 15,
+            "heal": 5,
+            "flat": 120,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_last",
+          "blockId": "palimpsest.block.memo_forward_last",
+          "params": {
+            "energy": 6,
+            "advance": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_reverse",
+      "name": "From Tomorrow, Across the Night",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "Enhanced · Reverse",
+      "availability": "Requires at least 3 Turnprints; can be selected while holding Reprise.",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_reverse_consume",
+          "blockId": "palimpsest.block.memo_reverse_consume",
+          "params": {
+            "base": 60,
+            "per": 15,
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_first",
+          "blockId": "palimpsest.block.memo_reverse_first",
+          "params": {
+            "buff": 45,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_middle",
+          "blockId": "palimpsest.block.memo_reverse_middle",
+          "params": {
+            "vuln": 15,
+            "heal": 5,
+            "flat": 120,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_last",
+          "blockId": "palimpsest.block.memo_reverse_last",
+          "params": {
+            "energy": 6,
+            "advance": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_dispatch",
+      "name": "Until the Full Stop Falls",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_dispatch",
+          "blockId": "palimpsest.block.memo_dispatch",
+          "params": {
+            "fixed_1": 3,
+            "fixed_2": 3,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_dispatch_limit",
+          "blockId": "palimpsest.block.memo_dispatch_limit",
+          "params": {
+            "fixed_1": 6,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_arrive",
+      "name": "The Story Still Wishes to Begin",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_arrive",
+          "blockId": "palimpsest.block.memo_arrive",
+          "params": {
+            "fixed_1": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 10,
+        "cost": 0,
+        "gain_basis": "first_summon_per_battle",
+        "recipient": "character",
+        "notes": "Only on the first summon of this battle; Energy is restored to Palimpsest."
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_depart",
+      "name": "Bring Back What Was Left Unsaid",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_depart",
+          "blockId": "palimpsest.block.memo_depart",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 25,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.reading_rules",
+      "name": "Order and Attribution",
+      "kind": "专属效果",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.reading_rules_attribution",
+          "blockId": "palimpsest.block.reading_rules_attribution",
+          "params": {},
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.reading_rules_resource",
+          "blockId": "palimpsest.block.reading_rules_resource",
+          "params": {},
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.reading_rules_refresh",
+          "blockId": "palimpsest.block.reading_rules_refresh",
+          "params": {
+            "fixed_1": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "layout": "exclusive-effect"
+    }
+  ],
+  "traces": [
+    {
+      "id": "palimpsest.trace_stats",
+      "name": "Stat Boosts",
+      "kind": "属性提升",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.stat_hp",
+          "blockId": "palimpsest.block.stat_hp",
+          "params": {
+            "value": 28
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.stat_speed",
+          "blockId": "palimpsest.block.stat_speed",
+          "params": {
+            "value": 9
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.stat_res",
+          "blockId": "palimpsest.block.stat_res",
+          "params": {
+            "value": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "stat_summary",
+      "layout": "stat-summary"
+    },
+    {
+      "id": "palimpsest.trace_a2",
+      "name": "Someone Kept the Blank Pages",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a2",
+          "blockId": "palimpsest.block.trace_a2",
+          "params": {
+            "fixed_1": 4,
+            "fixed_2": 120,
+            "fixed_3": 1,
+            "fixed_4": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "palimpsest.trace_a4",
+      "name": "More Than One Way to Arrive",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a4",
+          "blockId": "palimpsest.block.trace_a4",
+          "params": {
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "palimpsest.trace_a6",
+      "name": "The Wind Between the Lines Is Yours",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a6",
+          "blockId": "palimpsest.block.trace_a6",
+          "params": {
+            "fixed_1": 160,
+            "fixed_2": 20,
+            "fixed_3": 1,
+            "fixed_4": 1,
+            "fixed_5": 40
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    }
+  ],
+  "eidolons": [
+    {
+      "id": "palimpsest.eid1",
+      "name": "Not Every Road Home Leads to Yesterday",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid1",
+          "blockId": "palimpsest.block.eid1",
+          "params": {
+            "fixed_1": 12,
+            "fixed_2": 2,
+            "fixed_3": 1,
+            "fixed_4": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 1
+    },
+    {
+      "id": "palimpsest.eid2",
+      "name": "What Was Missed Can Still Begin",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid2",
+          "blockId": "palimpsest.block.eid2",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 2
+    },
+    {
+      "id": "palimpsest.eid3",
+      "name": "Listen, Stars Echo Behind the Paper",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid3",
+          "blockId": "palimpsest.block.eid3",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 15,
+            "fixed_3": 2,
+            "fixed_4": 15,
+            "fixed_5": 1,
+            "fixed_6": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 3
+    },
+    {
+      "id": "palimpsest.eid4",
+      "name": "May Every Line Find an Answer",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid4",
+          "blockId": "palimpsest.block.eid4",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 50,
+            "fixed_3": 8,
+            "fixed_4": 160
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 4
+    },
+    {
+      "id": "palimpsest.eid5",
+      "name": "Turn Again, to the Yet-Unnamed Page",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid5",
+          "blockId": "palimpsest.block.eid5",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 15,
+            "fixed_3": 1,
+            "fixed_4": 10,
+            "fixed_5": 1,
+            "fixed_6": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 5
+    },
+    {
+      "id": "palimpsest.eid6",
+      "name": "Tomorrow Need Not Repeat Yesterday",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "Base",
+      "availability": "",
+      "locale": "en",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid6",
+          "blockId": "palimpsest.block.eid6",
+          "params": {
+            "fixed_1": 20,
+            "fixed_2": 1,
+            "fixed_3": 90
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 6
+    }
+  ],
+  "terms": [
+    {
+      "id": "palimpsest.term.turnprint",
+      "name": "Turnprint",
+      "description": "Records the source identity and Edge/Soft type of one eligible ally ability use. Up to 6 can be held in recording order; a reading consumes the 3 oldest. It does not store DMG, multipliers, or ability effects. Folio’s reading is not another ability use by the source.",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.edge",
+      "name": "Edgeprint",
+      "description": "A Turnprint from an ability that attacked an enemy at least once. It remains an Edgeprint even if that ability also healed or shielded allies. As the middle Turnprint, it applies a DMG-taken increase to enemies.",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.soft",
+      "name": "Softprint",
+      "description": "A Turnprint from an ability that did not attack an enemy. As the middle Turnprint, it heals all allies. Passive healing, passive shields, and summon events attached to an ability cannot independently create extra Softprints.",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.leadin",
+      "name": "Lead-In",
+      "description": "Applied by the Skill to one ally character other than Palimpsest. Raises that character’s and their memosprite’s individual recording caps to 2 per Palimpsest turn interval. Lasts for 2 Palimpsest turns, only keeps the newest recipient, and does not reset recorded counts.",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.reprise",
+      "name": "Reprise",
+      "description": "Reading charges granted by the Ultimate: 2 stacks by default, lasting up to 3 Palimpsest turns. Each enhanced reading consumes 1 stack and may read the same 3 oldest Turnprints forward or backward. Ends when depleted, expired, or Folio disappears.",
+      "kind": "other",
+      "definition_status": "fictional"
+    }
+  ],
+  "companions": [
+    {
+      "id": "palimpsest.folio",
+      "name": "Folio",
+      "kind": "memosprite",
+      "attributes": {
+        "hp_formula": "60% of Palimpsest’s Max HP + 500; takes damage independently.",
+        "speed_formula": "Initial SPD: 140. Inherits 100% of the summoner’s ATK, DEF, CRIT Rate, and CRIT DMG.",
+        "duration": "Remains until its HP reaches 0 or Palimpsest is downed. All attacks scale with Palimpsest’s Max HP."
+      }
+    }
+  ],
+  "systems": [],
+  "customBlocks": [
+    {
+      "id": "palimpsest.block.basic",
+      "name": "Single-Target DMG",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Imaginary DMG equal to {ratio}% of {actor}’s Max HP to one designated enemy.",
+      "fields": {
+        "ratio": {
+          "label": "ratio",
+          "type": "number",
+          "default": 50,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 25.0,
+            "2": 30.0,
+            "3": 35.0,
+            "4": 40.0,
+            "5": 45.0,
+            "6": 50.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.basic_enhanced_damage",
+      "name": "Enhanced Basic ATK DMG",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Imaginary DMG equal to {primary}% of {actor}’s Max HP to one designated enemy, then Imaginary DMG equal to {all}% of {actor}’s Max HP to all enemies.",
+      "fields": {
+        "primary": {
+          "label": "primary",
+          "type": "number",
+          "default": 35,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 17.5,
+            "2": 21.0,
+            "3": 24.5,
+            "4": 28.0,
+            "5": 31.5,
+            "6": 35.0
+          }
+        },
+        "all": {
+          "label": "all",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 12.5,
+            "2": 15.0,
+            "3": 17.5,
+            "4": 20.0,
+            "5": 22.5,
+            "6": 25.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.basic_enhanced_reorder",
+      "name": "Reordering and Resource Exception",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After attacking, if any Turnprints are held, moves the newest {fixed_1} Turnprint to the front without changing the relative order of the others. This ability cannot recover Skill Points.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.skill_summon",
+      "name": "Summoning and Sustain",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Summons the memosprite Folio. If Folio is already on the field, restores HP to it equal to {heal}% of Folio’s Max HP.",
+      "fields": {
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 33.333,
+            "3": 36.667,
+            "4": 40.0,
+            "5": 43.333,
+            "6": 46.667,
+            "7": 50.0,
+            "8": 53.333,
+            "9": 56.667,
+            "10": 60.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.skill_mark",
+      "name": "Lead-In and Recipient Binding",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Grants Lead-In to one designated ally character other than Palimpsest and increases DMG dealt by that character and their memosprite by {buff}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of each of Palimpsest’s turns. Lead-In only applies to the most recent recipient.",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 16.667,
+            "3": 18.333,
+            "4": 20.0,
+            "5": 21.667,
+            "6": 23.333,
+            "7": 25.0,
+            "8": 26.667,
+            "9": 28.333,
+            "10": 30.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.ultimate_state",
+      "name": "Reprise Charges and Duration",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Summons the memosprite Folio. If Folio is already on the field, restores HP to it equal to {fixed_1}% of Folio’s Max HP. Palimpsest gains {fixed_2} stacks of Reprise, up to {fixed_3} stacks, for {fixed_4} turns. This duration decreases by {fixed_5} at the start of each of Palimpsest’s turns. Using this ability again resets the stacks and duration to their initial values instead of stacking them. While holding Reprise, enhances Basic ATK to Fold This Moment into Tomorrow and increases Folio’s DMG dealt by {buff}%.",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 20.0,
+            "2": 22.222,
+            "3": 24.444,
+            "4": 26.667,
+            "5": 28.889,
+            "6": 31.111,
+            "7": 33.333,
+            "8": 35.556,
+            "9": 37.778,
+            "10": 40.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.ultimate_advance",
+      "name": "Memosprite Action Advance",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Then advances Folio’s action by {fixed_1}%. Using the Ultimate does not generate Turnprints. If there are insufficient Turnprints, Folio still uses Gather the Unclaimed Words.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_stats",
+      "name": "Initial Memosprite Stats",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "The memosprite Folio initially has {fixed_1} SPD and Max HP equal to {hp}% of {actor}’s Max HP plus {flat}. It inherits {fixed_2}% of Palimpsest’s ATK, DEF, CRIT Rate, and CRIT DMG. All of Folio’s DMG scales with Palimpsest’s Max HP.",
+      "fields": {
+        "hp": {
+          "label": "hp",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": false
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 500,
+          "growsWithLevel": false
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 140,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_record",
+      "name": "Recording Actions",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "While Folio is on the field, after an ally character or memosprite other than Palimpsest or Folio uses an ability, gains {fixed_1} Turnprint that records the user’s identity, up to {fixed_2} Turnprints. If that ability attacked an enemy, it is recorded as an Edgeprint; otherwise, as a Softprint. Multiple attacks, healing instances, and attached effects from the same ability record only {fixed_3} Turnprint in total. A Joint ATK records only its initiator. Among summoned units, only memosprites can record independently. DoT, Additional DMG, passive healing, passive shields, and summon events attached to an ability do not independently record extra Turnprints. An actively used ability can still record a Softprint even if it only heals, shields, or summons.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_limits",
+      "name": "Per-Source Limits",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Each target can record up to {fixed_1} Turnprint between the starts of two consecutive Palimpsest turns. The same limit applies before her first turn in battle. For the character holding Lead-In and their memosprite, their individual limits increase to {fixed_2} Turnprints. Gaining, losing, or transferring Lead-In does not reset recorded counts. No Turnprint is recorded at the Turnprint cap, and that target’s recording allowance is not consumed.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.technique",
+      "name": "Opening Setup",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After using the Technique, at the start of the next battle, summons the memosprite Folio and regenerates {fixed_1} Energy for Palimpsest. The first time each ally character other than Palimpsest successfully records a Turnprint, records {fixed_2} additional Turnprint of the same identity and type. This extra recording can trigger up to {fixed_3} time per character per battle, does not consume the regular recording allowance, and is still limited by the {fixed_4}-Turnprint holding cap.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_fallback",
+      "name": "Attack Without a Passage",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Imaginary DMG equal to {ratio}% of {actor}’s Max HP to the enemy with the highest current HP. Does not consume Turnprints or Reprise. If multiple targets have the same HP, prioritizes the target last attacked by Palimpsest. If a tie remains, selects randomly.",
+      "fields": {
+        "ratio": {
+          "label": "ratio",
+          "type": "number",
+          "default": 65,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 32.5,
+            "2": 39.0,
+            "3": 45.5,
+            "4": 52.0,
+            "5": 58.5,
+            "6": 65.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_consume",
+      "name": "Consuming Turnprints and Counting Identities",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Removes and consumes the {fixed_1} oldest Turnprints and reads them in recording order as the first, middle, and last Turnprint. Deals Imaginary DMG to all enemies equal to ({base}% + {per}% × the number of distinct source identities among these Turnprints) of {actor}’s Max HP, counting up to {fixed_2} distinct identities.",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 20.0,
+            "2": 24.0,
+            "3": 28.0,
+            "4": 32.0,
+            "5": 36.0,
+            "6": 40.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 5.0,
+            "2": 6.0,
+            "3": 7.0,
+            "4": 8.0,
+            "5": 9.0,
+            "6": 10.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_first",
+      "name": "First Turnprint · Grant a Buff",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Increases CRIT DMG of the ally character associated with the first Turnprint and their memosprite by {buff}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of that character’s turns. Effects with the same name only refresh the duration.",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 18.0,
+            "3": 21.0,
+            "4": 24.0,
+            "5": 27.0,
+            "6": 30.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_middle",
+      "name": "Middle Turnprint · Edge or Soft Branch",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "If the middle Turnprint is an Edgeprint, increases DMG taken by all enemies by {vuln}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of each enemy’s turns. Effects with the same name only refresh the duration. If it is a Softprint, restores HP to all allies equal to {heal}% of {actor}’s Max HP plus {flat}.",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 5.0,
+            "2": 6.0,
+            "3": 7.0,
+            "4": 8.0,
+            "5": 9.0,
+            "6": 10.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 1.5,
+            "2": 1.8,
+            "3": 2.1,
+            "4": 2.4,
+            "5": 2.7,
+            "6": 3.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 80,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 40.0,
+            "2": 48.0,
+            "3": 56.0,
+            "4": 64.0,
+            "5": 72.0,
+            "6": 80.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_last",
+      "name": "Last Turnprint · Pass the Turn",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Regenerates a fixed {energy} Energy for the ally character associated with the last Turnprint and advances their action by {advance}%. Within the same use, the first and last Turnprint resolve separately even if associated with the same character. All Turnprints are consumed before dealing DMG or applying buffs. New Turnprints generated during resolution are not included in this resolution.",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_consume",
+      "name": "Consuming Turnprints and Counting Identities",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Removes and consumes the {fixed_1} oldest Turnprints and reads them in recording order as the first, middle, and last Turnprint. Also consumes {fixed_2} stack of Reprise. Deals Imaginary DMG to all enemies equal to ({base}% + {per}% × the number of distinct source identities among these Turnprints) of {actor}’s Max HP, counting up to {fixed_3} distinct identities.",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 36.0,
+            "3": 42.0,
+            "4": 48.0,
+            "5": 54.0,
+            "6": 60.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_first",
+      "name": "First Turnprint · Grant a Buff",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Increases CRIT DMG of the ally character associated with the first Turnprint and their memosprite by {buff}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of that character’s turns. Effects with the same name only refresh the duration.",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 45,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 22.5,
+            "2": 27.0,
+            "3": 31.5,
+            "4": 36.0,
+            "5": 40.5,
+            "6": 45.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_middle",
+      "name": "Middle Turnprint · Edge or Soft Branch",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "If the middle Turnprint is an Edgeprint, increases DMG taken by all enemies by {vuln}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of each enemy’s turns. Effects with the same name only refresh the duration. If it is a Softprint, restores HP to all allies equal to {heal}% of {actor}’s Max HP plus {flat}.",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 5,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 2.5,
+            "2": 3.0,
+            "3": 3.5,
+            "4": 4.0,
+            "5": 4.5,
+            "6": 5.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 60.0,
+            "2": 72.0,
+            "3": 84.0,
+            "4": 96.0,
+            "5": 108.0,
+            "6": 120.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_last",
+      "name": "Last Turnprint · Pass the Turn",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Regenerates a fixed {energy} Energy for the ally character associated with the last Turnprint and advances their action by {advance}%. Within the same use, the first and last Turnprint resolve separately even if associated with the same character. All Turnprints are consumed before dealing DMG or applying buffs. New Turnprints generated during resolution are not included in this resolution.",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_consume",
+      "name": "Consuming Turnprints and Counting Identities",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Removes and consumes the {fixed_1} oldest Turnprints and reads them in reverse recording order as the first, middle, and last Turnprint. Also consumes {fixed_2} stack of Reprise. Deals Imaginary DMG to all enemies equal to ({base}% + {per}% × the number of distinct source identities among these Turnprints) of {actor}’s Max HP, counting up to {fixed_3} distinct identities.",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 36.0,
+            "3": 42.0,
+            "4": 48.0,
+            "5": 54.0,
+            "6": 60.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_first",
+      "name": "First Turnprint · Grant a Buff",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Increases CRIT DMG of the ally character associated with the first Turnprint and their memosprite by {buff}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of that character’s turns. Effects with the same name only refresh the duration.",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 45,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 22.5,
+            "2": 27.0,
+            "3": 31.5,
+            "4": 36.0,
+            "5": 40.5,
+            "6": 45.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_middle",
+      "name": "Middle Turnprint · Edge or Soft Branch",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "If the middle Turnprint is an Edgeprint, increases DMG taken by all enemies by {vuln}% for {fixed_1} turns. This duration decreases by {fixed_2} at the start of each enemy’s turns. Effects with the same name only refresh the duration. If it is a Softprint, restores HP to all allies equal to {heal}% of {actor}’s Max HP plus {flat}.",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 5,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 2.5,
+            "2": 3.0,
+            "3": 3.5,
+            "4": 4.0,
+            "5": 4.5,
+            "6": 5.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 60.0,
+            "2": 72.0,
+            "3": 84.0,
+            "4": 96.0,
+            "5": 108.0,
+            "6": 120.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_last",
+      "name": "Last Turnprint · Pass the Turn",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Regenerates a fixed {energy} Energy for the ally character associated with the last Turnprint and advances their action by {advance}%. Within the same use, the first and last Turnprint resolve separately even if associated with the same character. All Turnprints are consumed before dealing DMG or applying buffs. New Turnprints generated during resolution are not included in this resolution.",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_dispatch",
+      "name": "Choosing a Reading",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "At the start of Folio’s turn, automatically uses Gather the Unclaimed Words if fewer than {fixed_1} Turnprints are held. With at least {fixed_2} Turnprints and no Reprise, automatically uses Stitch the Scattered Pages into Stars. With at least {fixed_3} Turnprints and Reprise, can choose between From Yesterday, Toward Dawn and From Tomorrow, Across the Night.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_dispatch_limit",
+      "name": "Full-Queue Action and Retrigger Limit",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When Turnprints reach {fixed_1}, Folio immediately takes action if not Crowd Controlled. If Crowd Controlled, this triggers after the Crowd Control is removed, provided {fixed_2} Turnprints are still held. This effect can trigger up to {fixed_3} time between the starts of two consecutive Palimpsest turns, with the same limit before her first turn. Its allowance is consumed immediately on activation. A trigger occurring during Folio’s ability waits until that ability ends and cannot add multiple pending actions.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_arrive",
+      "name": "On Summon",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When Folio is summoned for the first time in battle, regenerates {fixed_1} Energy for Palimpsest. Subsequent summons do not reset Turnprint recording allowances, the full-queue immediate-action allowance, or Eidolon trigger allowances.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_depart",
+      "name": "Disappearance and Cleanup",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When Folio disappears, removes all Reprise from Palimpsest, retains only the {fixed_1} newest Turnprints, and advances Palimpsest’s action by {fixed_2}%. This action advance can trigger up to {fixed_3} time between the starts of two consecutive Palimpsest turns, with the same limit before her first turn. When Palimpsest is downed, Folio disappears and all Turnprints and Lead-In are cleared. This does not trigger the action advance.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_attribution",
+      "name": "Identity and Recipient Mapping",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "A Turnprint’s source identity is fixed when recorded. A character and their memosprite count as distinct identities. For a first or last Turnprint from a memosprite, its associated character is that memosprite’s memomaster; for one from a character, it is that character. The mapping persists if the original memosprite disappears. If the associated character is downed or no longer in the ally team, skips their effects without transferring them. The middle Turnprint’s type and distinct-identity count still apply.",
+      "fields": {},
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_resource",
+      "name": "Independent Abilities and Resources",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Folio’s Memosprite Skills neither consume nor recover Skill Points and do not regenerate Energy for Palimpsest, except for fixed Energy regeneration explicitly stated in their text. Folio has no Energy meter. Neither Palimpsest’s nor Folio’s abilities generate Turnprints through this character’s Talent. Reading effects belong to Folio’s ability; the original source is not using an ability again.",
+      "fields": {},
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_refresh",
+      "name": "Same-Name Effects and State End",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Same-name buffs or debuffs granted by readings do not stack: retain the higher value and refresh the duration. After consuming the final {fixed_1} stack of Reprise, the current ability resolves in full, then the enhanced Basic ATK and Reprise DMG increase end. All remaining stacks are removed when the duration reaches zero. If no enemy can be attacked, a reading is not used and neither Turnprints nor Reprise are consumed.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_hp",
+      "name": "Max HP",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Max HP increases by {value}%.",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 28,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_speed",
+      "name": "SPD",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "SPD increases by {value}.",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 9,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_res",
+      "name": "Effect RES",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Effect RES increases by {value}%.",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a2",
+      "name": "Softprints and Sustain",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After Folio consumes a Softprint, restores HP to Folio equal to {fixed_1}% of Palimpsest’s Max HP plus {fixed_2}. This can trigger up to {fixed_3} time per reading. At the start of battle, advances Palimpsest’s action by {fixed_4}%.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a4",
+      "name": "A Passage of Distinct Voices",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When all {fixed_1} Turnprints consumed by a reading come from distinct identities, recovers {fixed_2} Skill Point for the team. This can trigger up to {fixed_3} time between the starts of two consecutive Palimpsest turns, with the same limit before her first turn.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a6",
+      "name": "SPD Conversion and Cap",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When Palimpsest’s SPD is at least {fixed_1}, increases Palimpsest’s and Folio’s CRIT Rate by {fixed_2}%. For each {fixed_3} point of SPD above this threshold, increases Folio’s DMG dealt by {fixed_4}%, up to {fixed_5}%.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 160,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid1",
+      "name": "Not Every Road Home Leads to Yesterday",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When Folio performs a reading, if the first and last Turnprints come from distinct identities, increases All-Type RES PEN of their associated characters and those characters’ memosprites by {fixed_1}% for {fixed_2} turns. The duration decreases by {fixed_3} at the start of each character’s turns. If both Turnprints are associated with the same character, applies the effect only {fixed_4} time.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 12,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid2",
+      "name": "What Was Missed Can Still Begin",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Increases the initial stacks and maximum stacks of Reprise by {fixed_1}. After each Ultimate, when the next enhanced reading finishes, returns its consumed middle Turnprint to the back of the queue. This return does not consume a source recording allowance, but is still limited by the {fixed_2}-Turnprint holding cap. Each Ultimate permits only {fixed_3} return. Consuming the returned Turnprint again does not trigger another return.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid3",
+      "name": "Listen, Stars Echo Behind the Paper",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Skill Lv. +{fixed_1}, up to a maximum of Lv. {fixed_2}. Talent Lv. +{fixed_3}, up to a maximum of Lv. {fixed_4}. Memosprite Talent Lv. +{fixed_5}, up to a maximum of Lv. {fixed_6}.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_6": {
+          "label": "fixed 6",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid4",
+      "name": "May Every Line Find an Answer",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Whenever Folio resolves a reading’s last Turnprint, additionally dispels {fixed_1} debuff from its associated character and their memosprite. If the associated character’s current HP is below {fixed_2}% of their Max HP, also restores HP to that character equal to {fixed_3}% of Palimpsest’s Max HP plus {fixed_4}.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 50,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 8,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 160,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid5",
+      "name": "Turn Again, to the Yet-Unnamed Page",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Ultimate Lv. +{fixed_1}, up to a maximum of Lv. {fixed_2}. Basic ATK Lv. +{fixed_3}, up to a maximum of Lv. {fixed_4}. Memosprite Skill Lv. +{fixed_5}, up to a maximum of Lv. {fixed_6}.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_6": {
+          "label": "fixed 6",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid6",
+      "name": "Tomorrow Need Not Repeat Yesterday",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "An enhanced reading’s middle Turnprint now triggers both the Edgeprint and Softprint effects. Folio’s DMG ignores {fixed_1}% of the enemy target’s DEF. After each Ultimate, the first reading completed by consuming the final {fixed_2} stack of Reprise additionally deals Imaginary Additional DMG equal to {fixed_3}% of Palimpsest’s Max HP to all enemies. This Additional DMG cannot trigger another reading, recording, or action advance.",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 90,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    }
+  ],
+  "overrides": {},
+  "activeCategory": "skills",
+  "activeId": "palimpsest.skill",
+  "designNotes": "Original mechanism example: Turnprints record action identities and order rather than replaying abilities. Values illustrate a complex mechanism chain and have not been combat-balanced. The default is no Eidolons; Eidolon entries describe unlockable effects."
+}

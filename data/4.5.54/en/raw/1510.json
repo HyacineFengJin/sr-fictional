@@ -1,0 +1,4274 @@
+{
+  "name": "Himeko • Nova",
+  "desc": "Some fight side by side, some keep watch. The Trailblaze is never a lonely voyage.\\nShe paints a trailblazing miracle. The silver rail stretches on, and the Nameless set sail once more, illuminating the galaxy's eternal night.\\nAt the end of the line, she looks back once again. The dream of setting forth has never run aground.",
+  "chara_info": {
+    "camp": null,
+    "va": {
+      "chinese": null,
+      "japanese": null,
+      "korean": null,
+      "english": null
+    },
+    "stories": {
+      "0": null,
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null
+    },
+    "voicelines": []
+  },
+  "rarity": "CombatPowerAvatarRarityType5",
+  "avatar_vo_tag": "himekonova",
+  "sp_need": 150,
+  "base_type": "Mage",
+  "damage_type": "Fire",
+  "ranks": {
+    "1": {
+      "id": 151001,
+      "name": "That Which We Stride Is the Trailblaze",
+      "desc": "The number of extra <u>Assist Skill</u> uses from Talent additionally increases by <unbreak>#4[i]</unbreak>. While in the \"Companion Protocol: Verdict\" state, reduces the number of Ultimate uses required to launch <u>Assist Skill</u> by <unbreak>#1[i]</unbreak>. While in the \"Companion Protocol: Decimation\" state, reduces the Charge required to launch <u>Assist Skill</u> by <unbreak>#2[i]</unbreak>. When Himeko • Nova launches <u>Assist Skill</u>, the number of extra DMG instances increases by <unbreak>#3[i]</unbreak>.",
+      "icon": "SkillIcon_1510_Rank1.png",
+      "param_list": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      }
+    },
+    "2": {
+      "id": 151002,
+      "name": "The Colors We Never Strike",
+      "desc": "The cap of Himeko • Nova's <u>Assist Skill</u> uses increases to 2, and the DMG dealt by Ultimate and <u>Assist Skill</u> becomes <unbreak>#1[i]%</unbreak> of their original DMG. During the \"Navigator's Semaphore\" state, at the start of each turn, additionally recovers 1 use of <u>Assist Skill</u> immediately. When a non-<u>Trailblaze Companions</u> character uses <u>Assist Skill</u>, the Trace \"Hark! The Express's Pulse Roars\" now also grants them 1 <u>extra turn</u>.",
+      "icon": "SkillIcon_1510_Rank2.png",
+      "param_list": [
+        1.3
+      ],
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        },
+        "10000031": {
+          "name": "Trailblaze Companions",
+          "desc": "Trailblazer, Himeko, Himeko • Nova, March 7th, Evernight, Dan Heng, Dan Heng • Imbibitor Lunae, Dan Heng • Permansor Terrae, Welt, Sunday.",
+          "param": []
+        }
+      }
+    },
+    "3": {
+      "id": 151003,
+      "name": "We Who Are Starborn Muse Starward",
+      "desc": "Ultimate Lv. +2, up to a maximum of Lv. <unbreak>15</unbreak>.\\nBasic ATK Lv. +1, up to a maximum of Lv. <unbreak>10</unbreak>.",
+      "icon": "SkillIcon_1510_Ultra.png",
+      "param_list": [],
+      "extra": {}
+    },
+    "4": {
+      "id": 151004,
+      "name": "Let No Skyward Hand Stay Unheld",
+      "desc": "When using <u>Assist Skill</u> via the Talent \"Of Fire and Far Faring,\" the All-Type RES PEN boost now applies to all allies. And when Himeko • Nova gains this effect, her All-Type RES PEN additionally increases by <unbreak>#1[i]%</unbreak>.",
+      "icon": "SkillIcon_1510_Rank4.png",
+      "param_list": [
+        0.1
+      ],
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      }
+    },
+    "5": {
+      "id": 151005,
+      "name": "To Cross the Cosmos and Beyond",
+      "desc": "Skill Lv. +2, up to a maximum of Lv. <unbreak>15</unbreak>.\\nTalent Lv. +2, up to a maximum of Lv. <unbreak>15</unbreak>.",
+      "icon": "SkillIcon_1510_BP.png",
+      "param_list": [],
+      "extra": {}
+    },
+    "6": {
+      "id": 151006,
+      "name": "Ours Is the Oath to Sail Starward",
+      "desc": "Himeko • Nova's Fire <u>RES PEN</u> increases by <unbreak>#1[i]%</unbreak>. The cap of <u>\"Source Energy\"</u> increases to <unbreak>#2[i]</unbreak>. When an ally uses or launches <u>Assist Skill</u>, DMG dealt by <u>Assist Skill</u> increases by <unbreak>#3[i]%</unbreak>, and Himeko • Nova gains 1 <u>\"Source Energy.\"</u> When launching \"Hyperluminal Particle Beam\" during Ultimate, additionally gains 1 <u>\"Source Energy\"</u>. When launching \"Orbital Annihilation Pulse,\" if the current <u>\"Source Energy\"</u> is <unbreak>#4[i]</unbreak> or more, additionally deals 1 instance of Fire DMG to all enemies, equal to <unbreak>#5[i]%</unbreak> of Himeko • Nova's ATK.",
+      "icon": "SkillIcon_1510_Rank6.png",
+      "param_list": [
+        0.2,
+        6,
+        0.75,
+        6,
+        1.6
+      ],
+      "extra": {
+        "30000005": {
+          "name": "RES PEN",
+          "desc": "When dealing DMG, ignore a part of the enemy target's resistance to the corresponding damage type.",
+          "param": []
+        },
+        "10015101": {
+          "name": "Source Energy",
+          "desc": "Charge exclusive to the Starblazer.",
+          "param": []
+        },
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      }
+    }
+  },
+  "skills": {
+    "151001": {
+      "id": 151001,
+      "name": "Enkindle the First Lodestar",
+      "desc": "Deals Fire DMG equal to <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> of Himeko • Nova's ATK to one enemy.",
+      "simple_desc": "Deals minor Fire DMG to one enemy.",
+      "type": "Normal",
+      "type_name": "Basic ATK",
+      "tag": "SingleAttack",
+      "sp_base": 20,
+      "bp_need": -1,
+      "bp_add": 1,
+      "show_stance_list": [
+        30,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {},
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.5
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.6
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.7
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.8
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.9
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            1
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            1.1
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            1.2
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            1.3
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            1.4
+          ]
+        }
+      }
+    },
+    "151002": {
+      "id": 151002,
+      "name": "Upraise the Vanward Cresset",
+      "desc": "After using Skill, immediately recovers all <u>Assist Skill</u> uses. Himeko • Nova gains \"Navigator's Semaphore,\" lasting for <unbreak>#2[i]</unbreak> turn(s). This duration decreases by 1 at the start of Himeko • Nova's every turn. When Himeko • Nova has \"Navigator's Semaphore,\" DMG dealt by all allies increases by <color=#f29e38ff><unbreak>#1[i]%</unbreak></color>. At the start of every turn, immediately recovers 1 <u>Assist Skill</u> use.",
+      "simple_desc": "After using Skill, immediately recovers all <u>Assist Skill</u> uses. Himeko • Nova gains \"Navigator's Semaphore.\" When Himeko • Nova has \"Navigator's Semaphore,\" DMG dealt increases. At the start of every turn, immediately regains 1 <u>Assist Skill</u> use.",
+      "type": "BPSkill",
+      "type_name": "Skill",
+      "tag": "Support",
+      "sp_base": 30,
+      "bp_need": 1,
+      "bp_add": null,
+      "show_stance_list": [
+        0,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.1,
+            3
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.11,
+            3
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.12,
+            3
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.13,
+            3
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.14,
+            3
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            0.15,
+            3
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            0.1625,
+            3
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            0.175,
+            3
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            0.1875,
+            3
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            0.2,
+            3
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            0.21,
+            3
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            0.22,
+            3
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            0.23,
+            3
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            0.24,
+            3
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            0.25,
+            3
+          ]
+        }
+      }
+    },
+    "151003": {
+      "id": 151003,
+      "name": "We, Too, Stride the Stars",
+      "desc": "Immediately takes control of \"Starblazer.\" \"Starblazer\" can launch \"Hyperluminal Particle Beam\" against enemies 6 times, or consume <u>\"Source Energy\"</u> to launch \"Orbital Annihilation Pulse,\" dealing Fire DMG up to <color=#f29e38ff><unbreak>#9[i]%</unbreak></color> of Himeko • Nova's ATK to one designated enemy, and Fire DMG up to <color=#f29e38ff><unbreak>#10[i]%</unbreak></color> of Himeko • Nova's ATK to other targets.\\nWhen the uses of \"Hyperluminal Particle Beam\" are depleted, automatically launches \"Orbital Annihilation Pulse,\" followed by Final Hit, dealing <unbreak>#6[i]</unbreak> instance(s) of DMG, with each instance dealing Fire DMG equal to <color=#f29e38ff><unbreak>#7[i]%</unbreak></color> of Himeko • Nova's ATK to one random enemy.\\nWhen \"Hyperluminal Particle Beam\" or \"Orbital Annihilation Pulse\" deals fatal damage to all enemies on the field, or when enemy HP can no longer be reduced, immediately launches Final Hit.",
+      "simple_desc": "During the Ultimate, can launch \"Hyperluminal Particle Beam\" or \"Orbital Annihilation Pulse\" on all enemies. At the end, deals Fire DMG to <color=#f29e38ff><unbreak>#6[i]</unbreak></color> random single enemies.",
+      "type": "Ultra",
+      "type_name": "Ultimate",
+      "tag": "AoEAttack",
+      "sp_base": 5,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        0,
+        144,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10015101": {
+          "name": "Source Energy",
+          "desc": "Charge exclusive to the Starblazer.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.16,
+            1,
+            0.1,
+            1,
+            0.15,
+            3,
+            0.4,
+            3,
+            3.81,
+            1.26
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.176,
+            1,
+            0.11,
+            1,
+            0.165,
+            3,
+            0.44,
+            3,
+            4.191,
+            1.386
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.192,
+            1,
+            0.12,
+            1,
+            0.18,
+            3,
+            0.48,
+            3,
+            4.572,
+            1.512
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.208,
+            1,
+            0.13,
+            1,
+            0.195,
+            3,
+            0.52,
+            3,
+            4.953,
+            1.638
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.224,
+            1,
+            0.14,
+            1,
+            0.21,
+            3,
+            0.56,
+            3,
+            5.334,
+            1.764
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            0.24,
+            1,
+            0.15,
+            1,
+            0.225,
+            3,
+            0.6,
+            3,
+            5.715,
+            1.89
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            0.26,
+            1,
+            0.1625,
+            1,
+            0.24375,
+            3,
+            0.65,
+            3,
+            6.19125,
+            2.0475
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            0.28,
+            1,
+            0.175,
+            1,
+            0.2625,
+            3,
+            0.7,
+            3,
+            6.6675,
+            2.205
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            0.3,
+            1,
+            0.1875,
+            1,
+            0.28125,
+            3,
+            0.75,
+            3,
+            7.14375,
+            2.3625
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            0.32,
+            1,
+            0.2,
+            1,
+            0.3,
+            3,
+            0.8,
+            3,
+            7.62,
+            2.52
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            0.336,
+            1,
+            0.21,
+            1,
+            0.315,
+            3,
+            0.84,
+            3,
+            8.001,
+            2.646
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            0.352,
+            1,
+            0.22,
+            1,
+            0.33,
+            3,
+            0.88,
+            3,
+            8.382,
+            2.772
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            0.368,
+            1,
+            0.23,
+            1,
+            0.345,
+            3,
+            0.92,
+            3,
+            8.763,
+            2.898
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            0.384,
+            1,
+            0.24,
+            1,
+            0.36,
+            3,
+            0.96,
+            3,
+            9.144,
+            3.024
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            0.4,
+            1,
+            0.25,
+            1,
+            0.375,
+            3,
+            1,
+            3,
+            9.525,
+            3.15
+          ]
+        }
+      }
+    },
+    "151004": {
+      "id": 151004,
+      "name": "Of Fire and Far Faring",
+      "desc": "While Himeko • Nova is on the field, immediately deploys the <u>Territory</u> \"Starblazer Visioscape,\" summoning \"Starblazer\" to the field and granting all ally characters 1 <u>Assist Skill</u> use. Ally characters can use <u>Assist Skill</u> to call upon \"Starblazer\" to attack enemies.\\nUsing <u>Assist Skill</u> is considered as Himeko • Nova using her Skill. Himeko • Nova gains <color=#f29e38ff><unbreak>#2[i]%</unbreak></color> increased All-Type <u>RES PEN</u> and <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> increased CRIT DMG. When attacking, can ignore Weakness Types to reduce enemy Toughness. When breaking Weakness, triggers the Fire Weakness Break effect.\\nWhen ally characters other than Himeko • Nova use their <u>Assist Skill</u>, regenerates <unbreak>#3[i]</unbreak> Energy for them.",
+      "simple_desc": "When Himeko • Nova is on the field, deploys a <u>Territory</u>, granting all ally characters <u>Assist Skill</u>. When an ally character uses <u>Assist Skill</u>, Himeko • Nova gains increased All-Type <u>RES PEN</u> and increased CRIT DMG. When attacking, ignores Weakness Types to reduce Toughness.\\nWhen ally characters other than Himeko • Nova use <u>Assist Skill</u>, regenerates Energy for them.",
+      "type": null,
+      "type_name": "Talent",
+      "tag": "Enhance",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        0,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10000020": {
+          "name": "Territory",
+          "desc": "Territory effects are unique in the battle. While it exists, other abilities with Territory effects cannot be used.",
+          "param": []
+        },
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        },
+        "30000005": {
+          "name": "RES PEN",
+          "desc": "When dealing DMG, ignore a part of the enemy target's resistance to the corresponding damage type.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.4,
+            0.1,
+            4
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.44,
+            0.11,
+            4
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.48,
+            0.12,
+            4
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.52,
+            0.13,
+            4
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.56,
+            0.14,
+            4
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            0.6,
+            0.15,
+            4
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            0.65,
+            0.1625,
+            4
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            0.7,
+            0.175,
+            4
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            0.75,
+            0.1875,
+            4
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            0.8,
+            0.2,
+            4
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            0.84,
+            0.21,
+            4
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            0.88,
+            0.22,
+            4
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            0.92,
+            0.23,
+            4
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            0.96,
+            0.24,
+            4
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            1,
+            0.25,
+            4
+          ]
+        }
+      }
+    },
+    "151006": {
+      "id": 151006,
+      "name": "Attack",
+      "desc": "Attacks an enemy, and after entering combat, reduces their Toughness of the corresponding Type.",
+      "simple_desc": null,
+      "type": "MazeNormal",
+      "type_name": null,
+      "tag": "MazeAttack",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        30,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {},
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": []
+        }
+      }
+    },
+    "151007": {
+      "id": 151007,
+      "name": "Starcharter Cruise",
+      "desc": "When Himeko • Nova is in the team, increases the max Technique Points by 3.\\nAfter using Technique, enters the \"Cruise\" state for <unbreak>#1[i]</unbreak> seconds. Actively using the Technique consumes 2 Technique Points and immediately attacks all enemies within a certain range. After entering combat, immediately uses Skill 1 time at the start of each wave.\\nIf attacking a Normal Enemy, immediately defeats them without entering combat. No Technique Points are consumed if no enemies are hit.",
+      "simple_desc": "Increases the <color=#f29e38ff>max Technique Points</color> by 3. After actively using Technique, enters the \"Cruise\" state and consumes 2 Technique Points to attack all enemies within a certain range. After entering combat, uses Skill 1 time at the start of each wave.\\nIf attacking a Normal Enemy, <color=#f29e38ff>immediately defeats them</color> without entering combat. No Technique Points are consumed if no enemies are hit.",
+      "type": "Maze",
+      "type_name": "Technique",
+      "tag": "Enhance",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        0,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {},
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            30
+          ]
+        }
+      }
+    },
+    "151008": {
+      "id": 151008,
+      "name": "Hyperluminal Particle Beam",
+      "desc": "Deals Fire DMG equal to <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> of Himeko • Nova's ATK to all enemies and gains <unbreak>#2[i]</unbreak> point(s) of <u>\"Source Energy.\"</u> A maximum of <unbreak>#3[i]</unbreak> <u>\"Source Energy\"</u> can be held.",
+      "simple_desc": "Deals minor Fire DMG to all enemies. Gains <color=#f29e38ff><unbreak>#2[i]</unbreak></color> point(s) of <u>\"Source Energy.\"</u> A maximum of <color=#f29e38ff><unbreak>#3[i]</unbreak></color> <u>\"Source Energy\"</u> can be held.",
+      "type": "Ultra",
+      "type_name": "Ultimate",
+      "tag": "AoEAttack",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        0,
+        6,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10015101": {
+          "name": "Source Energy",
+          "desc": "Charge exclusive to the Starblazer.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.16,
+            1,
+            3
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.176,
+            1,
+            3
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.192,
+            1,
+            3
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.208,
+            1,
+            3
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.224,
+            1,
+            3
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            0.24,
+            1,
+            3
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            0.26,
+            1,
+            3
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            0.28,
+            1,
+            3
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            0.3,
+            1,
+            3
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            0.32,
+            1,
+            3
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            0.336,
+            1,
+            3
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            0.352,
+            1,
+            3
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            0.368,
+            1,
+            3
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            0.384,
+            1,
+            3
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            0.4,
+            1,
+            3
+          ]
+        }
+      }
+    },
+    "151009": {
+      "id": 151009,
+      "name": "Orbital Annihilation Pulse",
+      "desc": "Consumes 1 point of <u>\"Source Energy\"</u> to deal Fire DMG equal to <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> of Himeko • Nova's ATK to all enemies. When the current <u>\"Source Energy\"</u> is more than 1, for every <unbreak>#2[i]</unbreak> point(s) of <u>\"Source Energy\"</u> consumed, additionally deals 1 instance of Fire DMG equal to <color=#f29e38ff><unbreak>#3[i]%</unbreak></color> of Himeko • Nova's ATK to one random enemy.",
+      "simple_desc": "Consumes 1 point of <u>\"Source Energy\"</u> to deal minor Fire DMG to all enemies. When the current <u>\"Source Energy\"</u> is more than 1, for every <color=#f29e38ff><unbreak>#2[i]</unbreak></color> <u>\"Source Energy\"</u> consumed, deals 1 instance of minor Fire DMG to one random enemy.",
+      "type": "Ultra",
+      "type_name": "Ultimate",
+      "tag": "AoEAttack",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        6,
+        6,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10015101": {
+          "name": "Source Energy",
+          "desc": "Charge exclusive to the Starblazer.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.1,
+            1,
+            0.15
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.11,
+            1,
+            0.165
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.12,
+            1,
+            0.18
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            0.13,
+            1,
+            0.195
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            0.14,
+            1,
+            0.21
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            0.15,
+            1,
+            0.225
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            0.1625,
+            1,
+            0.24375
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            0.175,
+            1,
+            0.2625
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            0.1875,
+            1,
+            0.28125
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            0.2,
+            1,
+            0.3
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            0.21,
+            1,
+            0.315
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            0.22,
+            1,
+            0.33
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            0.23,
+            1,
+            0.345
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            0.24,
+            1,
+            0.36
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            0.25,
+            1,
+            0.375
+          ]
+        }
+      }
+    },
+    "151014": {
+      "id": 151014,
+      "name": "We, Too, Stride the Stars",
+      "desc": null,
+      "simple_desc": "Deals <color=#f29e38ff><unbreak>#2[i]</unbreak></color> instance(s) of DMG, each dealing Fire DMG to one random enemy.",
+      "type": "Ultra",
+      "type_name": "Ultimate",
+      "tag": "AoEAttack",
+      "sp_base": null,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        12,
+        0,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {},
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            3,
+            0.4
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            3,
+            0.44
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            3,
+            0.48
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            3,
+            0.52
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            3,
+            0.56
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            3,
+            0.6
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            3,
+            0.65
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            3,
+            0.7
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            3,
+            0.75
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            3,
+            0.8
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            3,
+            0.84
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            3,
+            0.88
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            3,
+            0.92
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            3,
+            0.96
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            3,
+            1
+          ]
+        }
+      }
+    },
+    "151022": {
+      "id": 151022,
+      "name": "Trailblaze, By Your Side",
+      "desc": "Deals Fire DMG equal to <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> of Himeko • Nova's ATK to all enemies, and additionally deals <unbreak>#2[i]</unbreak> instances of DMG, with each instance dealing Fire DMG equal to <color=#f29e38ff><unbreak>#3[i]%</unbreak></color> of Himeko • Nova's ATK to one random enemy. When used by Himeko • Nova, deals Fire DMG equal to <color=#f29e38ff><unbreak>#4[i]%</unbreak></color> of Himeko • Nova's ATK to all enemies, and additionally deals <unbreak>#5[i]</unbreak> instances of DMG, with each instance dealing Fire DMG equal to <color=#f29e38ff><unbreak>#6[i]%</unbreak></color> of Himeko • Nova's ATK to one random enemy.\\nIf the user is a <u>Trailblaze Companions</u> character other than Himeko • Nova, then depending on the user, Himeko • Nova additionally gains 1 of the <color=#DE7A66><u><unbreak><icon SpriteName=AvatarHimekoNova id=0 width=1 height=1>Special</unbreak> Effects</u></color>.\\nThe extra <u>Assist Skill</u> via all <color=#DE7A66><u><unbreak><icon SpriteName=AvatarHimekoNova id=1 width=1 height=1>Special</unbreak> Effects</u></color> can be launched up to <unbreak>#8[i]</unbreak> time(s) per battle, and this count is reset after Himeko • Nova uses her Ultimate.",
+      "simple_desc": "Deals minor Fire DMG to all enemies, and minor Fire DMG to <color=#f29e38ff><unbreak>#2[i]</unbreak></color> random enemies. When used by Himeko • Nova, deals minor Fire DMG to all enemies, and minor Fire DMG to <color=#f29e38ff><unbreak>#5[i]</unbreak></color> random enemies. If used by a <u>Trailblaze Companions</u> character other than Himeko • Nova, she will gain 1 of the <color=#DE7A66><u><unbreak><icon SpriteName=AvatarHimekoNova id=0 width=1 height=1>Special</unbreak> Effects</u></color>.",
+      "type": "Assist",
+      "type_name": "Assist Skill",
+      "tag": "AoEAttack",
+      "sp_base": 18,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        15,
+        30,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10000031": {
+          "name": "Trailblaze Companions",
+          "desc": "Trailblazer, Himeko, Himeko • Nova, March 7th, Evernight, Dan Heng, Dan Heng • Imbibitor Lunae, Dan Heng • Permansor Terrae, Welt, Sunday.",
+          "param": []
+        },
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.8,
+            3,
+            0.12,
+            1,
+            4,
+            0.18,
+            4,
+            2
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.88,
+            3,
+            0.132,
+            1.1,
+            4,
+            0.194,
+            4,
+            2
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.96,
+            3,
+            0.144,
+            1.2,
+            4,
+            0.208,
+            4,
+            2
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            1.04,
+            3,
+            0.156,
+            1.3,
+            4,
+            0.222,
+            4,
+            2
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            1.12,
+            3,
+            0.168,
+            1.4,
+            4,
+            0.236,
+            4,
+            2
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            1.2,
+            3,
+            0.18,
+            1.5,
+            4,
+            0.25,
+            4,
+            2
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            1.3,
+            3,
+            0.195,
+            1.625,
+            4,
+            0.2675,
+            4,
+            2
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            1.4,
+            3,
+            0.21,
+            1.75,
+            4,
+            0.285,
+            4,
+            2
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            1.5,
+            3,
+            0.225,
+            1.875,
+            4,
+            0.3025,
+            4,
+            2
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            1.6,
+            3,
+            0.24,
+            2,
+            4,
+            0.32,
+            4,
+            2
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            1.68,
+            3,
+            0.252,
+            2.1,
+            4,
+            0.334,
+            4,
+            2
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            1.76,
+            3,
+            0.264,
+            2.2,
+            4,
+            0.348,
+            4,
+            2
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            1.84,
+            3,
+            0.276,
+            2.3,
+            4,
+            0.362,
+            4,
+            2
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            1.92,
+            3,
+            0.288,
+            2.4,
+            4,
+            0.376,
+            4,
+            2
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            2,
+            3,
+            0.3,
+            2.5,
+            4,
+            0.39,
+            4,
+            2
+          ]
+        }
+      }
+    },
+    "151025": {
+      "id": 151025,
+      "name": "Companion Protocol: Verdict",
+      "desc": "Enters the \"Companion Protocol: Verdict\" state. Increases DMG dealt by Himeko • Nova by <color=#f29e38ff><unbreak>#8[i]%</unbreak></color>, and additionally increases her Ultimate DMG dealt by <color=#f29e38ff><unbreak>#10[i]%</unbreak></color>. After Himeko • Nova's teammates actively use their Ultimate <unbreak>#9[i]</unbreak> time(s), Himeko • Nova immediately launches 1 <u>Assist Skill</u> against enemies at no cost.",
+      "simple_desc": "Enters the \"Companion Protocol: Verdict\" state. Increases DMG dealt by Himeko • Nova, and additionally increases her Ultimate DMG dealt. After Himeko • Nova's teammates actively use their Ultimate <color=#f29e38ff><unbreak>#9[i]</unbreak></color> time(s), Himeko • Nova immediately launches 1 <u>Assist Skill</u> against enemies.",
+      "type": "Assist",
+      "type_name": "Assist Skill",
+      "tag": "AoEAttack",
+      "sp_base": 18,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        15,
+        30,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.8,
+            3,
+            0.12,
+            1,
+            4,
+            0.18,
+            4,
+            0.5,
+            2,
+            0.5
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.88,
+            3,
+            0.132,
+            1.1,
+            4,
+            0.194,
+            4,
+            0.55,
+            2,
+            0.55
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.96,
+            3,
+            0.144,
+            1.2,
+            4,
+            0.208,
+            4,
+            0.6,
+            2,
+            0.6
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            1.04,
+            3,
+            0.156,
+            1.3,
+            4,
+            0.222,
+            4,
+            0.65,
+            2,
+            0.65
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            1.12,
+            3,
+            0.168,
+            1.4,
+            4,
+            0.236,
+            4,
+            0.7,
+            2,
+            0.7
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            1.2,
+            3,
+            0.18,
+            1.5,
+            4,
+            0.25,
+            4,
+            0.75,
+            2,
+            0.75
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            1.3,
+            3,
+            0.195,
+            1.625,
+            4,
+            0.2675,
+            4,
+            0.8125,
+            2,
+            0.8125
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            1.4,
+            3,
+            0.21,
+            1.75,
+            4,
+            0.285,
+            4,
+            0.875,
+            2,
+            0.875
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            1.5,
+            3,
+            0.225,
+            1.875,
+            4,
+            0.3025,
+            4,
+            0.9375,
+            2,
+            0.9375
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            1.6,
+            3,
+            0.24,
+            2,
+            4,
+            0.32,
+            4,
+            1,
+            2,
+            1
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            1.68,
+            3,
+            0.252,
+            2.1,
+            4,
+            0.334,
+            4,
+            1.05,
+            2,
+            1.05
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            1.76,
+            3,
+            0.264,
+            2.2,
+            4,
+            0.348,
+            4,
+            1.1,
+            2,
+            1.1
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            1.84,
+            3,
+            0.276,
+            2.3,
+            4,
+            0.362,
+            4,
+            1.15,
+            2,
+            1.15
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            1.92,
+            3,
+            0.288,
+            2.4,
+            4,
+            0.376,
+            4,
+            1.2,
+            2,
+            1.2
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            2,
+            3,
+            0.3,
+            2.5,
+            4,
+            0.39,
+            4,
+            1.25,
+            2,
+            1.25
+          ]
+        }
+      }
+    },
+    "151026": {
+      "id": 151026,
+      "name": "Companion Protocol: Decimation",
+      "desc": "Enters the \"Companion Protocol: Decimation\" state. Increases all allies' CRIT DMG by <color=#f29e38ff><unbreak>#8[i]%</unbreak></color>, and additionally increases the CRIT DMG dealt by Skill by <color=#f29e38ff><unbreak>#10[i]%</unbreak></color>. For every 1 enemy target hit by allies, gains 1 Charge. When Charge reaches <unbreak>#9[i]</unbreak>, consumes all Charge, and Himeko • Nova immediately launches 1 <u>Assist Skill</u> against enemies at no cost. This instance of <u>Assist Skill</u> cannot grant Charge.",
+      "simple_desc": "Enters the \"Companion Protocol: Decimation\" state. Increases all allies' CRIT DMG, and additionally increases CRIT DMG dealt by Skill. For every 1 enemy target hit by allies, gains 1 Charge. When Charge reaches <color=#f29e38ff><unbreak>#9[i]</unbreak></color>, consumes all Charge, and Himeko • Nova immediately launches 1 <u>Assist Skill</u> against enemies.",
+      "type": "Assist",
+      "type_name": "Assist Skill",
+      "tag": "AoEAttack",
+      "sp_base": 18,
+      "bp_need": -1,
+      "bp_add": null,
+      "show_stance_list": [
+        15,
+        30,
+        0
+      ],
+      "skill_combo_value_delta": null,
+      "extra": {
+        "10000032": {
+          "name": "Assist Skill",
+          "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+          "param": []
+        }
+      },
+      "level": {
+        "1": {
+          "level": 1,
+          "param_list": [
+            0.8,
+            3,
+            0.12,
+            1,
+            4,
+            0.18,
+            4,
+            0.5,
+            9,
+            0.5
+          ]
+        },
+        "2": {
+          "level": 2,
+          "param_list": [
+            0.88,
+            3,
+            0.132,
+            1.1,
+            4,
+            0.194,
+            4,
+            0.55,
+            9,
+            0.55
+          ]
+        },
+        "3": {
+          "level": 3,
+          "param_list": [
+            0.96,
+            3,
+            0.144,
+            1.2,
+            4,
+            0.208,
+            4,
+            0.6,
+            9,
+            0.6
+          ]
+        },
+        "4": {
+          "level": 4,
+          "param_list": [
+            1.04,
+            3,
+            0.156,
+            1.3,
+            4,
+            0.222,
+            4,
+            0.65,
+            9,
+            0.65
+          ]
+        },
+        "5": {
+          "level": 5,
+          "param_list": [
+            1.12,
+            3,
+            0.168,
+            1.4,
+            4,
+            0.236,
+            4,
+            0.7,
+            9,
+            0.7
+          ]
+        },
+        "6": {
+          "level": 6,
+          "param_list": [
+            1.2,
+            3,
+            0.18,
+            1.5,
+            4,
+            0.25,
+            4,
+            0.75,
+            9,
+            0.75
+          ]
+        },
+        "7": {
+          "level": 7,
+          "param_list": [
+            1.3,
+            3,
+            0.195,
+            1.625,
+            4,
+            0.2675,
+            4,
+            0.8125,
+            9,
+            0.8125
+          ]
+        },
+        "8": {
+          "level": 8,
+          "param_list": [
+            1.4,
+            3,
+            0.21,
+            1.75,
+            4,
+            0.285,
+            4,
+            0.875,
+            9,
+            0.875
+          ]
+        },
+        "9": {
+          "level": 9,
+          "param_list": [
+            1.5,
+            3,
+            0.225,
+            1.875,
+            4,
+            0.3025,
+            4,
+            0.9375,
+            9,
+            0.9375
+          ]
+        },
+        "10": {
+          "level": 10,
+          "param_list": [
+            1.6,
+            3,
+            0.24,
+            2,
+            4,
+            0.32,
+            4,
+            1,
+            9,
+            1
+          ]
+        },
+        "11": {
+          "level": 11,
+          "param_list": [
+            1.68,
+            3,
+            0.252,
+            2.1,
+            4,
+            0.334,
+            4,
+            1.05,
+            9,
+            1.05
+          ]
+        },
+        "12": {
+          "level": 12,
+          "param_list": [
+            1.76,
+            3,
+            0.264,
+            2.2,
+            4,
+            0.348,
+            4,
+            1.1,
+            9,
+            1.1
+          ]
+        },
+        "13": {
+          "level": 13,
+          "param_list": [
+            1.84,
+            3,
+            0.276,
+            2.3,
+            4,
+            0.362,
+            4,
+            1.15,
+            9,
+            1.15
+          ]
+        },
+        "14": {
+          "level": 14,
+          "param_list": [
+            1.92,
+            3,
+            0.288,
+            2.4,
+            4,
+            0.376,
+            4,
+            1.2,
+            9,
+            1.2
+          ]
+        },
+        "15": {
+          "level": 15,
+          "param_list": [
+            2,
+            3,
+            0.3,
+            2.5,
+            4,
+            0.39,
+            4,
+            1.25,
+            9,
+            1.25
+          ]
+        }
+      }
+    }
+  },
+  "skill_trees": {
+    "point01": {
+      "1": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": null,
+        "default_unlock": true,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "2": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 6,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "3": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "4": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 4,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "5": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "6": {
+        "anchor": "Point01",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Normal.png",
+        "level_up_skill_id": [
+          151001
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 4,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 6,
+        "param_list": [],
+        "point_id": 1510001,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 1,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      }
+    },
+    "point02": {
+      "1": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": null,
+        "default_unlock": true,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "2": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 1,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 2500,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "3": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 6,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "4": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "5": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 4,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "6": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 30000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 7,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 6,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "7": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "8": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 80000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 5,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 4,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "9": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "10": {
+        "anchor": "Point02",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_BP.png",
+        "level_up_skill_id": [
+          151002
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 300000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 14,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510002,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 2,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      }
+    },
+    "point03": {
+      "1": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": null,
+        "default_unlock": true,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "2": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 1,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 2500,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "3": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 6,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "4": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "5": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 4,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "6": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 30000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 7,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 6,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "7": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "8": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 80000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 5,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 4,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "9": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "10": {
+        "anchor": "Point03",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Ultra.png",
+        "level_up_skill_id": [
+          151003,
+          151008,
+          151009,
+          151014
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 300000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 14,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510003,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 3,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      }
+    },
+    "point04": {
+      "1": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": null,
+        "default_unlock": true,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "2": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 1,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 2500,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "3": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 6,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "4": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "5": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 4,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "6": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 30000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 7,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 6,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "7": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "8": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 80000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 5,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 4,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "9": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      },
+      "10": {
+        "anchor": "Point04",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_Passive.png",
+        "level_up_skill_id": [
+          151004,
+          151022,
+          151025,
+          151026
+        ],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 300000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 14,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 10,
+        "param_list": [],
+        "point_id": 1510004,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 4,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      }
+    },
+    "point05": {
+      "1": {
+        "anchor": "Point05",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": null,
+        "default_unlock": true,
+        "icon": "SkillIcon_1510_Maze.png",
+        "level_up_skill_id": [
+          151007
+        ],
+        "material_list": [],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510007,
+        "point_name": null,
+        "point_desc": null,
+        "point_trigger_key": 5,
+        "point_type": 2,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {}
+      }
+    },
+    "point06": {
+      "1": {
+        "anchor": "Point06",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_SkillTree1.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [
+          5
+        ],
+        "point_id": 1510101,
+        "point_name": "Whither, the Last and First Men?",
+        "point_desc": "When Himeko • Nova launches <u>Assist Skill</u>, it does not consume <u>Assist Skill</u> uses. At the start of the turn, if the <u>Assist Skill</u> uses have reached the current cap, Himeko • Nova additionally regenerates <unbreak>#1[i]</unbreak> Energy.",
+        "point_trigger_key": 6,
+        "point_type": 3,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {
+          "10000032": {
+            "name": "Assist Skill",
+            "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+            "param": []
+          }
+        }
+      }
+    },
+    "point07": {
+      "1": {
+        "anchor": "Point07",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_SkillTree2.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510102,
+        "point_name": "Hark! The Express's Pulse Roars",
+        "point_desc": "When a <u>Trailblaze Companions</u> character other than Himeko • Nova uses <u>Assist Skill</u>, that character immediately gains 1 <u>extra turn</u> in which they can insert the use of their Ultimate. The <u>extra turn</u> gained from <u>Assist Skill</u> will not repeatedly trigger this Trace effect.",
+        "point_trigger_key": 7,
+        "point_type": 3,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {
+          "10000031": {
+            "name": "Trailblaze Companions",
+            "desc": "Trailblazer, Himeko, Himeko • Nova, March 7th, Evernight, Dan Heng, Dan Heng • Imbibitor Lunae, Dan Heng • Permansor Terrae, Welt, Sunday.",
+            "param": []
+          },
+          "10000032": {
+            "name": "Assist Skill",
+            "desc": "An extra ability that can be granted to an ally target. Using an Assist Skill will also consume the current action turn.",
+            "param": []
+          },
+          "10000000": {
+            "name": "Extra Turn",
+            "desc": "Gain 1 extra turn that won't expend your remaining turns when taking action. During this extra turn, no Ultimate can be used.",
+            "param": []
+          }
+        }
+      }
+    },
+    "point08": {
+      "1": {
+        "anchor": "Point08",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "SkillIcon_1510_SkillTree3.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 241,
+            "item_num": 1,
+            "rarity": "SuperRare"
+          },
+          {
+            "item_id": 110508,
+            "item_num": 1,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [
+          3,
+          3,
+          0.3
+        ],
+        "point_id": 1510103,
+        "point_name": "The Silver Rail, Hushed in Antiquity",
+        "point_desc": "When using Ultimate, immediately gains <unbreak>#1[i]</unbreak> <u>\"Source Energy.\"</u> If the current <u>\"Source Energy\"</u> is <unbreak>#2[i]</unbreak> or more, when using the \"Orbital Annihilation Pulse\" attack, the DMG multiplier of \"Orbital Annihilation Pulse\" against random single enemies increases by <unbreak>#3[i]%</unbreak>.",
+        "point_trigger_key": 8,
+        "point_type": 3,
+        "pre_point": [],
+        "status_add_list": [],
+        "extra": {
+          "10015101": {
+            "name": "Source Energy",
+            "desc": "Charge exclusive to the Starblazer.",
+            "param": []
+          }
+        }
+      }
+    },
+    "point09": {
+      "1": {
+        "anchor": "Point09",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": 1,
+        "default_unlock": false,
+        "icon": "IconAttack.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 2500,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 2,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510201,
+        "point_name": "ATK Boost",
+        "point_desc": null,
+        "point_trigger_key": 9,
+        "point_type": 1,
+        "pre_point": [],
+        "status_add_list": [
+          {
+            "property_type": "AttackAddedRatio",
+            "value": 0.04,
+            "name": "ATK"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point10": {
+      "1": {
+        "anchor": "Point10",
+        "avatar_promotion_limit": 2,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconCriticalChance.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 5000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110291,
+            "item_num": 3,
+            "rarity": "NotNormal"
+          },
+          {
+            "item_id": 116001,
+            "item_num": 6,
+            "rarity": "NotNormal"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510202,
+        "point_name": "CRIT Rate Boost",
+        "point_desc": null,
+        "point_trigger_key": 10,
+        "point_type": 1,
+        "pre_point": [
+          1510101
+        ],
+        "status_add_list": [
+          {
+            "property_type": "CriticalChanceBase",
+            "value": 0.027,
+            "name": "CRIT Rate"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point11": {
+      "1": {
+        "anchor": "Point11",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconAttack.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510203,
+        "point_name": "ATK Boost",
+        "point_desc": null,
+        "point_trigger_key": 11,
+        "point_type": 1,
+        "pre_point": [
+          1510202
+        ],
+        "status_add_list": [
+          {
+            "property_type": "AttackAddedRatio",
+            "value": 0.04,
+            "name": "ATK"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point12": {
+      "1": {
+        "anchor": "Point12",
+        "avatar_promotion_limit": 3,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconFireAddedRatio.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 10000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 3,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 3,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510204,
+        "point_name": "DMG Boost: Fire",
+        "point_desc": null,
+        "point_trigger_key": 12,
+        "point_type": 1,
+        "pre_point": [
+          1510202
+        ],
+        "status_add_list": [
+          {
+            "property_type": "FireAddedRatio",
+            "value": 0.032,
+            "name": "Fire DMG Boost"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point13": {
+      "1": {
+        "anchor": "Point13",
+        "avatar_promotion_limit": 4,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconAttack.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 20000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110292,
+            "item_num": 5,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 116002,
+            "item_num": 4,
+            "rarity": "Rare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510205,
+        "point_name": "ATK Boost",
+        "point_desc": null,
+        "point_trigger_key": 13,
+        "point_type": 1,
+        "pre_point": [
+          1510102
+        ],
+        "status_add_list": [
+          {
+            "property_type": "AttackAddedRatio",
+            "value": 0.06,
+            "name": "ATK"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point14": {
+      "1": {
+        "anchor": "Point14",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconCriticalChance.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510206,
+        "point_name": "CRIT Rate Boost",
+        "point_desc": null,
+        "point_trigger_key": 14,
+        "point_type": 1,
+        "pre_point": [
+          1510205
+        ],
+        "status_add_list": [
+          {
+            "property_type": "CriticalChanceBase",
+            "value": 0.04,
+            "name": "CRIT Rate"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point15": {
+      "1": {
+        "anchor": "Point15",
+        "avatar_promotion_limit": 5,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconAttack.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 45000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 3,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510207,
+        "point_name": "ATK Boost",
+        "point_desc": null,
+        "point_trigger_key": 15,
+        "point_type": 1,
+        "pre_point": [
+          1510205
+        ],
+        "status_add_list": [
+          {
+            "property_type": "AttackAddedRatio",
+            "value": 0.06,
+            "name": "ATK"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point16": {
+      "1": {
+        "anchor": "Point16",
+        "avatar_promotion_limit": 6,
+        "avatar_level_limit": null,
+        "default_unlock": false,
+        "icon": "IconFireAddedRatio.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510208,
+        "point_name": "DMG Boost: Fire",
+        "point_desc": null,
+        "point_trigger_key": 16,
+        "point_type": 1,
+        "pre_point": [
+          1510103
+        ],
+        "status_add_list": [
+          {
+            "property_type": "FireAddedRatio",
+            "value": 0.048,
+            "name": "Fire DMG Boost"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point17": {
+      "1": {
+        "anchor": "Point17",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": 75,
+        "default_unlock": false,
+        "icon": "IconCriticalChance.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510209,
+        "point_name": "CRIT Rate Boost",
+        "point_desc": null,
+        "point_trigger_key": 17,
+        "point_type": 1,
+        "pre_point": [
+          1510103
+        ],
+        "status_add_list": [
+          {
+            "property_type": "CriticalChanceBase",
+            "value": 0.053,
+            "name": "CRIT Rate"
+          }
+        ],
+        "extra": {}
+      }
+    },
+    "point18": {
+      "1": {
+        "anchor": "Point18",
+        "avatar_promotion_limit": null,
+        "avatar_level_limit": 80,
+        "default_unlock": false,
+        "icon": "IconAttack.png",
+        "level_up_skill_id": [],
+        "material_list": [
+          {
+            "item_id": 2,
+            "item_num": 160000,
+            "rarity": "Rare"
+          },
+          {
+            "item_id": 110293,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          },
+          {
+            "item_id": 116003,
+            "item_num": 8,
+            "rarity": "VeryRare"
+          }
+        ],
+        "max_level": 1,
+        "param_list": [],
+        "point_id": 1510210,
+        "point_name": "ATK Boost",
+        "point_desc": null,
+        "point_trigger_key": 18,
+        "point_type": 1,
+        "pre_point": [],
+        "status_add_list": [
+          {
+            "property_type": "AttackAddedRatio",
+            "value": 0.08,
+            "name": "ATK"
+          }
+        ],
+        "extra": {}
+      }
+    }
+  },
+  "enhanced": {},
+  "memosprite": {},
+  "unique": {},
+  "stats": {
+    "0": {
+      "attack_base": 102.96,
+      "attack_add": 5.148,
+      "defence_base": 66,
+      "defence_add": 3.3,
+      "hp_base": 153.12,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 4000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116001,
+          "item_num": 5,
+          "rarity": "NotNormal"
+        }
+      ]
+    },
+    "1": {
+      "attack_base": 144.144,
+      "attack_add": 5.148,
+      "defence_base": 92.4,
+      "defence_add": 3.3,
+      "hp_base": 214.368,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 8000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116001,
+          "item_num": 10,
+          "rarity": "NotNormal"
+        }
+      ]
+    },
+    "2": {
+      "attack_base": 185.328,
+      "attack_add": 5.148,
+      "defence_base": 118.8,
+      "defence_add": 3.3,
+      "hp_base": 275.616,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 16000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116002,
+          "item_num": 6,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 110432,
+          "item_num": 3,
+          "rarity": "VeryRare"
+        }
+      ]
+    },
+    "3": {
+      "attack_base": 226.512,
+      "attack_add": 5.148,
+      "defence_base": 145.2,
+      "defence_add": 3.3,
+      "hp_base": 336.864,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 40000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116002,
+          "item_num": 9,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 110432,
+          "item_num": 7,
+          "rarity": "VeryRare"
+        }
+      ]
+    },
+    "4": {
+      "attack_base": 267.696,
+      "attack_add": 5.148,
+      "defence_base": 171.6,
+      "defence_add": 3.3,
+      "hp_base": 398.112,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 80000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116003,
+          "item_num": 6,
+          "rarity": "VeryRare"
+        },
+        {
+          "item_id": 110432,
+          "item_num": 20,
+          "rarity": "VeryRare"
+        }
+      ]
+    },
+    "5": {
+      "attack_base": 308.88,
+      "attack_add": 5.148,
+      "defence_base": 198,
+      "defence_add": 3.3,
+      "hp_base": 459.36,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": [
+        {
+          "item_id": 2,
+          "item_num": 160000,
+          "rarity": "Rare"
+        },
+        {
+          "item_id": 116003,
+          "item_num": 9,
+          "rarity": "VeryRare"
+        },
+        {
+          "item_id": 110432,
+          "item_num": 35,
+          "rarity": "VeryRare"
+        }
+      ]
+    },
+    "6": {
+      "attack_base": 350.064,
+      "attack_add": 5.148,
+      "defence_base": 224.4,
+      "defence_add": 3.3,
+      "hp_base": 520.608,
+      "hp_add": 7.656,
+      "speed_base": 98,
+      "critical_chance": 0.05,
+      "critical_damage": 0.5,
+      "base_aggro": 75,
+      "cost": []
+    }
+  },
+  "relics": {
+    "avatar_id": 1510,
+    "set4_id_list": [
+      131,
+      126,
+      107
+    ],
+    "set2_id_list": [
+      327,
+      306,
+      318
+    ],
+    "property_list3": [
+      "CriticalChanceBase",
+      "CriticalDamageBase"
+    ],
+    "property_list4": [
+      "AttackAddedRatio",
+      "SpeedDelta"
+    ],
+    "property_list5": [
+      "FireAddedRatio",
+      "AttackAddedRatio"
+    ],
+    "property_list6": [
+      "SPRatioBase",
+      "AttackAddedRatio"
+    ],
+    "property_list": [
+      {
+        "relic_type": "BODY",
+        "property_type": "CriticalChanceBase"
+      },
+      {
+        "relic_type": "FOOT",
+        "property_type": "AttackAddedRatio"
+      },
+      {
+        "relic_type": "NECK",
+        "property_type": "FireAddedRatio"
+      },
+      {
+        "relic_type": "OBJECT",
+        "property_type": "SPRatioBase"
+      }
+    ],
+    "sub_affix_property_list": [
+      "CriticalChanceBase",
+      "CriticalDamageBase",
+      "AttackAddedRatio",
+      "SpeedDelta"
+    ],
+    "score_rank_list": [
+      346,
+      288
+    ]
+  },
+  "lightcones": [
+    23060,
+    23037,
+    24004
+  ],
+  "teams": [
+    {
+      "avatar_id": 1510,
+      "team_id": 1,
+      "position": 1,
+      "member_list": [
+        1507,
+        1306,
+        1414
+      ],
+      "backup_list1": [
+        1403,
+        1415,
+        1306,
+        1313,
+        1309,
+        8007,
+        1406,
+        1218,
+        1202,
+        1106
+      ],
+      "backup_list2": [
+        1415,
+        1313,
+        1309,
+        8007,
+        1406,
+        1218,
+        1202,
+        1106
+      ],
+      "backup_list3": [],
+      "backup_group_list1": [
+        104
+      ],
+      "backup_group_list2": [
+        104
+      ],
+      "backup_group_list3": [
+        101
+      ]
+    },
+    {
+      "avatar_id": 1510,
+      "team_id": 2,
+      "position": 1,
+      "member_list": [
+        1313,
+        1306,
+        1414
+      ],
+      "backup_list1": [
+        1004
+      ],
+      "backup_list2": [
+        1415,
+        1313,
+        1309,
+        8007,
+        1406,
+        1218,
+        1202,
+        1106
+      ],
+      "backup_list3": [
+        1409,
+        1217,
+        1222,
+        1304,
+        1208,
+        1203,
+        1301
+      ],
+      "backup_group_list1": [
+        126
+      ],
+      "backup_group_list2": [
+        104
+      ],
+      "backup_group_list3": [
+        101
+      ]
+    }
+  ],
+  "skin": {}
+}

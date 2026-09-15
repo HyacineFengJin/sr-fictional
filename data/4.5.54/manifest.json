@@ -1,0 +1,995 @@
+{
+  "version": "4.5.54",
+  "locale": "zh",
+  "scope": "all_index",
+  "fetched_at": "2026-09-15T01:16:39.863572+00:00",
+  "index_url": "https://static.nanoka.cc/hsr/4.5.54/character.json",
+  "requested_count": 98,
+  "indexed_count": 98,
+  "absent_from_index": [],
+  "not_attempted": [],
+  "characters": [
+    {
+      "id": "1001",
+      "index_name": "三月七",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1001.json",
+      "page_url": "https://hsr.nanoka.cc/character/1001/",
+      "status": "ok",
+      "name": "三月七",
+      "bytes": 77449,
+      "sha256": "ee80e50f3ab925e153c45f27bb5133451ce48842ef40dc861af49b8514c8c5f9"
+    },
+    {
+      "id": "1002",
+      "index_name": "丹恒",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1002.json",
+      "page_url": "https://hsr.nanoka.cc/character/1002/",
+      "status": "ok",
+      "name": "丹恒",
+      "bytes": 73094,
+      "sha256": "d515a00e89f92b0775eda1c731cc8f1851a5a2575ab24f4892282f40e3cb9e17"
+    },
+    {
+      "id": "1003",
+      "index_name": "姬子",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1003.json",
+      "page_url": "https://hsr.nanoka.cc/character/1003/",
+      "status": "ok",
+      "name": "姬子",
+      "bytes": 74237,
+      "sha256": "96ed681c9988edf15ccda3b826be82e6886f6fe9d29eebe8c41706ff14acc7a8"
+    },
+    {
+      "id": "1004",
+      "index_name": "瓦尔特",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1004.json",
+      "page_url": "https://hsr.nanoka.cc/character/1004/",
+      "status": "ok",
+      "name": "瓦尔特",
+      "bytes": 153867,
+      "sha256": "07bdd39181d2e5a713c62d125155debad4ed3ef4952668c07d79996da74c28ec"
+    },
+    {
+      "id": "1005",
+      "index_name": "卡芙卡",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1005.json",
+      "page_url": "https://hsr.nanoka.cc/character/1005/",
+      "status": "ok",
+      "name": "卡芙卡",
+      "bytes": 153165,
+      "sha256": "70c1f5e06bee40acc0926a5594a9231f9f1e79b3b50d8c328b94673f765240b5"
+    },
+    {
+      "id": "1006",
+      "index_name": "银狼",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1006.json",
+      "page_url": "https://hsr.nanoka.cc/character/1006/",
+      "status": "ok",
+      "name": "银狼",
+      "bytes": 155101,
+      "sha256": "a33e68278fbb8e5b1cdfa35099eae0c13f8547d295ccd3b190ccccada0414e81"
+    },
+    {
+      "id": "1008",
+      "index_name": "阿兰",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1008.json",
+      "page_url": "https://hsr.nanoka.cc/character/1008/",
+      "status": "ok",
+      "name": "阿兰",
+      "bytes": 71692,
+      "sha256": "07eb07656f8f77524043e9bcb78ff60d7f67d6e11cf956722292cc65e427bfa4"
+    },
+    {
+      "id": "1009",
+      "index_name": "艾丝妲",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1009.json",
+      "page_url": "https://hsr.nanoka.cc/character/1009/",
+      "status": "ok",
+      "name": "艾丝妲",
+      "bytes": 72778,
+      "sha256": "31814a98be7270f1f3e0bb7919c8a6aa774520bd914a500e6acf414f21954b2f"
+    },
+    {
+      "id": "1013",
+      "index_name": "黑塔",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1013.json",
+      "page_url": "https://hsr.nanoka.cc/character/1013/",
+      "status": "ok",
+      "name": "黑塔",
+      "bytes": 73392,
+      "sha256": "901931dd1830da2e051c0de7f93fae7a0d8dcb20de616aa18b2ed4c9efbba390"
+    },
+    {
+      "id": "1014",
+      "index_name": "Saber",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1014.json",
+      "page_url": "https://hsr.nanoka.cc/character/1014/",
+      "status": "ok",
+      "name": "Saber",
+      "bytes": 74834,
+      "sha256": "4cc8958c1e112c3e7319c95d1f9ba0e5e4f462000e17a45a25c11da25c7666b7"
+    },
+    {
+      "id": "1015",
+      "index_name": "Archer",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1015.json",
+      "page_url": "https://hsr.nanoka.cc/character/1015/",
+      "status": "ok",
+      "name": "Archer",
+      "bytes": 69130,
+      "sha256": "21cdb505543bef5ce8bfaeedfb167411b0a848ad1e0f2807eca4cac124a57ffd"
+    },
+    {
+      "id": "1101",
+      "index_name": "布洛妮娅",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1101.json",
+      "page_url": "https://hsr.nanoka.cc/character/1101/",
+      "status": "ok",
+      "name": "布洛妮娅",
+      "bytes": 74403,
+      "sha256": "416eda07f01037a8a1794fbb3554d278838c0dc47310b8b695edcf3fab4acf13"
+    },
+    {
+      "id": "1102",
+      "index_name": "希儿",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1102.json",
+      "page_url": "https://hsr.nanoka.cc/character/1102/",
+      "status": "ok",
+      "name": "希儿",
+      "bytes": 146123,
+      "sha256": "38723986323c8b0a3c659e5835afc38f910e9f3d59f2e9bd394632f71fbb452a"
+    },
+    {
+      "id": "1103",
+      "index_name": "希露瓦",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1103.json",
+      "page_url": "https://hsr.nanoka.cc/character/1103/",
+      "status": "ok",
+      "name": "希露瓦",
+      "bytes": 75218,
+      "sha256": "c1c5ba37cae7e407c6480b9f07578e061222f3283b852b31acbdf600bcd26a8d"
+    },
+    {
+      "id": "1104",
+      "index_name": "杰帕德",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1104.json",
+      "page_url": "https://hsr.nanoka.cc/character/1104/",
+      "status": "ok",
+      "name": "杰帕德",
+      "bytes": 74149,
+      "sha256": "5e1959edf4a1c5e611f2257e79ecb8eff6939cb140748963c261dfa44b35acc4"
+    },
+    {
+      "id": "1105",
+      "index_name": "娜塔莎",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1105.json",
+      "page_url": "https://hsr.nanoka.cc/character/1105/",
+      "status": "ok",
+      "name": "娜塔莎",
+      "bytes": 74767,
+      "sha256": "27c27ab6a3ab4fdc2ffec29b7497fbcd43f2e118a9bf01158cf14915c43e1c45"
+    },
+    {
+      "id": "1106",
+      "index_name": "佩拉",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1106.json",
+      "page_url": "https://hsr.nanoka.cc/character/1106/",
+      "status": "ok",
+      "name": "佩拉",
+      "bytes": 75551,
+      "sha256": "815be7f30def6ed9ad28451ecd31d639fbfa57085c5533e2ef095a6bebfd561c"
+    },
+    {
+      "id": "1107",
+      "index_name": "克拉拉",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1107.json",
+      "page_url": "https://hsr.nanoka.cc/character/1107/",
+      "status": "ok",
+      "name": "克拉拉",
+      "bytes": 76268,
+      "sha256": "e4a755c02b5716ef1c24902990a5d8f9fa9b21bf2271c0149676fa4793fa662d"
+    },
+    {
+      "id": "1108",
+      "index_name": "桑博",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1108.json",
+      "page_url": "https://hsr.nanoka.cc/character/1108/",
+      "status": "ok",
+      "name": "桑博",
+      "bytes": 75030,
+      "sha256": "10b5ab4a800edf14bcc6745792efae09cdd8ec8791e732a10847a14d22a421f9"
+    },
+    {
+      "id": "1109",
+      "index_name": "虎克",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1109.json",
+      "page_url": "https://hsr.nanoka.cc/character/1109/",
+      "status": "ok",
+      "name": "虎克",
+      "bytes": 78648,
+      "sha256": "3cfc2d11ea97edb6e668ca0327a6514b1e25d2bc95f683fac5a9025725934ba6"
+    },
+    {
+      "id": "1110",
+      "index_name": "玲可",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1110.json",
+      "page_url": "https://hsr.nanoka.cc/character/1110/",
+      "status": "ok",
+      "name": "玲可",
+      "bytes": 75311,
+      "sha256": "e41e808de023a21a7277d6167be9c434d0289da53ed9d95add0b6af244b5721d"
+    },
+    {
+      "id": "1111",
+      "index_name": "卢卡",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1111.json",
+      "page_url": "https://hsr.nanoka.cc/character/1111/",
+      "status": "ok",
+      "name": "卢卡",
+      "bytes": 78568,
+      "sha256": "00323a7b2b77354d5150c5e3d807d973cbe69129d012088ef07747b19410b44d"
+    },
+    {
+      "id": "1112",
+      "index_name": "托帕&账账",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1112.json",
+      "page_url": "https://hsr.nanoka.cc/character/1112/",
+      "status": "ok",
+      "name": "托帕&账账",
+      "bytes": 77710,
+      "sha256": "1bb83ac6bba20ffd223e27d03ac4e6b4f3d7f506e2b4d84a61017a09a1ab05da"
+    },
+    {
+      "id": "1201",
+      "index_name": "青雀",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1201.json",
+      "page_url": "https://hsr.nanoka.cc/character/1201/",
+      "status": "ok",
+      "name": "青雀",
+      "bytes": 76727,
+      "sha256": "5f612b1a311ba0e08865784bb359a310ed7e3d04140e10ead76c13744a47289c"
+    },
+    {
+      "id": "1202",
+      "index_name": "停云",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1202.json",
+      "page_url": "https://hsr.nanoka.cc/character/1202/",
+      "status": "ok",
+      "name": "停云",
+      "bytes": 74139,
+      "sha256": "e118e7b93f6723990c218014686c5590f7568050203d4910586cc86260617c1b"
+    },
+    {
+      "id": "1203",
+      "index_name": "罗刹",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1203.json",
+      "page_url": "https://hsr.nanoka.cc/character/1203/",
+      "status": "ok",
+      "name": "罗刹",
+      "bytes": 76293,
+      "sha256": "8d68f434674d5d54d21910bdc1d0456998a317d1726947748840a0ba3e6b59b2"
+    },
+    {
+      "id": "1204",
+      "index_name": "景元",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1204.json",
+      "page_url": "https://hsr.nanoka.cc/character/1204/",
+      "status": "ok",
+      "name": "景元",
+      "bytes": 76126,
+      "sha256": "2d2fb6157179b7b17efd2c7d362a8df41156eab8061c04cfc4fe797fc503ce48"
+    },
+    {
+      "id": "1205",
+      "index_name": "刃",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1205.json",
+      "page_url": "https://hsr.nanoka.cc/character/1205/",
+      "status": "ok",
+      "name": "刃",
+      "bytes": 159808,
+      "sha256": "98a12c0d9e3af61547eb03cb10050740ade87e1b6b6636393137d3f77034d9ac"
+    },
+    {
+      "id": "1206",
+      "index_name": "素裳",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1206.json",
+      "page_url": "https://hsr.nanoka.cc/character/1206/",
+      "status": "ok",
+      "name": "素裳",
+      "bytes": 75561,
+      "sha256": "8d1bae960c40ff6fb039baf356b3cda8f25089f0871306772fbbc4dbf1800329"
+    },
+    {
+      "id": "1207",
+      "index_name": "驭空",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1207.json",
+      "page_url": "https://hsr.nanoka.cc/character/1207/",
+      "status": "ok",
+      "name": "驭空",
+      "bytes": 74197,
+      "sha256": "0f2b7b8470bc0fc4a63839db64db7c8f1a5678b77569879f72819000cdb67ea6"
+    },
+    {
+      "id": "1208",
+      "index_name": "符玄",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1208.json",
+      "page_url": "https://hsr.nanoka.cc/character/1208/",
+      "status": "ok",
+      "name": "符玄",
+      "bytes": 77317,
+      "sha256": "8b9b1836a3a31bcc485a46bd9859992873c567a71ae687b4a91551fcc6f635a5"
+    },
+    {
+      "id": "1209",
+      "index_name": "彦卿",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1209.json",
+      "page_url": "https://hsr.nanoka.cc/character/1209/",
+      "status": "ok",
+      "name": "彦卿",
+      "bytes": 77591,
+      "sha256": "965f097e534d269a331411cbd4690124f36e5f6d8c0240a810fb05cbab782f37"
+    },
+    {
+      "id": "1210",
+      "index_name": "桂乃芬",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1210.json",
+      "page_url": "https://hsr.nanoka.cc/character/1210/",
+      "status": "ok",
+      "name": "桂乃芬",
+      "bytes": 76560,
+      "sha256": "67ac2bd386a8f979022d0a6b033b0fa9c7655ced3429748926c36a64fb045810"
+    },
+    {
+      "id": "1211",
+      "index_name": "白露",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1211.json",
+      "page_url": "https://hsr.nanoka.cc/character/1211/",
+      "status": "ok",
+      "name": "白露",
+      "bytes": 76129,
+      "sha256": "9d7849e3a8eecb3c42f1e3c85c77ab2f83cbc20f5b5eb4264e3681da4d0b3b17"
+    },
+    {
+      "id": "1212",
+      "index_name": "镜流",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1212.json",
+      "page_url": "https://hsr.nanoka.cc/character/1212/",
+      "status": "ok",
+      "name": "镜流",
+      "bytes": 159959,
+      "sha256": "eb5f3b6acf9ea3fa904a69ab88ecb3df39c11db3b7118f567b52f0fa9c7aadd8"
+    },
+    {
+      "id": "1213",
+      "index_name": "丹恒•饮月",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1213.json",
+      "page_url": "https://hsr.nanoka.cc/character/1213/",
+      "status": "ok",
+      "name": "丹恒•饮月",
+      "bytes": 82325,
+      "sha256": "4875dd17f6bc710625ddf57e7c7b1885019d43e5e60117ae7bf3cf494dfeca58"
+    },
+    {
+      "id": "1214",
+      "index_name": "雪衣",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1214.json",
+      "page_url": "https://hsr.nanoka.cc/character/1214/",
+      "status": "ok",
+      "name": "雪衣",
+      "bytes": 75250,
+      "sha256": "d609f7e3ac97024cdd6c15b8b56b5a59955014e8af9fafb0a9b69a65fb2fd9a5"
+    },
+    {
+      "id": "1215",
+      "index_name": "寒鸦",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1215.json",
+      "page_url": "https://hsr.nanoka.cc/character/1215/",
+      "status": "ok",
+      "name": "寒鸦",
+      "bytes": 72901,
+      "sha256": "e162df2d90c750429bb9d0d262282eeb867362534b9049d908696e24e245417c"
+    },
+    {
+      "id": "1217",
+      "index_name": "藿藿",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1217.json",
+      "page_url": "https://hsr.nanoka.cc/character/1217/",
+      "status": "ok",
+      "name": "藿藿",
+      "bytes": 154624,
+      "sha256": "5b5d118784e6550c9169325028316bc096d62dc607c2fb7d26b7136017841fa6"
+    },
+    {
+      "id": "1218",
+      "index_name": "椒丘",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1218.json",
+      "page_url": "https://hsr.nanoka.cc/character/1218/",
+      "status": "ok",
+      "name": "椒丘",
+      "bytes": 70838,
+      "sha256": "79fa6696488ec355f43d881793def3362a678c624112d53110a294fce1fe0148"
+    },
+    {
+      "id": "1220",
+      "index_name": "飞霄",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1220.json",
+      "page_url": "https://hsr.nanoka.cc/character/1220/",
+      "status": "ok",
+      "name": "飞霄",
+      "bytes": 80272,
+      "sha256": "b9b65a1be83a7f477178a39917e8feeae908cc79cf9756c7604bb446529121b9"
+    },
+    {
+      "id": "1221",
+      "index_name": "云璃",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1221.json",
+      "page_url": "https://hsr.nanoka.cc/character/1221/",
+      "status": "ok",
+      "name": "云璃",
+      "bytes": 71259,
+      "sha256": "984d3091e50429d373fb5276278f4ffca3abdcc95556c0c1ed9c24118652ab90"
+    },
+    {
+      "id": "1222",
+      "index_name": "灵砂",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1222.json",
+      "page_url": "https://hsr.nanoka.cc/character/1222/",
+      "status": "ok",
+      "name": "灵砂",
+      "bytes": 72633,
+      "sha256": "fbf089c0a07eb5f54122e4eb56fbe093f8150ec4f81c8f946ac5d72ed088d6ab"
+    },
+    {
+      "id": "1223",
+      "index_name": "貊泽",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1223.json",
+      "page_url": "https://hsr.nanoka.cc/character/1223/",
+      "status": "ok",
+      "name": "貊泽",
+      "bytes": 68024,
+      "sha256": "756b3f99a03fd06abbaf47d9cdfadeee88667e0facc936f891c29711007c5f6a"
+    },
+    {
+      "id": "1224",
+      "index_name": "三月七",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1224.json",
+      "page_url": "https://hsr.nanoka.cc/character/1224/",
+      "status": "ok",
+      "name": "三月七",
+      "bytes": 70945,
+      "sha256": "7606bf4b7880dddee68e91d80177d17c584722049a69b048a9fe8107b1a3e879"
+    },
+    {
+      "id": "1225",
+      "index_name": "忘归人",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1225.json",
+      "page_url": "https://hsr.nanoka.cc/character/1225/",
+      "status": "ok",
+      "name": "忘归人",
+      "bytes": 71652,
+      "sha256": "70da93b08f4af84a8c75efc1e50a1b23e1eaa16d194b5a5b1beae1fbdd4e3728"
+    },
+    {
+      "id": "1301",
+      "index_name": "加拉赫",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1301.json",
+      "page_url": "https://hsr.nanoka.cc/character/1301/",
+      "status": "ok",
+      "name": "加拉赫",
+      "bytes": 74837,
+      "sha256": "0c03e45d2da4974c37df829fc0b1f4c1920483dda5a348f42f6aafbbd9f5e523"
+    },
+    {
+      "id": "1302",
+      "index_name": "银枝",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1302.json",
+      "page_url": "https://hsr.nanoka.cc/character/1302/",
+      "status": "ok",
+      "name": "银枝",
+      "bytes": 76981,
+      "sha256": "16a01e4214ffe6bfb8a6c1b60211abf6b43dc0f814342d1e5bd83735e74a801e"
+    },
+    {
+      "id": "1303",
+      "index_name": "阮•梅",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1303.json",
+      "page_url": "https://hsr.nanoka.cc/character/1303/",
+      "status": "ok",
+      "name": "阮•梅",
+      "bytes": 76721,
+      "sha256": "d54f40a810211bdf4e219a3887fbefabe90326cd8ce1940c107fbc51b9894cd6"
+    },
+    {
+      "id": "1304",
+      "index_name": "砂金",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1304.json",
+      "page_url": "https://hsr.nanoka.cc/character/1304/",
+      "status": "ok",
+      "name": "砂金",
+      "bytes": 78815,
+      "sha256": "c01a3ea0dae6f1f3d657773f91629e0183afa6a3d52a8fee1a1ad7590923c596"
+    },
+    {
+      "id": "1305",
+      "index_name": "真理医生",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1305.json",
+      "page_url": "https://hsr.nanoka.cc/character/1305/",
+      "status": "ok",
+      "name": "真理医生",
+      "bytes": 76473,
+      "sha256": "a6ad2f8e8a1c5f4ec806bf2a1e82ceee61072c226cd111a84bec4e3c37fa0809"
+    },
+    {
+      "id": "1306",
+      "index_name": "花火",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1306.json",
+      "page_url": "https://hsr.nanoka.cc/character/1306/",
+      "status": "ok",
+      "name": "花火",
+      "bytes": 147985,
+      "sha256": "cd334828e39eeff108d41cb8cf5d7720d17010c9ae0384403b026b4cce33dca6"
+    },
+    {
+      "id": "1307",
+      "index_name": "黑天鹅",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1307.json",
+      "page_url": "https://hsr.nanoka.cc/character/1307/",
+      "status": "ok",
+      "name": "黑天鹅",
+      "bytes": 167865,
+      "sha256": "9f7bb2dc74032fd36df68d6e3eb8bfa633b76f3e611890207c123c5aab7104f8"
+    },
+    {
+      "id": "1308",
+      "index_name": "黄泉",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1308.json",
+      "page_url": "https://hsr.nanoka.cc/character/1308/",
+      "status": "ok",
+      "name": "黄泉",
+      "bytes": 90265,
+      "sha256": "a44f5e4794895619a6639d180ff79b22bec400d283cc0f9d7d15411d80308e44"
+    },
+    {
+      "id": "1309",
+      "index_name": "知更鸟",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1309.json",
+      "page_url": "https://hsr.nanoka.cc/character/1309/",
+      "status": "ok",
+      "name": "知更鸟",
+      "bytes": 69934,
+      "sha256": "b3d0069fedf26394ceacd3ab29ca50420fd92213eab217579944bce568c13abc"
+    },
+    {
+      "id": "1310",
+      "index_name": "流萤",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1310.json",
+      "page_url": "https://hsr.nanoka.cc/character/1310/",
+      "status": "ok",
+      "name": "流萤",
+      "bytes": 161834,
+      "sha256": "092c01e62bade88d7c0b9864d0186d550835a811f130906d8bd6591d4757abbb"
+    },
+    {
+      "id": "1312",
+      "index_name": "米沙",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1312.json",
+      "page_url": "https://hsr.nanoka.cc/character/1312/",
+      "status": "ok",
+      "name": "米沙",
+      "bytes": 75527,
+      "sha256": "6eac6df0b37a2df28cf6ec1f139fd503722800d2cd16fdb00b10aacd9add62cf"
+    },
+    {
+      "id": "1313",
+      "index_name": "星期日",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1313.json",
+      "page_url": "https://hsr.nanoka.cc/character/1313/",
+      "status": "ok",
+      "name": "星期日",
+      "bytes": 69272,
+      "sha256": "afe652e9bdb35941636f0fcb06c317db086df524dc3698201d970f076a69a29c"
+    },
+    {
+      "id": "1314",
+      "index_name": "翡翠",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1314.json",
+      "page_url": "https://hsr.nanoka.cc/character/1314/",
+      "status": "ok",
+      "name": "翡翠",
+      "bytes": 70992,
+      "sha256": "612027d2fe9fa79e8abfe3025d1095400aa37e082c5410a7b96a7e917f098ed7"
+    },
+    {
+      "id": "1315",
+      "index_name": "波提欧",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1315.json",
+      "page_url": "https://hsr.nanoka.cc/character/1315/",
+      "status": "ok",
+      "name": "波提欧",
+      "bytes": 71627,
+      "sha256": "094c9746964896138026ddd0e901473c51c3f23262314345a49f8e2bec4e7819"
+    },
+    {
+      "id": "1317",
+      "index_name": "乱破",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1317.json",
+      "page_url": "https://hsr.nanoka.cc/character/1317/",
+      "status": "ok",
+      "name": "乱破",
+      "bytes": 78485,
+      "sha256": "9d3850754452d4253efdc2547abd374888d916468488c7dc50d5a760220b52ef"
+    },
+    {
+      "id": "1321",
+      "index_name": "大丽花",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1321.json",
+      "page_url": "https://hsr.nanoka.cc/character/1321/",
+      "status": "ok",
+      "name": "大丽花",
+      "bytes": 73214,
+      "sha256": "6b0d46ef217adb12eb24462e44157af95990d1c083d537691d5498cc1fc309a6"
+    },
+    {
+      "id": "1401",
+      "index_name": "大黑塔",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1401.json",
+      "page_url": "https://hsr.nanoka.cc/character/1401/",
+      "status": "ok",
+      "name": "大黑塔",
+      "bytes": 74487,
+      "sha256": "190cf588067bc7ba07cbfb0ce1d443072e8948c63fe5eca13f975f08862e4b2d"
+    },
+    {
+      "id": "1402",
+      "index_name": "阿格莱雅",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1402.json",
+      "page_url": "https://hsr.nanoka.cc/character/1402/",
+      "status": "ok",
+      "name": "阿格莱雅",
+      "bytes": 95689,
+      "sha256": "5530f6eb50696047d791a0a2dc85231584e6ba666406f594eec7f44819d6600c"
+    },
+    {
+      "id": "1403",
+      "index_name": "缇宝",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1403.json",
+      "page_url": "https://hsr.nanoka.cc/character/1403/",
+      "status": "ok",
+      "name": "缇宝",
+      "bytes": 69385,
+      "sha256": "e5e8d1ca3b0a2f6ba91f42331e6d11037b2304a69603f86d92173244c2169db0"
+    },
+    {
+      "id": "1404",
+      "index_name": "万敌",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1404.json",
+      "page_url": "https://hsr.nanoka.cc/character/1404/",
+      "status": "ok",
+      "name": "万敌",
+      "bytes": 77534,
+      "sha256": "b44ffabeeb89d828f9b26618307ccb56be11ae49d7c0dcfb9aa6d2b710b71fa8"
+    },
+    {
+      "id": "1405",
+      "index_name": "那刻夏",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1405.json",
+      "page_url": "https://hsr.nanoka.cc/character/1405/",
+      "status": "ok",
+      "name": "那刻夏",
+      "bytes": 68361,
+      "sha256": "6836f8f700a8987139d485807386269576ed6371f2eb085c466ce2c47a277168"
+    },
+    {
+      "id": "1406",
+      "index_name": "赛飞儿",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1406.json",
+      "page_url": "https://hsr.nanoka.cc/character/1406/",
+      "status": "ok",
+      "name": "赛飞儿",
+      "bytes": 73401,
+      "sha256": "d053d0d128a2d69ac819b85fd1cb82313f8757d8aa708db4cf0b48b8177daeb5"
+    },
+    {
+      "id": "1407",
+      "index_name": "遐蝶",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1407.json",
+      "page_url": "https://hsr.nanoka.cc/character/1407/",
+      "status": "ok",
+      "name": "遐蝶",
+      "bytes": 106537,
+      "sha256": "47d141d0c633689a2ed00b436d9ffa820d2a0e2e11774753a3cd43ee0b2a4baa"
+    },
+    {
+      "id": "1408",
+      "index_name": "白厄",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1408.json",
+      "page_url": "https://hsr.nanoka.cc/character/1408/",
+      "status": "ok",
+      "name": "白厄",
+      "bytes": 91407,
+      "sha256": "4ca418f7715e8330fba54cfe74c4e3d0384279b7afd8177c6a0274499ec56724"
+    },
+    {
+      "id": "1409",
+      "index_name": "风堇",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1409.json",
+      "page_url": "https://hsr.nanoka.cc/character/1409/",
+      "status": "ok",
+      "name": "风堇",
+      "bytes": 92039,
+      "sha256": "70663b0dfc339f0ca683105725acad64fb9e86d8ea5b51f05069aea60cb689cf"
+    },
+    {
+      "id": "1410",
+      "index_name": "海瑟音",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1410.json",
+      "page_url": "https://hsr.nanoka.cc/character/1410/",
+      "status": "ok",
+      "name": "海瑟音",
+      "bytes": 71694,
+      "sha256": "adfcf52d47876a49a4a00f806ff3fbcb2e043e13c110617cdc4e0b0afa98d022"
+    },
+    {
+      "id": "1412",
+      "index_name": "刻律德菈",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1412.json",
+      "page_url": "https://hsr.nanoka.cc/character/1412/",
+      "status": "ok",
+      "name": "刻律德菈",
+      "bytes": 70437,
+      "sha256": "1bcb102ca609baf9a4c936ca3158e6151e58fb00045a2fa2a5caee046d201109"
+    },
+    {
+      "id": "1413",
+      "index_name": "长夜月",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1413.json",
+      "page_url": "https://hsr.nanoka.cc/character/1413/",
+      "status": "ok",
+      "name": "长夜月",
+      "bytes": 99935,
+      "sha256": "c26c47f627fed1eac7dbfe071d33d221b498e93260bcf76c12ce7129e03ee10f"
+    },
+    {
+      "id": "1414",
+      "index_name": "丹恒•腾荒",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1414.json",
+      "page_url": "https://hsr.nanoka.cc/character/1414/",
+      "status": "ok",
+      "name": "丹恒•腾荒",
+      "bytes": 74051,
+      "sha256": "11048e6bd221c96c701dc70145071bf8a5912a9425730bf4fee8c263d3b4c9ce"
+    },
+    {
+      "id": "1415",
+      "index_name": "昔涟",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1415.json",
+      "page_url": "https://hsr.nanoka.cc/character/1415/",
+      "status": "ok",
+      "name": "昔涟",
+      "bytes": 147090,
+      "sha256": "8a95643a21a699f1f1d42f967773e4ca02d63c0c5ab4213c9f43de52ba3f8f15"
+    },
+    {
+      "id": "1501",
+      "index_name": "火花",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1501.json",
+      "page_url": "https://hsr.nanoka.cc/character/1501/",
+      "status": "ok",
+      "name": "火花",
+      "bytes": 92016,
+      "sha256": "3ed2a417ca25e2c909dc070ae78e297df663926ac7dd33d370edfbcebe0f80b9"
+    },
+    {
+      "id": "1502",
+      "index_name": "爻光",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1502.json",
+      "page_url": "https://hsr.nanoka.cc/character/1502/",
+      "status": "ok",
+      "name": "爻光",
+      "bytes": 86924,
+      "sha256": "c1708c6c8f6b43bc2c01d14d53108ff3b449a7ea4141972d642de51b41e0552e"
+    },
+    {
+      "id": "1503",
+      "index_name": "真珠",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1503.json",
+      "page_url": "https://hsr.nanoka.cc/character/1503/",
+      "status": "ok",
+      "name": "真珠",
+      "bytes": 97018,
+      "sha256": "0b9713771c7bd50d4726cccaf312717a63a3132f9cb573155c5e6995fed721d9"
+    },
+    {
+      "id": "1504",
+      "index_name": "不死途",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1504.json",
+      "page_url": "https://hsr.nanoka.cc/character/1504/",
+      "status": "ok",
+      "name": "不死途",
+      "bytes": 73113,
+      "sha256": "767edad2a0472a078ed869418b124089c02f8a8d100a02c9be546bca7e46632d"
+    },
+    {
+      "id": "1505",
+      "index_name": "绯英",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1505.json",
+      "page_url": "https://hsr.nanoka.cc/character/1505/",
+      "status": "ok",
+      "name": "绯英",
+      "bytes": 87850,
+      "sha256": "505e2c25d867357790179767563ebd08c1c93c17d07a0997f55ae8c72e65435b"
+    },
+    {
+      "id": "1506",
+      "index_name": "银狼LV.<unbreak>999</unbreak>",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1506.json",
+      "page_url": "https://hsr.nanoka.cc/character/1506/",
+      "status": "ok",
+      "name": "银狼LV.<unbreak>999</unbreak>",
+      "bytes": 104612,
+      "sha256": "70a546103cdf0627b35d853bce51ed8f2c91b0c6436dc2452c9505b21ab33e7d"
+    },
+    {
+      "id": "1507",
+      "index_name": "千冶•刃",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1507.json",
+      "page_url": "https://hsr.nanoka.cc/character/1507/",
+      "status": "ok",
+      "name": "千冶•刃",
+      "bytes": 79570,
+      "sha256": "deef186b7c1780a2b6125fe2544a8091a4d310e9394df3200a11a92f1179d394"
+    },
+    {
+      "id": "1508",
+      "index_name": "远坂凛",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1508.json",
+      "page_url": "https://hsr.nanoka.cc/character/1508/",
+      "status": "ok",
+      "name": "远坂凛",
+      "bytes": 79530,
+      "sha256": "00653f9fb2a23a045af600eb645cf2a4cd592cd6f90cd074a3bff6506f5e8859"
+    },
+    {
+      "id": "1509",
+      "index_name": "吉尔伽美什",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1509.json",
+      "page_url": "https://hsr.nanoka.cc/character/1509/",
+      "status": "ok",
+      "name": "吉尔伽美什",
+      "bytes": 78636,
+      "sha256": "81307a3a7c3ffb8978111e74053c1aa09c7221e099c4cdb8eb4e313701bfe063"
+    },
+    {
+      "id": "1510",
+      "index_name": "姬子•启行",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1510.json",
+      "page_url": "https://hsr.nanoka.cc/character/1510/",
+      "status": "ok",
+      "name": "姬子•启行",
+      "bytes": 101713,
+      "sha256": "214cc79a0ec61906e7dc7574b585048cc57b8ccb03ec450c9976f2dbde6377b8"
+    },
+    {
+      "id": "1512",
+      "index_name": "知更鸟•晴歌",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1512.json",
+      "page_url": "https://hsr.nanoka.cc/character/1512/",
+      "status": "ok",
+      "name": "知更鸟•晴歌",
+      "bytes": 94424,
+      "sha256": "d4f8d334114499f61e36d4af37c88c899b7961dd48387c9e3989ed0cf2eef580"
+    },
+    {
+      "id": "1513",
+      "index_name": "砂金•戏浪",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/1513.json",
+      "page_url": "https://hsr.nanoka.cc/character/1513/",
+      "status": "ok",
+      "name": "砂金•戏浪",
+      "bytes": 92334,
+      "sha256": "d6a67d24efc4c62df115d70e1db3700a87572568a2eed8faeae746a81d4097b4"
+    },
+    {
+      "id": "8001",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8001.json",
+      "page_url": "https://hsr.nanoka.cc/character/8001/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 79591,
+      "sha256": "9497ad4ec57f8ddffabce8a0139c18929d6dd5d035ed5bff9c624b5f60ad8e6e"
+    },
+    {
+      "id": "8002",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8002.json",
+      "page_url": "https://hsr.nanoka.cc/character/8002/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 79026,
+      "sha256": "697620eb3a78f881584e31c8ed67d7ad50bb75156cbaafa60accc044ded17264"
+    },
+    {
+      "id": "8003",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8003.json",
+      "page_url": "https://hsr.nanoka.cc/character/8003/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 68498,
+      "sha256": "bfe79a3b5d9612d8379c5dd25d6d7eedd796ec348b6c5d906b2269001b8a1195"
+    },
+    {
+      "id": "8004",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8004.json",
+      "page_url": "https://hsr.nanoka.cc/character/8004/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 68054,
+      "sha256": "771b8aa1b5d369ddac039120b2c3222e557be589f414fac1fda5433bdde7e6a0"
+    },
+    {
+      "id": "8005",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8005.json",
+      "page_url": "https://hsr.nanoka.cc/character/8005/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 66256,
+      "sha256": "a35b82c649347db7e94b4d0e622d78b1ea1bea2034817840fbddd4475b28e6a5"
+    },
+    {
+      "id": "8006",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8006.json",
+      "page_url": "https://hsr.nanoka.cc/character/8006/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 65785,
+      "sha256": "5899b6f1745689b57b6d9a5eada9cc78fe620eebe8e3bee7fac58245bf90fcd0"
+    },
+    {
+      "id": "8007",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8007.json",
+      "page_url": "https://hsr.nanoka.cc/character/8007/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 96207,
+      "sha256": "f98ef0813af3ba75605e4ce26dd0cb416c86934647ac863b5e27da0c7f46c951"
+    },
+    {
+      "id": "8008",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8008.json",
+      "page_url": "https://hsr.nanoka.cc/character/8008/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 95126,
+      "sha256": "7ca3bdd4aa5a8c75694b88cd1fda3c8c7cf6d0ef8a3c0e45825d2698fd94060a"
+    },
+    {
+      "id": "8009",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8009.json",
+      "page_url": "https://hsr.nanoka.cc/character/8009/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 83871,
+      "sha256": "a0cb321a198bdef5f0b3b62a41b0ae589f10bdaeebd510db0a5175f0eb9ad280"
+    },
+    {
+      "id": "8010",
+      "index_name": "{NICKNAME}",
+      "url": "https://static.nanoka.cc/hsr/4.5.54/zh/character/8010.json",
+      "page_url": "https://hsr.nanoka.cc/character/8010/",
+      "status": "ok",
+      "name": "{NICKNAME}",
+      "bytes": 82447,
+      "sha256": "7f7fe3a94a6da778486ac11443c6ecd252f5657781a69e4154435634f411a945"
+    }
+  ],
+  "ok_count": 98,
+  "error_count": 0
+}

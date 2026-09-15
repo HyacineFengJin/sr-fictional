@@ -1,0 +1,2934 @@
+{
+  "format": "starforge-workbench",
+  "version": 1,
+  "catalogVersion": "4.5.54",
+  "contentLocale": "zh",
+  "character": {
+    "name": "溯白",
+    "path": "记忆",
+    "element": "虚数",
+    "rarity": 5,
+    "stats": {
+      "level": 80,
+      "hp": 1397,
+      "attack": 446,
+      "defence": 582,
+      "speed": 104,
+      "crit_rate_pct": 5,
+      "crit_damage_pct": 50,
+      "aggro": 100,
+      "energy_max": 140,
+      "other": []
+    }
+  },
+  "skills": [
+    {
+      "id": "palimpsest.basic",
+      "name": "给流逝留一线余地",
+      "kind": "普攻",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.basic",
+          "blockId": "palimpsest.block.basic",
+          "params": {
+            "ratio": 50
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 1,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.basic_enhanced",
+      "name": "把此刻折向明天",
+      "kind": "普攻",
+      "owner": "character",
+      "form": "强化",
+      "availability": "持有【重述】时。",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.basic_enhanced_damage",
+          "blockId": "palimpsest.block.basic_enhanced_damage",
+          "params": {
+            "primary": 35,
+            "all": 25
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.basic_enhanced_reorder",
+          "blockId": "palimpsest.block.basic_enhanced_reorder",
+          "params": {
+            "fixed_1": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          },
+          {
+            "target": "all",
+            "amount": 5,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.skill",
+      "name": "请续写这段无声",
+      "kind": "战技",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.skill_summon",
+          "blockId": "palimpsest.block.skill_summon",
+          "params": {
+            "heal": 60
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.skill_mark",
+          "blockId": "palimpsest.block.skill_mark",
+          "params": {
+            "buff": 30,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 1,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.ultimate",
+      "name": "愿未竟的长夜拥有下一页",
+      "kind": "终结技",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.ultimate_state",
+          "blockId": "palimpsest.block.ultimate_state",
+          "params": {
+            "buff": 40,
+            "fixed_1": 100,
+            "fixed_2": 2,
+            "fixed_3": 2,
+            "fixed_4": 3,
+            "fixed_5": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.ultimate_advance",
+          "blockId": "palimpsest.block.ultimate_advance",
+          "params": {
+            "fixed_1": 100
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 5,
+        "cost": 140,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.talent",
+      "name": "谁曾在此停留",
+      "kind": "天赋",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 10,
+      "normalMaxLevel": 10,
+      "maxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.talent_stats",
+          "blockId": "palimpsest.block.talent_stats",
+          "params": {
+            "hp": 60,
+            "flat": 500,
+            "fixed_1": 140,
+            "fixed_2": 100
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.talent_record",
+          "blockId": "palimpsest.block.talent_record",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.talent_limits",
+          "blockId": "palimpsest.block.talent_limits",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.technique",
+      "name": "在离别抵达之前",
+      "kind": "秘技",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.technique",
+          "blockId": "palimpsest.block.technique",
+          "params": {
+            "fixed_1": 20,
+            "fixed_2": 1,
+            "fixed_3": 1,
+            "fixed_4": 6
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_fallback",
+      "name": "拾起无主的字句",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "基础",
+      "availability": "【页签】不足3枚时自动施放。",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_fallback",
+          "blockId": "palimpsest.block.memo_fallback",
+          "params": {
+            "ratio": 65
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_read",
+      "name": "把散页缝成星河",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "基础",
+      "availability": "至少持有3枚【页签】，且未持有【重述】时自动施放。",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_read_consume",
+          "blockId": "palimpsest.block.memo_read_consume",
+          "params": {
+            "base": 40,
+            "per": 10,
+            "fixed_1": 3,
+            "fixed_2": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_first",
+          "blockId": "palimpsest.block.memo_read_first",
+          "params": {
+            "buff": 30,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_middle",
+          "blockId": "palimpsest.block.memo_read_middle",
+          "params": {
+            "vuln": 10,
+            "heal": 3,
+            "flat": 80,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_read_last",
+          "blockId": "palimpsest.block.memo_read_last",
+          "params": {
+            "energy": 6,
+            "advance": 15
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_forward",
+      "name": "从昨日，续向黎明",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "强化·顺读",
+      "availability": "至少持有3枚【页签】，且持有【重述】时可选择。",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_forward_consume",
+          "blockId": "palimpsest.block.memo_forward_consume",
+          "params": {
+            "base": 60,
+            "per": 15,
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_first",
+          "blockId": "palimpsest.block.memo_forward_first",
+          "params": {
+            "buff": 45,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_middle",
+          "blockId": "palimpsest.block.memo_forward_middle",
+          "params": {
+            "vuln": 15,
+            "heal": 5,
+            "flat": 120,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_forward_last",
+          "blockId": "palimpsest.block.memo_forward_last",
+          "params": {
+            "energy": 6,
+            "advance": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_reverse",
+      "name": "由明天，回望长夜",
+      "kind": "忆灵技",
+      "owner": "palimpsest.folio",
+      "form": "强化·逆读",
+      "availability": "至少持有3枚【页签】，且持有【重述】时可选择。",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_reverse_consume",
+          "blockId": "palimpsest.block.memo_reverse_consume",
+          "params": {
+            "base": 60,
+            "per": 15,
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_first",
+          "blockId": "palimpsest.block.memo_reverse_first",
+          "params": {
+            "buff": 45,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_middle",
+          "blockId": "palimpsest.block.memo_reverse_middle",
+          "params": {
+            "vuln": 15,
+            "heal": 5,
+            "flat": 120,
+            "fixed_1": 2,
+            "fixed_2": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_reverse_last",
+          "blockId": "palimpsest.block.memo_reverse_last",
+          "params": {
+            "energy": 6,
+            "advance": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_dispatch",
+      "name": "等一个句号落定",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_dispatch",
+          "blockId": "palimpsest.block.memo_dispatch",
+          "params": {
+            "fixed_1": 3,
+            "fixed_2": 3,
+            "fixed_3": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.memo_dispatch_limit",
+          "blockId": "palimpsest.block.memo_dispatch_limit",
+          "params": {
+            "fixed_1": 6,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_arrive",
+      "name": "故事仍愿意开始",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_arrive",
+          "blockId": "palimpsest.block.memo_arrive",
+          "params": {
+            "fixed_1": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 10,
+        "cost": 0,
+        "gain_basis": "first_summon_per_battle",
+        "recipient": "character",
+        "notes": "仅本场战斗首次被召唤时生效；恢复给溯白。"
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.memo_depart",
+      "name": "把未说完的带回来",
+      "kind": "忆灵天赋",
+      "owner": "palimpsest.folio",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 6,
+      "normalMaxLevel": 6,
+      "maxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.memo_depart",
+          "blockId": "palimpsest.block.memo_depart",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 25,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "palimpsest.reading_rules",
+      "name": "页序与归属",
+      "kind": "专属效果",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.reading_rules_attribution",
+          "blockId": "palimpsest.block.reading_rules_attribution",
+          "params": {},
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.reading_rules_resource",
+          "blockId": "palimpsest.block.reading_rules_resource",
+          "params": {},
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.reading_rules_refresh",
+          "blockId": "palimpsest.block.reading_rules_refresh",
+          "params": {
+            "fixed_1": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "layout": "exclusive-effect"
+    }
+  ],
+  "traces": [
+    {
+      "id": "palimpsest.trace_stats",
+      "name": "属性提升",
+      "kind": "属性提升",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.stat_hp",
+          "blockId": "palimpsest.block.stat_hp",
+          "params": {
+            "value": 28
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.stat_speed",
+          "blockId": "palimpsest.block.stat_speed",
+          "params": {
+            "value": 9
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "palimpsest.node.stat_res",
+          "blockId": "palimpsest.block.stat_res",
+          "params": {
+            "value": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "stat_summary",
+      "layout": "stat-summary"
+    },
+    {
+      "id": "palimpsest.trace_a2",
+      "name": "空白也曾有人守候",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a2",
+          "blockId": "palimpsest.block.trace_a2",
+          "params": {
+            "fixed_1": 4,
+            "fixed_2": 120,
+            "fixed_3": 1,
+            "fixed_4": 25
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "palimpsest.trace_a4",
+      "name": "不只一种抵达的方式",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a4",
+          "blockId": "palimpsest.block.trace_a4",
+          "params": {
+            "fixed_1": 3,
+            "fixed_2": 1,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "palimpsest.trace_a6",
+      "name": "将行间的风交给你",
+      "kind": "额外能力",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.trace_a6",
+          "blockId": "palimpsest.block.trace_a6",
+          "params": {
+            "fixed_1": 160,
+            "fixed_2": 20,
+            "fixed_3": 1,
+            "fixed_4": 1,
+            "fixed_5": 40
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    }
+  ],
+  "eidolons": [
+    {
+      "id": "palimpsest.eid1",
+      "name": "并非所有归途都指向昨日",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid1",
+          "blockId": "palimpsest.block.eid1",
+          "params": {
+            "fixed_1": 12,
+            "fixed_2": 2,
+            "fixed_3": 1,
+            "fixed_4": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 1
+    },
+    {
+      "id": "palimpsest.eid2",
+      "name": "曾经错过，也能够成为起点",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid2",
+          "blockId": "palimpsest.block.eid2",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 6,
+            "fixed_3": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 2
+    },
+    {
+      "id": "palimpsest.eid3",
+      "name": "请听，纸背有群星回声",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid3",
+          "blockId": "palimpsest.block.eid3",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 15,
+            "fixed_3": 2,
+            "fixed_4": 15,
+            "fixed_5": 1,
+            "fixed_6": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 3
+    },
+    {
+      "id": "palimpsest.eid4",
+      "name": "愿每一笔，都有人应答",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid4",
+          "blockId": "palimpsest.block.eid4",
+          "params": {
+            "fixed_1": 1,
+            "fixed_2": 50,
+            "fixed_3": 8,
+            "fixed_4": 160
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 4
+    },
+    {
+      "id": "palimpsest.eid5",
+      "name": "再翻过，那尚未命名的一页",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid5",
+          "blockId": "palimpsest.block.eid5",
+          "params": {
+            "fixed_1": 2,
+            "fixed_2": 15,
+            "fixed_3": 1,
+            "fixed_4": 10,
+            "fixed_5": 1,
+            "fixed_6": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 5
+    },
+    {
+      "id": "palimpsest.eid6",
+      "name": "明天并不需要重复昨天",
+      "kind": "星魂",
+      "owner": "character",
+      "form": "基础",
+      "availability": "",
+      "locale": "zh",
+      "level": 1,
+      "normalMaxLevel": 1,
+      "maxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "palimpsest.node.eid6",
+          "blockId": "palimpsest.block.eid6",
+          "params": {
+            "fixed_1": 20,
+            "fixed_2": 1,
+            "fixed_3": 90
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "gain": 0,
+        "cost": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 6
+    }
+  ],
+  "terms": [
+    {
+      "id": "palimpsest.term.turnprint",
+      "name": "页签",
+      "description": "记录一次符合条件的我方技能施放的来源身份和锋/柔类型，最多持有6枚，按记录先后排列。每次读页消耗最早的3枚。它不储存伤害、技能倍率或技能效果；折页读页不视为来源再次施放技能。",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.edge",
+      "name": "锋页",
+      "description": "其对应技能至少向敌方发动过一次攻击的页签；即使同时提供治疗或护盾，也只记为锋页。作为中签时，施加提高敌方受到伤害的效果。",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.soft",
+      "name": "柔页",
+      "description": "其对应技能未向敌方发动攻击的页签。作为中签时，为我方全体提供治疗。被动治疗、被动护盾和技能附带的召唤事件不能额外独立生成柔页。",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.leadin",
+      "name": "引句",
+      "description": "由战技施加给一名除溯白以外的我方角色。该角色及其忆灵的记页上限分别提高至每个溯白回合区间2枚。持续2个溯白回合，仅保留最新受益者，不重置已记录次数。",
+      "kind": "other",
+      "definition_status": "fictional"
+    },
+    {
+      "id": "palimpsest.term.reprise",
+      "name": "重述",
+      "description": "由终结技提供的读页充能，基础为2层，最多持续3个溯白回合。每次强化读页消耗1层，允许将同一组最早的3枚页签顺读或逆读。耗尽、到期或折页消失时结束。",
+      "kind": "other",
+      "definition_status": "fictional"
+    }
+  ],
+  "companions": [
+    {
+      "id": "palimpsest.folio",
+      "name": "折页",
+      "kind": "memosprite",
+      "attributes": {
+        "hp_formula": "溯白生命上限的60%+500；独立承受伤害。",
+        "speed_formula": "初始速度140；攻击力、防御力、暴击率、暴击伤害分别继承召唤者对应属性的100%。",
+        "duration": "持续至生命值归零或溯白无法战斗。所有攻击以溯白的生命上限结算。"
+      }
+    }
+  ],
+  "systems": [],
+  "customBlocks": [
+    {
+      "id": "palimpsest.block.basic",
+      "name": "单体伤害",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "对指定敌方单体造成等同于{actor}{ratio}%生命上限的虚数属性伤害。",
+      "fields": {
+        "ratio": {
+          "label": "ratio",
+          "type": "number",
+          "default": 50,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 25.0,
+            "2": 30.0,
+            "3": 35.0,
+            "4": 40.0,
+            "5": 45.0,
+            "6": 50.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.basic_enhanced_damage",
+      "name": "强化普攻伤害",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "对指定敌方单体造成等同于{actor}{primary}%生命上限的虚数属性伤害，随后对敌方全体造成等同于{actor}{all}%生命上限的虚数属性伤害。",
+      "fields": {
+        "primary": {
+          "label": "primary",
+          "type": "number",
+          "default": 35,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 17.5,
+            "2": 21.0,
+            "3": 24.5,
+            "4": 28.0,
+            "5": 31.5,
+            "6": 35.0
+          }
+        },
+        "all": {
+          "label": "all",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 12.5,
+            "2": 15.0,
+            "3": 17.5,
+            "4": 20.0,
+            "5": 22.5,
+            "6": 25.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.basic_enhanced_reorder",
+      "name": "移页与资源例外",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "攻击后，若持有【页签】，将最新的{fixed_1}枚【页签】移至最前方，其余【页签】的相对顺序不变。该技能无法恢复战技点。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.skill_summon",
+      "name": "召唤与续存",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "召唤忆灵折页。若折页已在场，为其回复等同于折页{heal}%生命上限的生命值。",
+      "fields": {
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 33.333,
+            "3": 36.667,
+            "4": 40.0,
+            "5": 43.333,
+            "6": 46.667,
+            "7": 50.0,
+            "8": 53.333,
+            "9": 56.667,
+            "10": 60.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.skill_mark",
+      "name": "引句与角色绑定",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "使除溯白以外的指定我方单体角色获得【引句】，并使该角色及其忆灵造成的伤害提高{buff}%，持续{fixed_1}回合，溯白每回合开始时持续回合数减{fixed_2}。【引句】仅对最新被施加的角色生效。",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 16.667,
+            "3": 18.333,
+            "4": 20.0,
+            "5": 21.667,
+            "6": 23.333,
+            "7": 25.0,
+            "8": 26.667,
+            "9": 28.333,
+            "10": 30.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.ultimate_state",
+      "name": "重述充能与时限",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "召唤忆灵折页，若折页已在场，则为其回复等同于折页{fixed_1}%生命上限的生命值。溯白获得{fixed_2}层【重述】，最多持有{fixed_3}层，持续{fixed_4}回合，溯白每回合开始时持续回合数减{fixed_5}。再次施放时将层数和持续时间重置至初始值，不叠加。持有【重述】时，普攻强化为【把此刻折向明天】，折页造成的伤害提高{buff}%。",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 20.0,
+            "2": 22.222,
+            "3": 24.444,
+            "4": 26.667,
+            "5": 28.889,
+            "6": 31.111,
+            "7": 33.333,
+            "8": 35.556,
+            "9": 37.778,
+            "10": 40.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.ultimate_advance",
+      "name": "忆灵行动提前",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "随后使折页行动提前{fixed_1}%。施放终结技不会生成【页签】，没有足够【页签】时折页仍施放【拾起无主的字句】。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_stats",
+      "name": "忆灵初始属性",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "忆灵折页初始拥有{fixed_1}点速度和等同于{actor}{hp}%生命上限+{flat}的生命上限，攻击力、防御力、暴击率、暴击伤害分别继承溯白对应属性的{fixed_2}%。折页的所有伤害均使用溯白的生命上限结算。",
+      "fields": {
+        "hp": {
+          "label": "hp",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": false
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 500,
+          "growsWithLevel": false
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 140,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_record",
+      "name": "行动记页",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页在场时，除溯白与折页以外的我方角色或忆灵施放技能后，获得{fixed_1}枚记录该目标身份的【页签】，最多持有{fixed_2}枚。该次技能对敌方目标发动过攻击时记为【锋页】，否则记为【柔页】。同一次技能的多次攻击、治疗与附带效果合计只记{fixed_3}枚；连携攻击只按技能发起者记页，召唤物中只有忆灵能独立记页。持续伤害结算、附加伤害、被动治疗、被动护盾及技能附带的召唤事件均不会额外独立记页；主动施放的技能即使只提供治疗、护盾或召唤，仍可记为【柔页】。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.talent_limits",
+      "name": "每个来源的计次",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "每个目标在溯白每两个相邻回合开始时刻之间最多记录{fixed_1}枚【页签】，战斗开始至溯白首次回合开始也按同一上限计算。持有【引句】的角色及其忆灵的上限分别提高至{fixed_2}枚。获得、移除或转移【引句】均不重置已记录次数。达到【页签】上限后不再记录，且不消耗对应目标本次记页次数。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.technique",
+      "name": "开场铺陈",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "使用秘技后，下一次战斗开始时召唤忆灵折页，为溯白恢复{fixed_1}点能量，并使除溯白以外的我方角色首次成功记录【页签】时额外记录{fixed_2}枚同身份、同类型的【页签】。该额外记页每个角色单场战斗最多触发{fixed_3}次，不消耗常规记页次数，仍受{fixed_4}枚的持有上限限制。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_fallback",
+      "name": "无页攻击",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "对生命值最高的敌方单体造成等同于{actor}{ratio}%生命上限的虚数属性伤害，不消耗【页签】或【重述】。若多个目标生命值相同，优先攻击溯白上次攻击的目标，仍无法确定时随机选择。",
+      "fields": {
+        "ratio": {
+          "label": "ratio",
+          "type": "number",
+          "default": 65,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 32.5,
+            "2": 39.0,
+            "3": 45.5,
+            "4": 52.0,
+            "5": 58.5,
+            "6": 65.0
+          }
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_consume",
+      "name": "取页与身份计数",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "取出并消耗最早记录的{fixed_1}枚【页签】，以记录顺序作为首签、中签与末签。对敌方全体造成等同于{actor}（{base}%+本次消耗的【页签】中不同来源身份数量×{per}%）生命上限的虚数属性伤害，最多计算{fixed_2}个不同身份。",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 20.0,
+            "2": 24.0,
+            "3": 28.0,
+            "4": 32.0,
+            "5": 36.0,
+            "6": 40.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 5.0,
+            "2": 6.0,
+            "3": 7.0,
+            "4": 8.0,
+            "5": 9.0,
+            "6": 10.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_first",
+      "name": "首签·授予增益",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "使首签对应的我方角色及其忆灵的暴击伤害提高{buff}%，持续{fixed_1}回合，该角色每回合开始时持续回合数减{fixed_2}。同名效果仅刷新持续时间。",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 18.0,
+            "3": 21.0,
+            "4": 24.0,
+            "5": 27.0,
+            "6": 30.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_middle",
+      "name": "中签·锋柔分支",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "中签为【锋页】时，使敌方全体受到的伤害提高{vuln}%，持续{fixed_1}回合，各敌方目标每回合开始时持续回合数减{fixed_2}，同名效果仅刷新持续时间。中签为【柔页】时，为我方全体目标回复等同于{actor}{heal}%生命上限+{flat}的生命值。",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 5.0,
+            "2": 6.0,
+            "3": 7.0,
+            "4": 8.0,
+            "5": 9.0,
+            "6": 10.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 1.5,
+            "2": 1.8,
+            "3": 2.1,
+            "4": 2.4,
+            "5": 2.7,
+            "6": 3.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 80,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 40.0,
+            "2": 48.0,
+            "3": 56.0,
+            "4": 64.0,
+            "5": 72.0,
+            "6": 80.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_read_last",
+      "name": "末签·交还行动",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "为末签对应的我方角色固定恢复{energy}点能量，并使其行动提前{advance}%。同次施放中，即使首签与末签对应同一角色，也分别结算。所有【页签】均在造成伤害或施加增益前消耗，结算途中产生的新【页签】不参与本次结算。",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_consume",
+      "name": "取页与身份计数",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "取出并消耗最早记录的{fixed_1}枚【页签】，以记录顺序作为首签、中签与末签。同时消耗{fixed_2}层【重述】。对敌方全体造成等同于{actor}（{base}%+本次消耗的【页签】中不同来源身份数量×{per}%）生命上限的虚数属性伤害，最多计算{fixed_3}个不同身份。",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 36.0,
+            "3": 42.0,
+            "4": 48.0,
+            "5": 54.0,
+            "6": 60.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_first",
+      "name": "首签·授予增益",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "使首签对应的我方角色及其忆灵的暴击伤害提高{buff}%，持续{fixed_1}回合，该角色每回合开始时持续回合数减{fixed_2}。同名效果仅刷新持续时间。",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 45,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 22.5,
+            "2": 27.0,
+            "3": 31.5,
+            "4": 36.0,
+            "5": 40.5,
+            "6": 45.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_middle",
+      "name": "中签·锋柔分支",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "中签为【锋页】时，使敌方全体受到的伤害提高{vuln}%，持续{fixed_1}回合，各敌方目标每回合开始时持续回合数减{fixed_2}，同名效果仅刷新持续时间。中签为【柔页】时，为我方全体目标回复等同于{actor}{heal}%生命上限+{flat}的生命值。",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 5,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 2.5,
+            "2": 3.0,
+            "3": 3.5,
+            "4": 4.0,
+            "5": 4.5,
+            "6": 5.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 60.0,
+            "2": 72.0,
+            "3": 84.0,
+            "4": 96.0,
+            "5": 108.0,
+            "6": 120.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_forward_last",
+      "name": "末签·交还行动",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "为末签对应的我方角色固定恢复{energy}点能量，并使其行动提前{advance}%。同次施放中，即使首签与末签对应同一角色，也分别结算。所有【页签】均在造成伤害或施加增益前消耗，结算途中产生的新【页签】不参与本次结算。",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_consume",
+      "name": "取页与身份计数",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "取出并消耗最早记录的{fixed_1}枚【页签】，以相反顺序作为首签、中签与末签。同时消耗{fixed_2}层【重述】。对敌方全体造成等同于{actor}（{base}%+本次消耗的【页签】中不同来源身份数量×{per}%）生命上限的虚数属性伤害，最多计算{fixed_3}个不同身份。",
+      "fields": {
+        "base": {
+          "label": "base",
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 36.0,
+            "3": 42.0,
+            "4": 48.0,
+            "5": 54.0,
+            "6": 60.0
+          }
+        },
+        "per": {
+          "label": "per",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_first",
+      "name": "首签·授予增益",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "使首签对应的我方角色及其忆灵的暴击伤害提高{buff}%，持续{fixed_1}回合，该角色每回合开始时持续回合数减{fixed_2}。同名效果仅刷新持续时间。",
+      "fields": {
+        "buff": {
+          "label": "buff",
+          "type": "number",
+          "default": 45,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 22.5,
+            "2": 27.0,
+            "3": 31.5,
+            "4": 36.0,
+            "5": 40.5,
+            "6": 45.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_middle",
+      "name": "中签·锋柔分支",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "中签为【锋页】时，使敌方全体受到的伤害提高{vuln}%，持续{fixed_1}回合，各敌方目标每回合开始时持续回合数减{fixed_2}，同名效果仅刷新持续时间。中签为【柔页】时，为我方全体目标回复等同于{actor}{heal}%生命上限+{flat}的生命值。",
+      "fields": {
+        "vuln": {
+          "label": "vuln",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "heal": {
+          "label": "heal",
+          "type": "number",
+          "default": 5,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 2.5,
+            "2": 3.0,
+            "3": 3.5,
+            "4": 4.0,
+            "5": 4.5,
+            "6": 5.0
+          }
+        },
+        "flat": {
+          "label": "flat",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": true,
+          "valuesByLevel": {
+            "1": 60.0,
+            "2": 72.0,
+            "3": 84.0,
+            "4": 96.0,
+            "5": 108.0,
+            "6": 120.0
+          }
+        },
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_reverse_last",
+      "name": "末签·交还行动",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "为末签对应的我方角色固定恢复{energy}点能量，并使其行动提前{advance}%。同次施放中，即使首签与末签对应同一角色，也分别结算。所有【页签】均在造成伤害或施加增益前消耗，结算途中产生的新【页签】不参与本次结算。",
+      "fields": {
+        "energy": {
+          "label": "energy",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "advance": {
+          "label": "advance",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_dispatch",
+      "name": "分支选择",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页回合开始时，【页签】不足{fixed_1}枚则自动施放【拾起无主的字句】；至少持有{fixed_2}枚且未持有【重述】时，自动施放【把散页缝成星河】；至少持有{fixed_3}枚且持有【重述】时，可选择施放【从昨日，续向黎明】或【由明天，回望长夜】。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_dispatch_limit",
+      "name": "满页立即行动与防重复",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "【页签】首次达到{fixed_1}枚时，若折页不处于控制状态，使折页立即行动；若处于控制状态，则在控制解除后且仍持有{fixed_2}枚【页签】时触发。该效果在溯白每两个相邻回合开始时刻之间最多触发{fixed_3}次，战斗开始至首次回合开始也按同一上限计算；触发时立即消耗本次资格。折页正在施放技能时产生的触发等待本次技能结束后结算，不叠加待执行次数。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_arrive",
+      "name": "召唤触发",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页首次被召唤时，为溯白恢复{fixed_1}点能量。再次召唤不会重置【页签】的来源记页次数、满页立即行动的可触发次数或星魂效果的可触发次数。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.memo_depart",
+      "name": "消失与中断清理",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页消失时，移除溯白持有的全部【重述】，仅保留最新的{fixed_1}枚【页签】，并使溯白行动提前{fixed_2}%。该行动提前效果在溯白每两个相邻回合开始时刻之间最多触发{fixed_3}次，战斗开始至首次回合开始也按同一上限计算。溯白陷入无法战斗状态时，折页消失并清空全部【页签】与【引句】，不触发该行动提前效果。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_attribution",
+      "name": "身份与受益者映射",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "【页签】的来源身份在记录时固定，角色与其忆灵视为不同身份。首签或末签来源为忆灵时，对应角色为该忆灵的忆师；来源为角色时，对应角色为其自身。原忆灵消失不改变该映射。对应角色无法战斗或已不在我方队伍时，跳过对其施加的效果，不转移给其他角色；中签的类型与不同身份数量仍正常计算。",
+      "fields": {},
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_resource",
+      "name": "独立技能与资源归属",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页施放的忆灵技不消耗或恢复战技点，不为溯白恢复能量，文本另有说明的固定能量恢复除外。折页不持有能量条，溯白与折页的技能也不会为本角色天赋生成【页签】。上述读页效果属于折页施放的技能，不是原来源目标再次施放技能。",
+      "fields": {},
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.reading_rules_refresh",
+      "name": "同名效果与状态结束",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "读页提供的同名增益或负面效果不叠加，保留较高数值并刷新持续时间。消耗最后{fixed_1}层【重述】后，本次技能仍完整结算，随后解除普攻强化与【重述】的伤害提高效果；持续时间归零时移除全部剩余层数。若没有可攻击的敌方目标，读页不会施放，也不会消耗【页签】或【重述】。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_hp",
+      "name": "生命值",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "生命值提高{value}%。",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 28,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_speed",
+      "name": "速度",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "速度提高{value}。",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 9,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.stat_res",
+      "name": "效果抵抗",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "效果抵抗提高{value}%。",
+      "fields": {
+        "value": {
+          "label": "value",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a2",
+      "name": "柔页与续存",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页消耗【柔页】后，为折页回复等同于溯白{fixed_1}%生命上限+{fixed_2}的生命值，每次读页最多触发{fixed_3}次。战斗开始时，使溯白行动提前{fixed_4}%。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 120,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a4",
+      "name": "异源完整段落",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "每次读页消耗的{fixed_1}枚【页签】均来自不同身份时，为我方恢复{fixed_2}个战技点。该效果在溯白每两个相邻回合开始时刻之间最多触发{fixed_3}次，战斗开始至首次回合开始也按同一上限计算。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.trace_a6",
+      "name": "速度转化与封顶",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "溯白的速度大于等于{fixed_1}点时，溯白与折页的暴击率提高{fixed_2}%。此后每超出{fixed_3}点速度，折页造成的伤害提高{fixed_4}%，最多提高{fixed_5}%。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 160,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 40,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid1",
+      "name": "并非所有归途都指向昨日",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页读页时，若首签与末签来自不同身份，使对应的两名角色及其忆灵的全属性抗性穿透提高{fixed_1}%，持续{fixed_2}回合，各角色每回合开始时持续回合数减{fixed_3}。若两枚页签对应同一角色，则只施加{fixed_4}次。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 12,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid2",
+      "name": "曾经错过，也能够成为起点",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "【重述】的初始层数与层数上限提高{fixed_1}层。每次施放终结技后，下一次强化读页施放结束时，返还其消耗的中签，并将该页签置于队尾。该返还不消耗来源记页次数，但仍受{fixed_2}枚持有上限限制。每次终结技仅能返还{fixed_3}次，返还的页签被再次消耗时不会再次触发返还。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 6,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid3",
+      "name": "请听，纸背有群星回声",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "战技等级+{fixed_1}，最多不超过{fixed_2}级；天赋等级+{fixed_3}，最多不超过{fixed_4}级；忆灵天赋等级+{fixed_5}，最多不超过{fixed_6}级。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_6": {
+          "label": "fixed 6",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid4",
+      "name": "愿每一笔，都有人应答",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "折页每次读页结算末签效果时，额外解除对应角色及其忆灵的{fixed_1}个负面效果。对应角色的当前生命值低于{fixed_2}%时，还为其回复等同于溯白{fixed_3}%生命上限+{fixed_4}的生命值。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 50,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 8,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 160,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid5",
+      "name": "再翻过，那尚未命名的一页",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "终结技等级+{fixed_1}，最多不超过{fixed_2}级；普攻等级+{fixed_3}，最多不超过{fixed_4}级；忆灵技等级+{fixed_5}，最多不超过{fixed_6}级。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_4": {
+          "label": "fixed 4",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        },
+        "fixed_5": {
+          "label": "fixed 5",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_6": {
+          "label": "fixed 6",
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    },
+    {
+      "id": "palimpsest.block.eid6",
+      "name": "明天并不需要重复昨天",
+      "category": "custom",
+      "locale": "zh",
+      "status": "local",
+      "template": "强化读页的中签效果改为同时触发【锋页】与【柔页】的效果，折页造成的伤害无视敌方目标{fixed_1}%的防御力。每次施放终结技后，首次消耗最后{fixed_2}层【重述】完成读页时，对敌方全体额外造成等同于溯白{fixed_3}%生命上限的虚数属性附加伤害。该附加伤害不会再次触发读页、记页或行动提前。",
+      "fields": {
+        "fixed_1": {
+          "label": "fixed 1",
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false
+        },
+        "fixed_2": {
+          "label": "fixed 2",
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false
+        },
+        "fixed_3": {
+          "label": "fixed 3",
+          "type": "number",
+          "default": 90,
+          "growsWithLevel": false
+        }
+      },
+      "defaultStatSource": "character",
+      "designOrigin": "fictional"
+    }
+  ],
+  "overrides": {},
+  "activeCategory": "skills",
+  "activeId": "palimpsest.skill",
+  "designNotes": "原创机制样例：页签记录行动身份与顺序，而非复现原技能。数值用于展示复杂机制链，尚未经过实战平衡验证。默认无星魂，星魂条目仅描述解锁效果。"
+}

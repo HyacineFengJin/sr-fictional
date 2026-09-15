@@ -1,0 +1,13 @@
+[
+  {
+    "character_id": "1201",
+    "name": "琼玉牌",
+    "source_json_path": "/skills/120104/desc"
+  },
+  {
+    "character_id": "1407",
+    "name": "死龙",
+    "alias_of": "死龙•玻吕刻斯",
+    "source_json_path": "/skills/140703/desc"
+  }
+]

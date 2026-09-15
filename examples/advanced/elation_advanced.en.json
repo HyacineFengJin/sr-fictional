@@ -1,0 +1,2081 @@
+{
+  "format": "starforge-workbench",
+  "version": 1,
+  "catalogVersion": "4.5.54",
+  "contentLocale": "en",
+  "character": {
+    "name": "Mise",
+    "path": "欢愉",
+    "element": "量子",
+    "rarity": 5,
+    "stats": {
+      "level": 80,
+      "hp": 1125,
+      "attack": 620,
+      "defence": 485,
+      "speed": 103,
+      "crit_rate_pct": 5,
+      "crit_damage_pct": 50,
+      "aggro": 100,
+      "energy_max": 140,
+      "other": []
+    }
+  },
+  "skills": [
+    {
+      "id": "mise.skill.basic",
+      "name": "Eyes on the Camera, Not the Price Tag",
+      "kind": "普攻",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 6,
+      "maxLevel": 6,
+      "normalMaxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.basic",
+          "blockId": "mise.block.basic",
+          "params": {
+            "ratio": 100
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 20,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 1,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    },
+    {
+      "id": "mise.skill.basic_edit",
+      "name": "One Last Frame, Another Story",
+      "kind": "普攻",
+      "owner": "character",
+      "locale": "en",
+      "form": "Enhanced",
+      "availability": "Replaces Basic ATK while the Storyboard Track has 4 frames and this ability has not been used on the current track.",
+      "level": 6,
+      "maxLevel": 6,
+      "normalMaxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.basic_edit_damage",
+          "blockId": "mise.block.basic_edit_damage",
+          "params": {
+            "ratio": 160,
+            "adjacent": 60
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.basic_edit_flip",
+          "blockId": "mise.block.basic_edit_flip",
+          "params": {
+            "punchline": 2,
+            "limit": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": "This Enhanced Basic ATK never recovers Skill Points."
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          },
+          {
+            "target": "adjacent",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.skill",
+      "name": "Small Budget, Infinite Takes",
+      "kind": "战技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 10,
+      "maxLevel": 10,
+      "normalMaxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.skill_damage",
+          "blockId": "mise.block.skill_damage",
+          "params": {
+            "ratio": 180,
+            "adjacent": 90
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.skill_open",
+          "blockId": "mise.block.skill_open",
+          "params": {
+            "frames": 1,
+            "punchline": 3
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 30,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 1,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "primary",
+            "amount": 20,
+            "basis": "per_target_total",
+            "hits": null
+          },
+          {
+            "target": "adjacent",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.recut",
+      "name": "Recut: Next Scene First!",
+      "kind": "战技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Editing",
+      "availability": "Replaces Skill while the Storyboard Track has 4 frames and an editing use remains.",
+      "level": 10,
+      "maxLevel": 10,
+      "normalMaxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.recut",
+          "blockId": "mise.block.recut",
+          "params": {
+            "limit": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": "This editing ability neither consumes nor recovers Skill Points and does not trigger the Talent’s frame recording."
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.track"
+      ]
+    },
+    {
+      "id": "mise.skill.ultimate",
+      "name": "The Galaxy Owes You a Ticket",
+      "kind": "终结技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 10,
+      "maxLevel": 10,
+      "normalMaxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.ultimate",
+          "blockId": "mise.block.ultimate",
+          "params": {
+            "punchline": 5,
+            "banger": 20,
+            "uses": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.ultimate_fill",
+          "blockId": "mise.block.ultimate_fill",
+          "params": {
+            "frames": 4,
+            "trigger_limit": 1,
+            "elation": 30,
+            "duration": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 5,
+        "cost": 140,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.premiere",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.talent",
+      "name": "Every Expense Has an Echo",
+      "kind": "天赋",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 10,
+      "maxLevel": 10,
+      "normalMaxLevel": 10,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.talent_track",
+          "blockId": "mise.block.talent_track",
+          "params": {
+            "capacity": 4,
+            "count": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.talent_limits",
+          "blockId": "mise.block.talent_limits",
+          "params": {
+            "punchline": 4
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.talent_damage",
+          "blockId": "mise.block.talent_damage",
+          "params": {
+            "ratio": 22,
+            "attack_count": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "The Talent’s additional DMG generates no Energy; the triggering ability’s innate Energy generation resolves separately."
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.elation",
+      "name": "Keep That Take, They Love It",
+      "kind": "欢愉技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 6,
+      "maxLevel": 6,
+      "normalMaxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.elation_snapshot",
+          "blockId": "mise.block.elation_snapshot",
+          "params": {
+            "aoe": 35,
+            "red": 18,
+            "energy": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.elation_splice",
+          "blockId": "mise.block.elation_splice",
+          "params": {
+            "per": 1,
+            "splice": 15,
+            "max_hits": 3,
+            "threshold": 2,
+            "sp": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 5,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "Innate Energy generation: 5. Each White Frame separately regenerates a fixed 3 Energy, up to 12."
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": "Consumes no Skill Points. Additionally recovers 1 if the snapshot has at least 2 Splices, otherwise 0."
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": 168,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.splice",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.elation_premiere",
+      "name": "Before the Credits, We Meet Again",
+      "kind": "欢愉技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Premiere",
+      "availability": "Replaces the base Elation Skill while Premiere is held. Consumes Premiere before use, whether inside or outside Aha Instant.",
+      "level": 6,
+      "maxLevel": 6,
+      "normalMaxLevel": 6,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.premiere_snapshot",
+          "blockId": "mise.block.premiere_snapshot",
+          "params": {
+            "aoe": 50,
+            "red": 30,
+            "white": 12,
+            "energy": 3
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.premiere_splice",
+          "blockId": "mise.block.premiere_splice",
+          "params": {
+            "per": 1,
+            "splice": 20,
+            "finisher_step": 8,
+            "finisher": 20,
+            "max_splices": 3,
+            "threshold": 2,
+            "sp": 1
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.premiere_bounds",
+          "blockId": "mise.block.premiere_bounds",
+          "params": {},
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 5,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": "Innate Energy generation: 5. Each White Frame separately regenerates a fixed 3 Energy, up to 12."
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": "Consumes no Skill Points. Additionally recovers 1 if the snapshot has at least 2 Splices, otherwise 0."
+      },
+      "toughness": {
+        "status": "specified",
+        "unit": "game_display",
+        "entries": [
+          {
+            "target": "all",
+            "amount": 10,
+            "basis": "per_target_total",
+            "hits": null
+          }
+        ],
+        "notes": ""
+      },
+      "participation": 168,
+      "termRefs": [
+        "mise.term.premiere",
+        "mise.term.red",
+        "mise.term.splice",
+        "mise.term.track",
+        "mise.term.white"
+      ]
+    },
+    {
+      "id": "mise.skill.technique",
+      "name": "Only Half the Spoiler",
+      "kind": "秘技",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.technique",
+          "blockId": "mise.block.technique",
+          "params": {
+            "banger": 20,
+            "elation": 20,
+            "duration": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": []
+    }
+  ],
+  "traces": [
+    {
+      "id": "mise.trace.stats",
+      "name": "Stat Boosts",
+      "kind": "属性提升",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.stat_crit",
+          "blockId": "mise.block.stat_crit",
+          "params": {
+            "amount": 18.7
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.stat_speed",
+          "blockId": "mise.block.stat_speed",
+          "params": {
+            "amount": 9
+          },
+          "statSource": "character"
+        },
+        {
+          "id": "mise.node.stat_elation",
+          "blockId": "mise.block.stat_elation",
+          "params": {
+            "amount": 10
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "stat_summary",
+      "layout": "stat-summary"
+    },
+    {
+      "id": "mise.trace.a2",
+      "name": "Cheap Sets, Priceless Imagination",
+      "kind": "额外能力",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.a2",
+          "blockId": "mise.block.a2",
+          "params": {
+            "threshold": 1800,
+            "step": 100,
+            "elation": 4,
+            "cap": 80
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "mise.trace.a4",
+      "name": "Blank Film Is Still an Opening",
+      "kind": "额外能力",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.a4",
+          "blockId": "mise.block.a4",
+          "params": {
+            "white": 1,
+            "red": 1,
+            "banger": 10,
+            "limit": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.white"
+      ],
+      "traceKind": "extra_ability"
+    },
+    {
+      "id": "mise.trace.a6",
+      "name": "Save a Frame for Tomorrow",
+      "kind": "额外能力",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.a6",
+          "blockId": "mise.block.a6",
+          "params": {
+            "threshold": 2,
+            "white": 1,
+            "crit": 36,
+            "duration": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.splice",
+        "mise.term.track",
+        "mise.term.white"
+      ],
+      "traceKind": "extra_ability"
+    }
+  ],
+  "eidolons": [
+    {
+      "id": "mise.eidolon.1",
+      "name": "Starlight Still Burns on Film",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e1",
+          "blockId": "mise.block.e1",
+          "params": {
+            "threshold": 2,
+            "res": 12,
+            "duration": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.splice"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "mise.eidolon.2",
+      "name": "The Countdown Begins at the Credits",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e2",
+          "blockId": "mise.block.e2",
+          "params": {
+            "red": 1,
+            "extra": 1,
+            "limit": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.premiere",
+        "mise.term.red",
+        "mise.term.track"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "mise.eidolon.3",
+      "name": "The Hundred and First Unused Draft",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e3",
+          "blockId": "mise.block.e3",
+          "params": {
+            "skill": 2,
+            "cap": 15,
+            "basic": 1,
+            "basic_cap": 10,
+            "elation": 1
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 3
+    },
+    {
+      "id": "mise.eidolon.4",
+      "name": "Cut the Narration, Keep the Laughter",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e4",
+          "blockId": "mise.block.e4",
+          "params": {
+            "punchline": 2,
+            "elation": 30,
+            "duration": 2
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.premiere"
+      ],
+      "rank": 4
+    },
+    {
+      "id": "mise.eidolon.5",
+      "name": "For You, Before You Arrive",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e5",
+          "blockId": "mise.block.e5",
+          "params": {
+            "ultimate": 2,
+            "talent": 2,
+            "elation": 1,
+            "cap": 15
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [],
+      "rank": 5
+    },
+    {
+      "id": "mise.eidolon.6",
+      "name": "May No Goodbye Be the Ending",
+      "kind": "星魂",
+      "owner": "character",
+      "locale": "en",
+      "form": "Base",
+      "availability": "",
+      "level": 1,
+      "maxLevel": 1,
+      "normalMaxLevel": 1,
+      "specialLevel": false,
+      "trigger": "on_cast",
+      "nodes": [
+        {
+          "id": "mise.node.e6",
+          "blockId": "mise.block.e6",
+          "params": {
+            "merrymaking": 25,
+            "per": 1,
+            "extra": 1,
+            "max_extra": 3
+          },
+          "statSource": "character"
+        }
+      ],
+      "energy": {
+        "gain": 0,
+        "cost": 0,
+        "gain_basis": "per_cast",
+        "recipient": "character",
+        "notes": ""
+      },
+      "skillPoints": {
+        "cost": 0,
+        "gain": 0,
+        "timing": "on_cast",
+        "notes": ""
+      },
+      "toughness": {
+        "status": "none",
+        "unit": "game_display",
+        "entries": [],
+        "notes": ""
+      },
+      "participation": null,
+      "termRefs": [
+        "mise.term.red",
+        "mise.term.splice",
+        "mise.term.white"
+      ],
+      "rank": 6
+    }
+  ],
+  "terms": [
+    {
+      "id": "mise.term.track",
+      "name": "Storyboard Track",
+      "description": "An ordered record held by Mise that stores up to 4 frames. Red Frames and White Frames are arranged in the order obtained; excess frames do not replace existing records. Using an Elation Skill first snapshots and clears the track, then resolves the frames in that snapshot.",
+      "userEdited": true
+    },
+    {
+      "id": "mise.term.red",
+      "name": "Red Frame",
+      "description": "A frame on the Storyboard Track, normally recorded when an allied character actually consumes Skill Points with a Basic ATK, Skill, or Ultimate. Resolving it deals Bounce Elation DMG; it does not store the original ability’s values or effects.",
+      "userEdited": true
+    },
+    {
+      "id": "mise.term.white",
+      "name": "White Frame",
+      "description": "A frame on the Storyboard Track, normally recorded when an allied character’s Basic ATK, Skill, or Ultimate recovers Skill Points without actually consuming any. Resolving it regenerates a fixed amount of Energy for Mise; in Premiere it also deals AoE Elation DMG.",
+      "userEdited": true
+    },
+    {
+      "id": "mise.term.splice",
+      "name": "Splice",
+      "description": "Each pair of adjacent frames of different colors in the snapshot forms 1 Splice. The first and last frames are not adjacent, so 4 frames can form at most 3 Splices. Splices are calculated once when the track is snapshotted and are not changed by DMG, resource recovery, or later frame recording.",
+      "userEdited": true
+    },
+    {
+      "id": "mise.term.premiere",
+      "name": "Premiere",
+      "description": "A state granted by Mise’s Ultimate that replaces the next Elation Skill with its enhanced form. It has 1 use, consumed before the enhanced Elation Skill is used. Gaining it again refreshes its uses to 1 instead of stacking.",
+      "userEdited": true
+    }
+  ],
+  "companions": [],
+  "systems": [],
+  "customBlocks": [
+    {
+      "id": "mise.block.basic",
+      "name": "Eyes on the Camera, Not the Price Tag · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Quantum DMG equal to {ratio}% of {actor}’s ATK to one designated enemy.",
+      "fields": {
+        "ratio": {
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": true,
+          "label": "ratio",
+          "valuesByLevel": {
+            "1": 50.0,
+            "2": 60.0,
+            "3": 70.0,
+            "4": 80.0,
+            "5": 90.0,
+            "6": 100.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.basic_edit_damage",
+      "name": "One Last Frame, Another Story · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Quantum DMG equal to {ratio}% of {actor}’s ATK to one designated enemy and Quantum DMG equal to {adjacent}% of {actor}’s ATK to adjacent targets.",
+      "fields": {
+        "adjacent": {
+          "type": "number",
+          "default": 60,
+          "growsWithLevel": true,
+          "label": "adjacent",
+          "valuesByLevel": {
+            "1": 30.0,
+            "2": 36.0,
+            "3": 42.0,
+            "4": 48.0,
+            "5": 54.0,
+            "6": 60.0
+          }
+        },
+        "ratio": {
+          "type": "number",
+          "default": 160,
+          "growsWithLevel": true,
+          "label": "ratio",
+          "valuesByLevel": {
+            "1": 80.0,
+            "2": 96.0,
+            "3": 112.0,
+            "4": 128.0,
+            "5": 144.0,
+            "6": 160.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.basic_edit_flip",
+      "name": "One Last Frame, Another Story · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Changes the final frame on the Storyboard Track from a Red Frame to a White Frame, or from a White Frame to a Red Frame, and gains {punchline} Punchline. This ability cannot recover Skill Points and can be used up to {limit} time per track, resetting when an Elation Skill clears the track. Recoloring does not count as gaining a frame.",
+      "fields": {
+        "punchline": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "punchline"
+        },
+        "limit": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "limit"
+        }
+      }
+    },
+    {
+      "id": "mise.block.skill_damage",
+      "name": "Small Budget, Infinite Takes · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Deals Quantum DMG equal to {ratio}% of {actor}’s ATK to one designated enemy and Quantum DMG equal to {adjacent}% of {actor}’s ATK to adjacent targets.",
+      "fields": {
+        "adjacent": {
+          "type": "number",
+          "default": 90,
+          "growsWithLevel": true,
+          "label": "adjacent",
+          "valuesByLevel": {
+            "1": 45.0,
+            "2": 50.0,
+            "3": 55.0,
+            "4": 60.0,
+            "5": 65.0,
+            "6": 70.0,
+            "7": 75.0,
+            "8": 80.0,
+            "9": 85.0,
+            "10": 90.0
+          }
+        },
+        "ratio": {
+          "type": "number",
+          "default": 180,
+          "growsWithLevel": true,
+          "label": "ratio",
+          "valuesByLevel": {
+            "1": 90.0,
+            "2": 100.0,
+            "3": 110.0,
+            "4": 120.0,
+            "5": 130.0,
+            "6": 140.0,
+            "7": 150.0,
+            "8": 160.0,
+            "9": 170.0,
+            "10": 180.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.skill_open",
+      "name": "Small Budget, Infinite Takes · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "If the Storyboard Track is empty when this ability is used, first records {frames} White Frame. Gains {punchline} Punchline. After this ability resolves, the Red Frame from its actual Skill Point consumption is still recorded according to the Talent.",
+      "fields": {
+        "punchline": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "punchline"
+        },
+        "frames": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "frames"
+        }
+      }
+    },
+    {
+      "id": "mise.block.recut",
+      "name": "Recut: Next Scene First! · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Moves the first frame on the Storyboard Track to the end without changing the relative order of the other frames. Does not consume Skill Points or regenerate Energy. The character can continue acting afterward, and using this ability is not considered as using a Skill. Can be used up to {limit} time per track, resetting when an Elation Skill clears the track. After use, Skill reverts to \"Small Budget, Infinite Takes.\" Moving a frame does not count as gaining a frame.",
+      "fields": {
+        "limit": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "limit"
+        }
+      }
+    },
+    {
+      "id": "mise.block.ultimate",
+      "name": "The Galaxy Owes You a Ticket · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Gains {punchline} Punchline and {banger} points of \"Certified Banger,\" and gains Premiere, replacing the next Elation Skill with \"Before the Credits, We Meet Again.\" Premiere has {uses} use. Gaining it again refreshes this use instead of stacking.",
+      "fields": {
+        "punchline": {
+          "type": "number",
+          "default": 5,
+          "growsWithLevel": false,
+          "label": "punchline"
+        },
+        "uses": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "uses"
+        },
+        "banger": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false,
+          "label": "banger"
+        }
+      }
+    },
+    {
+      "id": "mise.block.ultimate_fill",
+      "name": "The Galaxy Owes You a Ticket · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "If the Storyboard Track is not full, adds a frame of the opposite color to its current final frame, repeating until it has {frames} frames. If it was empty, starts with a White Frame. These additions can trigger the Talent’s Punchline gain up to {trigger_limit} time. Increases all allies’ Elation by {elation}% for {duration} turns. Each target’s duration decreases at the end of their own turn. Gaining this effect again only refreshes its duration.",
+      "fields": {
+        "frames": {
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false,
+          "label": "frames"
+        },
+        "trigger_limit": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "trigger_limit"
+        },
+        "elation": {
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "label": "elation",
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 16.67,
+            "3": 18.33,
+            "4": 20.0,
+            "5": 21.67,
+            "6": 23.33,
+            "7": 25.0,
+            "8": 26.67,
+            "9": 28.33,
+            "10": 30.0
+          }
+        },
+        "duration": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "duration"
+        }
+      }
+    },
+    {
+      "id": "mise.block.talent_track",
+      "name": "Every Expense Has an Echo · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "{actor} holds a Storyboard Track that stores up to {capacity} frames. Outside Aha Instant, after an allied character uses a Basic ATK, Skill, or Ultimate, records {count} Red Frame if that ability actually consumed Skill Points. Otherwise, records {count} White Frame if it recovered Skill Points. If the same ability both consumes and recovers Skill Points, only a Red Frame is recorded. Each ability can record at most {count} frame.",
+      "fields": {
+        "count": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "count"
+        },
+        "capacity": {
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false,
+          "label": "capacity"
+        }
+      }
+    },
+    {
+      "id": "mise.block.talent_limits",
+      "name": "Every Expense Has an Echo · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Skill Point consumption offset by another resource does not count for this effect. No new frames are recorded at the limit, and existing frames are not overwritten. When the track goes from not full to full, gains {punchline} Punchline. Elation Skills, follow-up attacks, Additional DMG, the editing ability, and resource changes from resolving frames do not record frames.",
+      "fields": {
+        "punchline": {
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false,
+          "label": "punchline"
+        }
+      }
+    },
+    {
+      "id": "mise.block.talent_damage",
+      "name": "Every Expense Has an Echo · 3",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "While {actor} holds \"Certified Banger,\" after using a Basic ATK or \"Small Budget, Infinite Takes,\" additionally deals {ratio}% Quantum Elation DMG to the enemy targets hit by that ability. This DMG is not considered as using {attack_count} attack, does not regenerate Energy, and does not reduce Toughness.",
+      "fields": {
+        "attack_count": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "attack_count"
+        },
+        "ratio": {
+          "type": "number",
+          "default": 22,
+          "growsWithLevel": true,
+          "label": "ratio",
+          "valuesByLevel": {
+            "1": 11.0,
+            "2": 12.22,
+            "3": 13.44,
+            "4": 14.67,
+            "5": 15.89,
+            "6": 17.11,
+            "7": 18.33,
+            "8": 19.56,
+            "9": 20.78,
+            "10": 22.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.elation_snapshot",
+      "name": "Keep That Take, They Love It · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "On use, snapshots all frames on the Storyboard Track and clears the track. Deals {aoe}% Quantum Elation DMG to all enemies, then resolves each snapshotted frame in order: a Red Frame deals {red}% Quantum Elation DMG to one random enemy; a White Frame regenerates a fixed amount of {energy} Energy for {actor}.",
+      "fields": {
+        "red": {
+          "type": "number",
+          "default": 18,
+          "growsWithLevel": true,
+          "label": "red",
+          "valuesByLevel": {
+            "1": 9.0,
+            "2": 10.8,
+            "3": 12.6,
+            "4": 14.4,
+            "5": 16.2,
+            "6": 18.0
+          }
+        },
+        "energy": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "energy"
+        },
+        "aoe": {
+          "type": "number",
+          "default": 35,
+          "growsWithLevel": true,
+          "label": "aoe",
+          "valuesByLevel": {
+            "1": 17.5,
+            "2": 21.0,
+            "3": 24.5,
+            "4": 28.0,
+            "5": 31.5,
+            "6": 35.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.elation_splice",
+      "name": "Keep That Take, They Love It · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "For every {per} Splice in this snapshot, additionally deals {splice}% Quantum Elation DMG to one random enemy, up to {max_hits} additional instances. If this snapshot has at least {threshold} Splices, recovers {sp} Skill Point for the team after the ability resolves. This ability’s Bounce DMG does not additionally reduce Toughness. Resolving frames and Splices is not considered as using additional attacks and does not trigger frame recording again.",
+      "fields": {
+        "sp": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "sp"
+        },
+        "threshold": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "threshold"
+        },
+        "per": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "per"
+        },
+        "splice": {
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": true,
+          "label": "splice",
+          "valuesByLevel": {
+            "1": 7.5,
+            "2": 9.0,
+            "3": 10.5,
+            "4": 12.0,
+            "5": 13.5,
+            "6": 15.0
+          }
+        },
+        "max_hits": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "max_hits"
+        }
+      }
+    },
+    {
+      "id": "mise.block.premiere_snapshot",
+      "name": "Before the Credits, We Meet Again · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Before use, consumes Premiere, snapshots all frames on the Storyboard Track, and clears the track. Deals {aoe}% Quantum Elation DMG to all enemies, then resolves each snapshotted frame in order: a Red Frame deals {red}% Quantum Elation DMG to one random enemy; a White Frame deals {white}% Quantum Elation DMG to all enemies and regenerates a fixed amount of {energy} Energy for {actor}.",
+      "fields": {
+        "red": {
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": true,
+          "label": "red",
+          "valuesByLevel": {
+            "1": 15.0,
+            "2": 18.0,
+            "3": 21.0,
+            "4": 24.0,
+            "5": 27.0,
+            "6": 30.0
+          }
+        },
+        "energy": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "energy"
+        },
+        "white": {
+          "type": "number",
+          "default": 12,
+          "growsWithLevel": true,
+          "label": "white",
+          "valuesByLevel": {
+            "1": 6.0,
+            "2": 7.2,
+            "3": 8.4,
+            "4": 9.6,
+            "5": 10.8,
+            "6": 12.0
+          }
+        },
+        "aoe": {
+          "type": "number",
+          "default": 50,
+          "growsWithLevel": true,
+          "label": "aoe",
+          "valuesByLevel": {
+            "1": 25.0,
+            "2": 30.0,
+            "3": 35.0,
+            "4": 40.0,
+            "5": 45.0,
+            "6": 50.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.premiere_splice",
+      "name": "Before the Credits, We Meet Again · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "For every {per} Splice in this snapshot, additionally deals {splice}% Quantum Elation DMG to one random enemy and increases the final hit’s DMG multiplier by {finisher_step}%. The final hit deals {finisher}% Quantum Elation DMG to all enemies, taking into account up to {max_splices} Splices. If this snapshot has at least {threshold} Splices, recovers {sp} Skill Point for the team after the ability resolves.",
+      "fields": {
+        "sp": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "sp"
+        },
+        "max_splices": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "max_splices"
+        },
+        "per": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "per"
+        },
+        "threshold": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "threshold"
+        },
+        "finisher_step": {
+          "type": "number",
+          "default": 8,
+          "growsWithLevel": true,
+          "label": "finisher_step",
+          "valuesByLevel": {
+            "1": 4.0,
+            "2": 4.8,
+            "3": 5.6,
+            "4": 6.4,
+            "5": 7.2,
+            "6": 8.0
+          }
+        },
+        "splice": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": true,
+          "label": "splice",
+          "valuesByLevel": {
+            "1": 10.0,
+            "2": 12.0,
+            "3": 14.0,
+            "4": 16.0,
+            "5": 18.0,
+            "6": 20.0
+          }
+        },
+        "finisher": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": true,
+          "label": "finisher",
+          "valuesByLevel": {
+            "1": 10.0,
+            "2": 12.0,
+            "3": 14.0,
+            "4": 16.0,
+            "5": 18.0,
+            "6": 20.0
+          }
+        }
+      }
+    },
+    {
+      "id": "mise.block.premiere_bounds",
+      "name": "Before the Credits, We Meet Again · 3",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Only the initial AoE hit reduces Toughness; subsequent DMG does not additionally reduce Toughness. Resolving frames, Splices, and the final hit is not considered as using additional attacks and does not trigger frame recording again. This ability does not additionally trigger Aha Instant. If another effect triggers it outside Aha Instant, it follows the Punchline calculation specified by that effect.",
+      "fields": {}
+    },
+    {
+      "id": "mise.block.technique",
+      "name": "Only Half the Spoiler · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After using the Technique, at the start of the next battle, gains {banger} points of \"Certified Banger\" and increases this unit’s Elation by {elation}% for {duration} turns. The duration decreases at the end of this unit’s turn.",
+      "fields": {
+        "elation": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false,
+          "label": "elation"
+        },
+        "banger": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false,
+          "label": "banger"
+        },
+        "duration": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "duration"
+        }
+      }
+    },
+    {
+      "id": "mise.block.stat_crit",
+      "name": "Stat Boosts · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "CRIT Rate increases by {amount}%.",
+      "fields": {
+        "amount": {
+          "type": "number",
+          "default": 18.7,
+          "growsWithLevel": false,
+          "label": "amount"
+        }
+      }
+    },
+    {
+      "id": "mise.block.stat_speed",
+      "name": "Stat Boosts · 2",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "SPD increases by {amount}.",
+      "fields": {
+        "amount": {
+          "type": "number",
+          "default": 9,
+          "growsWithLevel": false,
+          "label": "amount"
+        }
+      }
+    },
+    {
+      "id": "mise.block.stat_elation",
+      "name": "Stat Boosts · 3",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Elation increases by {amount}%.",
+      "fields": {
+        "amount": {
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false,
+          "label": "amount"
+        }
+      }
+    },
+    {
+      "id": "mise.block.a2",
+      "name": "Cheap Sets, Priceless Imagination · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "For every {step} of {actor}’s ATK that exceeds {threshold}, increases this unit’s Elation by {elation}%, up to a maximum increase of {cap}%.",
+      "fields": {
+        "threshold": {
+          "type": "number",
+          "default": 1800,
+          "growsWithLevel": false,
+          "label": "threshold"
+        },
+        "cap": {
+          "type": "number",
+          "default": 80,
+          "growsWithLevel": false,
+          "label": "cap"
+        },
+        "elation": {
+          "type": "number",
+          "default": 4,
+          "growsWithLevel": false,
+          "label": "elation"
+        },
+        "step": {
+          "type": "number",
+          "default": 100,
+          "growsWithLevel": false,
+          "label": "step"
+        }
+      }
+    },
+    {
+      "id": "mise.block.a4",
+      "name": "Blank Film Is Still an Opening · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "At the start of battle, records {white} White Frame followed by {red} Red Frame, and gains {banger} points of \"Certified Banger.\" This effect triggers only {limit} time per battle and does not trigger again at the start of a new wave.",
+      "fields": {
+        "white": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "white"
+        },
+        "limit": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "limit"
+        },
+        "banger": {
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false,
+          "label": "banger"
+        },
+        "red": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "red"
+        }
+      }
+    },
+    {
+      "id": "mise.block.a6",
+      "name": "Save a Frame for Tomorrow · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After an Elation Skill resolves, if its snapshot had at least {threshold} Splices, records {white} White Frame on the new Storyboard Track and increases all allies’ CRIT DMG by {crit}% for {duration} turns. Each target’s duration decreases at the end of their own turn. This recording does not count as using an ability and does not additionally generate Punchline. Gaining the CRIT DMG increase again only refreshes its duration.",
+      "fields": {
+        "white": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "white"
+        },
+        "crit": {
+          "type": "number",
+          "default": 36,
+          "growsWithLevel": false,
+          "label": "crit"
+        },
+        "threshold": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "threshold"
+        },
+        "duration": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "duration"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e1",
+      "name": "Starlight Still Burns on Film · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When using an Elation Skill, if its snapshot has at least {threshold} Splices, increases all allies’ All-Type RES PEN by {res}% for {duration} turns. Each target’s duration decreases at the end of their own turn. Gaining this effect again only refreshes its duration. This effect takes effect before that Elation Skill deals DMG.",
+      "fields": {
+        "threshold": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "threshold"
+        },
+        "res": {
+          "type": "number",
+          "default": 12,
+          "growsWithLevel": false,
+          "label": "res"
+        },
+        "duration": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "duration"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e2",
+      "name": "The Countdown Begins at the Credits · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "After \"Before the Credits, We Meet Again\" resolves, records {red} Red Frame on the new Storyboard Track and grants {actor} {extra} extra turn. Resolves the Trace \"Save a Frame for Tomorrow\" before recording this Eidolon’s Red Frame. Each Premiere can trigger this effect up to {limit} time; refreshing an unconsumed Premiere does not stack trigger counts.",
+      "fields": {
+        "limit": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "limit"
+        },
+        "extra": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "extra"
+        },
+        "red": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "red"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e3",
+      "name": "The Hundred and First Unused Draft · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Skill Lv. +{skill}, up to a maximum of Lv. {cap}. Basic ATK Lv. +{basic}, up to a maximum of Lv. {basic_cap}. Elation Skill Lv. +{elation}, up to a maximum of Lv. {cap}. Applies to all ability forms of the corresponding types.",
+      "fields": {
+        "basic_cap": {
+          "type": "number",
+          "default": 10,
+          "growsWithLevel": false,
+          "label": "basic_cap"
+        },
+        "basic": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "basic"
+        },
+        "cap": {
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false,
+          "label": "cap"
+        },
+        "elation": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "elation"
+        },
+        "skill": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "skill"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e4",
+      "name": "Cut the Narration, Keep the Laughter · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "When using \"Small Budget, Infinite Takes,\" additionally gains {punchline} Punchline. When using Enhanced Basic ATK during Premiere, increases this unit’s Elation by {elation}% for {duration} turns. The duration decreases at the end of this unit’s turn. Gaining this effect again only refreshes its duration.",
+      "fields": {
+        "punchline": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "punchline"
+        },
+        "elation": {
+          "type": "number",
+          "default": 30,
+          "growsWithLevel": false,
+          "label": "elation"
+        },
+        "duration": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "duration"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e5",
+      "name": "For You, Before You Arrive · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Ultimate Lv. +{ultimate}, up to a maximum of Lv. {cap}. Talent Lv. +{talent}, up to a maximum of Lv. {cap}. Elation Skill Lv. +{elation}, up to a maximum of Lv. {cap}. Applies to all ability forms of the corresponding types.",
+      "fields": {
+        "cap": {
+          "type": "number",
+          "default": 15,
+          "growsWithLevel": false,
+          "label": "cap"
+        },
+        "talent": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "talent"
+        },
+        "elation": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "elation"
+        },
+        "ultimate": {
+          "type": "number",
+          "default": 2,
+          "growsWithLevel": false,
+          "label": "ultimate"
+        }
+      }
+    },
+    {
+      "id": "mise.block.e6",
+      "name": "May No Goodbye Be the Ending · 1",
+      "category": "custom",
+      "locale": "en",
+      "status": "local",
+      "template": "Elation DMG dealt by {actor} merrymakes by {merrymaking}%. When using \"Before the Credits, We Meet Again,\" for every {per} Splice in the snapshot, each Red Frame deals DMG {extra} additional time, up to {max_extra} additional times per Red Frame. These additional resolutions repeat only Red Frame DMG, not White Frames, Splices, the final hit, or any resource recovery, and are not considered as using additional attacks.",
+      "fields": {
+        "per": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "per"
+        },
+        "extra": {
+          "type": "number",
+          "default": 1,
+          "growsWithLevel": false,
+          "label": "extra"
+        },
+        "max_extra": {
+          "type": "number",
+          "default": 3,
+          "growsWithLevel": false,
+          "label": "max_extra"
+        },
+        "merrymaking": {
+          "type": "number",
+          "default": 25,
+          "growsWithLevel": false,
+          "label": "merrymaking"
+        }
+      }
+    }
+  ],
+  "overrides": {},
+  "activeCategory": "skills",
+  "activeId": "mise.skill.skill",
+  "designNotes": "An advanced fictional example. Innovation: records Skill Point spending and recovery as colored frames, edits their order and color, then branches its payoff by adjacent-color Splices. Rules and values are an authored proposal and have not undergone full combat balance simulation."
+}

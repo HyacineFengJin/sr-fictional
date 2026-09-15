@@ -1,0 +1,244 @@
+{
+  "id": "elation_advanced",
+  "name": {
+    "zh": "弥序",
+    "en": "Mise"
+  },
+  "path": "欢愉",
+  "element": "量子",
+  "rarity": 5,
+  "advanced": true,
+  "title": {
+    "zh": "剪辑笑声的人",
+    "en": "The Editor of Laughter"
+  },
+  "summary": {
+    "zh": "把实际战技点消耗与恢复剪成红白分镜，用移位与改色改变相邻关系，再让欢愉技按顺序结算弹射、产能与返还。",
+    "en": "Cuts actual Skill Point spending and recovery into colored frames, edits their order and color, then resolves Elation DMG, Energy, and refunds according to the sequence."
+  },
+  "loop": {
+    "zh": [
+      "战技点消耗/恢复按顺序记录红白分镜",
+      "满轨产生笑点；免费移位或强化普攻改色",
+      "终结技交错补齐分镜，获得一次首映",
+      "欢愉技冻结序列并消耗；红幕弹射，白幕产能",
+      "接片追加伤害与条件返还，留下下一轮分镜种子"
+    ],
+    "en": [
+      "Record Skill Point spending and recovery as ordered colored frames",
+      "A full track generates Punchline; rotate it or recolor with Enhanced Basic ATK",
+      "Ultimate completes the sequence with alternating frames and grants one Premiere",
+      "Elation Skill snapshots and consumes the sequence: Red Frames bounce, White Frames generate Energy",
+      "Splices add DMG and conditional refunds, leaving a seed for the next track"
+    ]
+  },
+  "innovation": {
+    "zh": "顺序敏感、可主动编辑的资源序列：同样数量的红白分镜，因相邻颜色不同而获得不同接片收益。该机制为本项目虚构，不声称崩铁已有。",
+    "en": "An order-sensitive, actively editable resource sequence: the same numbers of red and white frames yield different Splice rewards depending on adjacency. This is a fictional mechanic authored for this project."
+  },
+  "referenceIds": [
+    "1513",
+    "1506",
+    "1505",
+    "1503",
+    "8009",
+    "1501",
+    "1502"
+  ],
+  "references": [
+    {
+      "id": "1513",
+      "name": {
+        "zh": "砂金•戏浪",
+        "en": "Aventurine • Waveflair"
+      },
+      "url": "https://hsr.nanoka.cc/character/1513/"
+    },
+    {
+      "id": "1506",
+      "name": {
+        "zh": "银狼LV.999",
+        "en": "Silver Wolf LV.999"
+      },
+      "url": "https://hsr.nanoka.cc/character/1506/"
+    },
+    {
+      "id": "1505",
+      "name": {
+        "zh": "绯英",
+        "en": "Evanescia"
+      },
+      "url": "https://hsr.nanoka.cc/character/1505/"
+    },
+    {
+      "id": "1503",
+      "name": {
+        "zh": "真珠",
+        "en": "Pearl"
+      },
+      "url": "https://hsr.nanoka.cc/character/1503/"
+    },
+    {
+      "id": "8009",
+      "name": {
+        "zh": "开拓者",
+        "en": "Trailblazer"
+      },
+      "url": "https://hsr.nanoka.cc/character/8009/"
+    },
+    {
+      "id": "1501",
+      "name": {
+        "zh": "火花",
+        "en": "Sparxie"
+      },
+      "url": "https://hsr.nanoka.cc/character/1501/"
+    },
+    {
+      "id": "1502",
+      "name": {
+        "zh": "爻光",
+        "en": "Yao Guang"
+      },
+      "url": "https://hsr.nanoka.cc/character/1502/"
+    }
+  ],
+  "referenceVersion": "4.5.54",
+  "studyScope": {
+    "characterIds": 8,
+    "distinctKits": 7,
+    "mechanismChains": 21
+  },
+  "counts": {
+    "skills": 9,
+    "traces": 4,
+    "eidolons": 6,
+    "blocks": 29,
+    "terms": 5
+  },
+  "rules": {
+    "zh": [
+      "分镜上限4；接片最多3",
+      "编排与改色各每轨1次",
+      "欢愉技返还不重新记录分镜",
+      "首映1次、施放前消耗；普通/强化欢愉技均为6级、参演168"
+    ],
+    "en": [
+      "At most 4 frames and 3 Splices",
+      "One rotation and one recolor per track",
+      "Elation Skill refunds never record new frames",
+      "Premiere has one use, consumed before casting; both Elation Skills use Lv. 6 and Participation Number 168"
+    ]
+  },
+  "files": {
+    "zh": "elation_advanced.zh.json",
+    "en": "elation_advanced.en.json",
+    "research": "research.md"
+  },
+  "validation": {
+    "restoreProject": true,
+    "inspect": true,
+    "renderEntry": true,
+    "bilingualParity": true,
+    "levelTables": true,
+    "combatSimulation": false
+  },
+  "zh": {
+    "subtitle": "剪辑笑声的人",
+    "summary": "把实际战技点消耗与恢复剪成红白分镜，用移位与改色改变相邻关系，再让欢愉技按顺序结算弹射、产能与返还。",
+    "chain": [
+      "战技点消耗/恢复按顺序记录红白分镜",
+      "满轨产生笑点；免费移位或强化普攻改色",
+      "终结技交错补齐分镜，获得一次首映",
+      "欢愉技冻结序列并消耗；红幕弹射，白幕产能",
+      "接片追加伤害与条件返还，留下下一轮分镜种子"
+    ],
+    "innovation": "顺序敏感、可主动编辑的资源序列：同样数量的红白分镜，因相邻颜色不同而获得不同接片收益。该机制为本项目虚构，不声称崩铁已有。",
+    "references": [
+      {
+        "id": "1513",
+        "name": "砂金•戏浪",
+        "lesson": "资源阈值触发场外欢愉技，再强化下一次阿哈时刻形态。"
+      },
+      {
+        "id": "1506",
+        "name": "银狼LV.999",
+        "lesson": "进入形态、有限次数、分段结算与退出清空构成完整状态机。"
+      },
+      {
+        "id": "1505",
+        "name": "绯英",
+        "lesson": "能量与好活的连接必须交代转换来源、单次上限与追加触发。"
+      },
+      {
+        "id": "1503",
+        "name": "真珠",
+        "lesson": "队友命途改变技能变体与属性来源，人数条件连接整套角色。"
+      },
+      {
+        "id": "8009",
+        "name": "开拓者",
+        "lesson": "场外欢愉技沿用触发方的固定笑点规则，不自动等同阿哈时刻。"
+      },
+      {
+        "id": "1501",
+        "name": "火花",
+        "lesson": "不结束行动的技能操作要有资源、事件资格与重复次数边界。"
+      },
+      {
+        "id": "1502",
+        "name": "爻光",
+        "lesson": "队友攻击派生欢愉伤害与返还资源，且清楚排除再次视为攻击。"
+      }
+    ]
+  },
+  "en": {
+    "subtitle": "The Editor of Laughter",
+    "summary": "Cuts actual Skill Point spending and recovery into colored frames, edits their order and color, then resolves Elation DMG, Energy, and refunds according to the sequence.",
+    "chain": [
+      "Record Skill Point spending and recovery as ordered colored frames",
+      "A full track generates Punchline; rotate it or recolor with Enhanced Basic ATK",
+      "Ultimate completes the sequence with alternating frames and grants one Premiere",
+      "Elation Skill snapshots and consumes the sequence: Red Frames bounce, White Frames generate Energy",
+      "Splices add DMG and conditional refunds, leaving a seed for the next track"
+    ],
+    "innovation": "An order-sensitive, actively editable resource sequence: the same numbers of red and white frames yield different Splice rewards depending on adjacency. This is a fictional mechanic authored for this project.",
+    "references": [
+      {
+        "id": "1513",
+        "name": "Aventurine • Waveflair",
+        "lesson": "A resource threshold triggers an out-of-Instant Elation Skill and upgrades the next Aha Instant form."
+      },
+      {
+        "id": "1506",
+        "name": "Silver Wolf LV.999",
+        "lesson": "State entry, limited uses, staged resolution, and exit cleanup form a complete state machine."
+      },
+      {
+        "id": "1505",
+        "name": "Evanescia",
+        "lesson": "Energy and Certified Banger links must define conversion sources, per-event limits, and secondary triggers."
+      },
+      {
+        "id": "1503",
+        "name": "Pearl",
+        "lesson": "An ally’s Path changes skill forms and stat sources, while team composition links the whole kit."
+      },
+      {
+        "id": "8009",
+        "name": "Trailblazer",
+        "lesson": "Externally triggered Elation Skills use their trigger’s Punchline rules rather than automatically starting Aha Instant."
+      },
+      {
+        "id": "1501",
+        "name": "Sparxie",
+        "lesson": "Non-ending actions need explicit resource, event-classification, and repeat-count boundaries."
+      },
+      {
+        "id": "1502",
+        "name": "Yao Guang",
+        "lesson": "Ally attacks generate secondary Elation DMG and resource refunds while explicitly preventing extra attack events."
+      }
+    ]
+  }
+}

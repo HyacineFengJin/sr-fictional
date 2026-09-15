@@ -1,0 +1,16 @@
+{
+  "name": "sr-fictional",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual Honkai: Star Rail character design workbench",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node scripts/build_site.mjs",
+    "test": "node scripts/test_all.mjs",
+    "pages:check": "node scripts/check_pages.mjs",
+    "pages:dev": "wrangler pages dev webui/dist",
+    "pages:deploy": "wrangler pages deploy webui/dist --project-name=sr-fictional --branch=main"
+  },
+  "devDependencies": {"wrangler": "4.131.2"}
+}
