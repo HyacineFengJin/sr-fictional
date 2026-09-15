@@ -10,6 +10,7 @@ python3 scripts/serve_webui.py --port 8765
 
 ## 发布与开发
 
+- 正式网站：[littleica.com](https://littleica.com/)。更新后运行 `npm run sync -- "更新说明"`，自动构建、检查、提交并推送 GitHub，随后由 Cloudflare Pages 发布。只做本地检查可用 `npm run sync -- --check`。
 - GitHub 公开源代码包含离线来源快照、前端、案例研究及测试。
 - Cloudflare Pages 输出目录为 `webui/dist`，构建命令为 `npm run build`，生产分支为 `main`。完整配置见 [部署说明](DEPLOYMENT.md)。
 - 本地需要 Python 3.10+；重建与部署检查另需 Node.js 22+。`npm ci` 安装锁定的 Cloudflare 构建工具；`npm run build` 完全离线重建；`npm test` 运行全部测试；`npm run pages:check` 检查 Pages Functions 打包。

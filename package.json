@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build_site.mjs",
     "test": "node scripts/test_all.mjs",
+    "sync": "node scripts/sync_site.mjs",
     "pages:check": "node scripts/check_pages.mjs",
     "pages:dev": "wrangler pages dev webui/dist",
     "pages:deploy": "wrangler pages deploy webui/dist --project-name=sr-fictional --branch=main"

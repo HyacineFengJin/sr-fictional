@@ -2,6 +2,30 @@
 
 项目使用普通 HTML/CSS/JavaScript，完整前端位于 `webui/dist`。本地 Python 服务与线上 Pages Functions 分别实现同一个 AI 接口。构建不联网抓取原站。
 
+正式网站：[littleica.com](https://littleica.com/)；源码：[HyacineFengJin/sr-fictional](https://github.com/HyacineFengJin/sr-fictional)。GitHub 的 `main` 已连接 Cloudflare Pages 自动部署。
+
+## 一条命令同步更新
+
+在项目目录运行：
+
+```bash
+npm run sync -- "这次更新的说明"
+```
+
+省略说明也能运行，会生成带时间的提交说明。命令先核对 `main` 分支和 GitHub 地址，获取远端状态，然后构建站点、运行全部测试、检查 Pages Functions 打包，最后提交项目改动并推送。Cloudflare 收到推送后自动构建，成功后更新 `littleica.com` 和 `sr-fictional.pages.dev`。命令完成表示 GitHub 推送成功；云端构建仍需完成，可在输出的 Cloudflare 链接中查看状态。
+
+命令提交所有未被 `.gitignore` 排除的项目改动，包括新增文件和删除文件，请先保存编辑器里的文件。个人角色草稿保存在浏览器中，不属于 Git 项目，不会自动上传。
+
+只检查、暂不上线：
+
+```bash
+npm run sync -- --check
+```
+
+检查失败时不创建提交、不推送；本地构建可能重建生成文件。远端存在本地尚未包含的提交时会停止，需先合并或变基。脚本不会强制推送。网络中断导致推送失败时保留本地提交，恢复后重新运行即可；没有新改动且已同步时不重复提交。
+
+本机已登录的 GitHub CLI 凭据会被复用。新电脑先完成下方依赖安装，并用 `gh auth login` 登录 GitHub，或使用已配置好的 Git/SSH 登录。
+
 ## 安装、构建和验证
 
 需要 Python 3.10+、Node.js 22+。
