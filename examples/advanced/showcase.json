@@ -1,5 +1,107 @@
 [
   {
+    "id": "aeon_aha",
+    "family": "elation",
+    "featured": true,
+    "edition": "v0.1",
+    "zh": {
+      "name": "星神★阿哈",
+      "subtitle": "虚照时刻 · 四欢愉回环 · 三位队友专属效果",
+      "chain": [
+        "真珠选择阿哈为美学底本 → 阿哈在额外回合用免费强化战技调度欢愉技，建立戏兴。",
+        "阿哈消耗24戏兴 → 完整虚照时刻 → 队友额外回合；主回收来自真实欢愉技与合资格普攻。",
+        "银狼演示接火花直播，三类事件推动真珠回合外强普；保留原充能、回能和战技点结算。",
+        "0／2／6魂扩大为1／2／3名队友额外回合，幕间回收上限12／18／22；合法窗口再接终结技。"
+      ],
+      "innovation": "把阿哈时刻改写为虚照时刻，以真实欢愉行为驱动戏兴，并为三位队友提供专属接口。幕间按行动值推进界定，扣费后先刷新额度再触发响应，让连续演出逐魂加码且保持有限回收。此为原创 v0.1，未验证战斗平衡。",
+      "references": [
+        {
+          "id": "1506",
+          "name": "银狼 LV.999",
+          "lesson": "有限强化普攻次数、变身形态与隐藏分；在火花消费前调度真实欢愉技重置盲盒。"
+        },
+        {
+          "id": "1503",
+          "name": "真珠",
+          "lesson": "美学底本终结技回能、深度学习的三次充能与四欢愉额外回合；保留原有资源成本。"
+        },
+        {
+          "id": "1501",
+          "name": "火花",
+          "lesson": "直播连线完整动作、爆点替代消费与二魂独立额外回合；不按互动或伤害段重复充能。"
+        },
+        {
+          "id": "1415",
+          "name": "昔涟",
+          "lesson": "针对队友的专属效果与完整角色机制适配，放在技能区域而非额外能力节点。"
+        },
+        {
+          "id": "8009",
+          "name": "开拓者·欢愉",
+          "lesson": "单人场外欢愉技保留独立笑点计入规则，不等同完整阿哈时刻。"
+        },
+        {
+          "id": "1502",
+          "name": "爻光",
+          "lesson": "额外阿哈时刻与不消耗笑点的来源例外，欢愉度分享的属性边界。"
+        },
+        {
+          "id": "1505",
+          "name": "绯英",
+          "lesson": "好活当赏、能量与回合外结算之间的接口，资源转换必须注明条件。"
+        }
+      ]
+    },
+    "en": {
+      "name": "Aeon ★ Aha",
+      "subtitle": "Nihilux Instant · Four-Elation Chains · Three Exclusive Effects",
+      "chain": [
+        "Pearl makes Aha the Aesthetic Archetype → a free Enhanced Skill during the extra turn calls an Elation Skill and builds Showmanship.",
+        "Spend 24 Showmanship → a full Nihilux Instant → extra turns; actual Elation Skills and qualifying Basic ATKs fund the return.",
+        "Silver Wolf's demonstration leads into Sparxie's livestream; three event categories trigger Pearl's off-turn Enhanced Basic ATKs with their original costs and returns.",
+        "E0/E2/E6 grant extra turns to 1/2/3 teammates with Interlude gain budgets of 12/18/22; another Ultimate can follow at a legal window."
+      ],
+      "innovation": "Replaces Aha Instant with Nihilux Instant, fuels Showmanship through actual Elation actions, and supplies three teammate-specific interfaces. Interlude follows Action Value progression and refreshes its budget after payment but before responses, extending successive Eidolon chains with bounded returns. Original v0.1; not combat-balanced.",
+      "references": [
+        {
+          "id": "1506",
+          "name": "Silver Wolf LV.999",
+          "lesson": "Limited Enhanced Basic ATKs, transformation, and Hidden MMR; schedule an actual Elation Skill before Sparxie spends to reset Top Loot Box odds."
+        },
+        {
+          "id": "1503",
+          "name": "Pearl",
+          "lesson": "Aesthetic Archetype Ultimate Energy, three Deep Learning charges, and the four-Elation extra turn, retaining the original costs."
+        },
+        {
+          "id": "1501",
+          "name": "Sparxie",
+          "lesson": "Complete livestream actions, Thrill as substitute spending, and the independent E2 extra turn; interactions and DMG instances do not each charge the gauge."
+        },
+        {
+          "id": "1415",
+          "name": "Cyrene",
+          "lesson": "Recipient-specific Exclusive Effects that adapt complete teammate kits, grouped with abilities instead of Bonus Ability nodes."
+        },
+        {
+          "id": "8009",
+          "name": "Trailblazer · Elation",
+          "lesson": "An individual out-of-turn Elation Skill retains its own Punchline counting rule and is not a full Aha Instant."
+        },
+        {
+          "id": "1502",
+          "name": "Yao Guang",
+          "lesson": "Additional Aha Instants, source-specific no-consumption exceptions, and the stat boundaries of Elation sharing."
+        },
+        {
+          "id": "1505",
+          "name": "Evanescia",
+          "lesson": "Interfaces between Certified Banger, Energy, and off-turn resolution; resource conversions require explicit conditions."
+        }
+      ]
+    }
+  },
+  {
     "id": "regular_advanced",
     "family": "regular",
     "zh": {

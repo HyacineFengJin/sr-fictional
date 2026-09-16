@@ -2050,6 +2050,2550 @@
       ],
       "locale": "en"
     },
+    "aeon_aha": {
+      "format": "starforge-workbench",
+      "version": 1,
+      "catalogVersion": "4.5.54",
+      "contentLocale": "en",
+      "character": {
+        "name": "Aeon ★ Aha",
+        "path": "欢愉",
+        "element": "量子",
+        "rarity": 5,
+        "stats": {
+          "level": 80,
+          "hp": 1242,
+          "attack": 620,
+          "defence": 485,
+          "speed": 102,
+          "crit_rate_pct": 5,
+          "crit_damage_pct": 50,
+          "aggro": 100,
+          "energy_max": 0,
+          "other": []
+        }
+      },
+      "skills": [
+        {
+          "id": "aha.skill.basic",
+          "name": "Lend Me a Panel. Draw a Smile.",
+          "kind": "普攻",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 6,
+          "maxLevel": 6,
+          "normalMaxLevel": 6,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.basic_damage",
+              "blockId": "aha.block.basic_damage",
+              "params": {
+                "ratio": 100
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.basic_elation",
+              "blockId": "aha.block.basic_elation",
+              "params": {
+                "ratio": 20
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 1,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "specified",
+            "unit": "game_display",
+            "entries": [
+              {
+                "target": "primary",
+                "amount": 10,
+                "basis": "per_target_total",
+                "hits": null
+              }
+            ],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": []
+        },
+        {
+          "id": "aha.skill.skill",
+          "name": "Eyes on Them, Not Me",
+          "kind": "战技",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 10,
+          "maxLevel": 10,
+          "normalMaxLevel": 10,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.skill_share",
+              "blockId": "aha.block.skill_share",
+              "params": {
+                "share": 20,
+                "duration": 3
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.skill_call",
+              "blockId": "aha.block.skill_call",
+              "params": {
+                "banger": 10,
+                "punchline": 20
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.skill_snapshot",
+              "blockId": "aha.block.skill_snapshot",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.skill_event",
+              "blockId": "aha.block.skill_event",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 1,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant"
+          ]
+        },
+        {
+          "id": "aha.skill.skill_enhanced",
+          "name": "This Panel Fits in the Margin",
+          "kind": "战技",
+          "owner": "character",
+          "locale": "en",
+          "form": "Enhanced",
+          "availability": "Replaces Skill during an extra turn; shares its level with the regular Skill.",
+          "level": 10,
+          "maxLevel": 10,
+          "normalMaxLevel": 10,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.enhanced_share",
+              "blockId": "aha.block.enhanced_share",
+              "params": {
+                "share": 20,
+                "duration": 3
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.enhanced_call",
+              "blockId": "aha.block.enhanced_call",
+              "params": {
+                "banger": 20,
+                "punchline": 40
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.enhanced_event",
+              "blockId": "aha.block.enhanced_event",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant"
+          ]
+        },
+        {
+          "id": "aha.skill.ultimate",
+          "name": "Who Said There Can Be Only One Lead?",
+          "kind": "终结技",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 10,
+          "maxLevel": 10,
+          "normalMaxLevel": 10,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.ultimate_cost",
+              "blockId": "aha.block.ultimate_cost",
+              "params": {
+                "cost": 24
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.ultimate_punchline",
+              "blockId": "aha.block.ultimate_punchline",
+              "params": {
+                "punchline": 40
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.ultimate_merrymake",
+              "blockId": "aha.block.ultimate_merrymake",
+              "params": {
+                "merrymake": 15
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.ultimate_turn",
+              "blockId": "aha.block.ultimate_turn",
+              "params": {
+                "turns": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.ultimate_identity",
+              "blockId": "aha.block.ultimate_identity",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": "Consumes 24 Showmanship (special energy), not ordinary Energy."
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant"
+          ]
+        },
+        {
+          "id": "aha.skill.talent",
+          "name": "Someone Has to Catch the Laughter",
+          "kind": "天赋",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 10,
+          "maxLevel": 10,
+          "normalMaxLevel": 10,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.talent_elation",
+              "blockId": "aha.block.talent_elation",
+              "params": {
+                "elation": 40
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.talent_resource",
+              "blockId": "aha.block.talent_resource",
+              "params": {
+                "cap": 48,
+                "cost": 24
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.talent_elation_event",
+              "blockId": "aha.block.talent_elation_event",
+              "params": {
+                "gain": 2
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.talent_basic_event",
+              "blockId": "aha.block.talent_basic_event",
+              "params": {
+                "gain": 2
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.talent_count",
+              "blockId": "aha.block.talent_count",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.talent_exclusions",
+              "blockId": "aha.block.talent_exclusions",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.instant_identity",
+              "blockId": "aha.block.instant_identity",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.instant_resolution",
+              "blockId": "aha.block.instant_resolution",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.instant_source",
+              "blockId": "aha.block.instant_source",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.banger_duration",
+              "blockId": "aha.block.banger_duration",
+              "params": {
+                "duration": 2
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.interlude_start",
+              "blockId": "aha.block.interlude_start",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.interlude_budget",
+              "blockId": "aha.block.interlude_budget",
+              "params": {
+                "budget": 12
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.interlude_end",
+              "blockId": "aha.block.interlude_end",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.queue_window",
+              "blockId": "aha.block.queue_window",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.queue_order",
+              "blockId": "aha.block.queue_order",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.queue_availability",
+              "blockId": "aha.block.queue_availability",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant",
+            "aha.term.interlude"
+          ]
+        },
+        {
+          "id": "aha.skill.elation",
+          "name": "Next Up, You're On!",
+          "kind": "欢愉技",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 6,
+          "maxLevel": 6,
+          "normalMaxLevel": 6,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.elation_banger",
+              "blockId": "aha.block.elation_banger",
+              "params": {
+                "banger": 10
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.elation_aoe",
+              "blockId": "aha.block.elation_aoe",
+              "params": {
+                "ratio": 60
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.elation_bounce",
+              "blockId": "aha.block.elation_bounce",
+              "params": {
+                "count": 5,
+                "ratio": 15
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.elation_count",
+              "blockId": "aha.block.elation_count",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "specified",
+            "unit": "game_display",
+            "entries": [
+              {
+                "target": "all",
+                "amount": 10,
+                "basis": "per_target_total",
+                "hits": null
+              },
+              {
+                "target": "random_single",
+                "amount": 5,
+                "basis": "per_hit",
+                "hits": 5
+              }
+            ],
+            "notes": ""
+          },
+          "participation": 100,
+          "termRefs": [
+            "aha.term.showmanship"
+          ]
+        },
+        {
+          "id": "aha.skill.technique",
+          "name": "The Author Is Already Among Us",
+          "kind": "秘技",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.technique_open",
+              "blockId": "aha.block.technique_open",
+              "params": {
+                "banger": 10,
+                "gain": 6
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.technique_once",
+              "blockId": "aha.block.technique_once",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant"
+          ]
+        },
+        {
+          "id": "aha.skill.exclusive_wolf",
+          "name": "Your Save File, My Ending",
+          "kind": "专属效果",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "Applies to Silver Wolf LV.999 while Aeon ★ Aha is on the field.",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.wolf_demo",
+              "blockId": "aha.block.wolf_demo",
+              "params": {
+                "count": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.wolf_call",
+              "blockId": "aha.block.wolf_call",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.wolf_identity",
+              "blockId": "aha.block.wolf_identity",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.wolf_free_basic",
+              "blockId": "aha.block.wolf_free_basic",
+              "params": {
+                "count": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.wolf_boundaries",
+              "blockId": "aha.block.wolf_boundaries",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant"
+          ],
+          "layout": "exclusive-effect"
+        },
+        {
+          "id": "aha.skill.exclusive_sparxie",
+          "name": "Stay Live. They're Still Watching.",
+          "kind": "专属效果",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "Applies to Sparxie while Aeon ★ Aha is on the field.",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.sparxie_energy",
+              "blockId": "aha.block.sparxie_energy",
+              "params": {
+                "energy": 20
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.sparxie_limit",
+              "blockId": "aha.block.sparxie_limit",
+              "params": {
+                "limit": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.sparxie_live",
+              "blockId": "aha.block.sparxie_live",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.instant"
+          ],
+          "layout": "exclusive-effect"
+        },
+        {
+          "id": "aha.skill.exclusive_pearl",
+          "name": "Finish This Page. Then We Go.",
+          "kind": "专属效果",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "Applies while Aeon ★ Aha is on the field and Pearl is in Deep Learning.",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.pearl_triggers",
+              "blockId": "aha.block.pearl_triggers",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.pearl_quota",
+              "blockId": "aha.block.pearl_quota",
+              "params": {
+                "limit": 1,
+                "charges": 3
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.pearl_identity",
+              "blockId": "aha.block.pearl_identity",
+              "params": {
+                "charges": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.pearl_existing_cost",
+              "blockId": "aha.block.pearl_existing_cost",
+              "params": {},
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.pearl_pending",
+              "blockId": "aha.block.pearl_pending",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "layout": "exclusive-effect"
+        }
+      ],
+      "traces": [
+        {
+          "id": "aha.trace.stats",
+          "name": "Stat Boosts",
+          "kind": "属性提升",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.stat_elation",
+              "blockId": "aha.block.stat_elation",
+              "params": {
+                "amount": 28
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.stat_crit",
+              "blockId": "aha.block.stat_crit",
+              "params": {
+                "amount": 12
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.stat_crit_damage",
+              "blockId": "aha.block.stat_crit_damage",
+              "params": {
+                "amount": 13.3
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "traceKind": "stat_summary",
+          "layout": "stat-summary"
+        },
+        {
+          "id": "aha.trace.a2",
+          "name": "A Smile Before the Opening",
+          "kind": "额外能力",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.trace_open",
+              "blockId": "aha.block.trace_open",
+              "params": {
+                "gain": 12
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship"
+          ],
+          "traceKind": "extra_ability"
+        },
+        {
+          "id": "aha.trace.a4",
+          "name": "This Round's on Elation",
+          "kind": "额外能力",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.trace_refund",
+              "blockId": "aha.block.trace_refund",
+              "params": {
+                "sp": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.trace_sp_budget",
+              "blockId": "aha.block.trace_sp_budget",
+              "params": {
+                "threshold": 3,
+                "gain": 1,
+                "budget": 2
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.trace_sp_exclusions",
+              "blockId": "aha.block.trace_sp_exclusions",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant",
+            "aha.term.interlude"
+          ],
+          "traceKind": "extra_ability"
+        },
+        {
+          "id": "aha.trace.a6",
+          "name": "Every Mask Hides a Lead",
+          "kind": "额外能力",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.trace_team",
+              "blockId": "aha.block.trace_team",
+              "params": {
+                "two": 2,
+                "three": 3,
+                "four": 4,
+                "elation_two": 30,
+                "elation_three": 60,
+                "elation_four": 90,
+                "crit_two": 10,
+                "crit_three": 20,
+                "crit_four": 30
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.trace_team_count",
+              "blockId": "aha.block.trace_team_count",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "traceKind": "extra_ability"
+        }
+      ],
+      "eidolons": [
+        {
+          "id": "aha.eidolon.1",
+          "name": "Even a God Can Forget Their Lines",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e1",
+              "blockId": "aha.block.e1",
+              "params": {
+                "amount": 20,
+                "duration": 2
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "rank": 1
+        },
+        {
+          "id": "aha.eidolon.2",
+          "name": "The Supporting Cast Rewrites the Script",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e2_budget",
+              "blockId": "aha.block.e2_budget",
+              "params": {
+                "budget": 18
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.e2_turn",
+              "blockId": "aha.block.e2_turn",
+              "params": {
+                "turns": 1
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant",
+            "aha.term.interlude"
+          ],
+          "rank": 2
+        },
+        {
+          "id": "aha.eidolon.3",
+          "name": "This Panel Wasn't in the Manga",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e3",
+              "blockId": "aha.block.e3",
+              "params": {
+                "level": 2,
+                "max_level": 15,
+                "elation_level": 1
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "rank": 3
+        },
+        {
+          "id": "aha.eidolon.4",
+          "name": "Let Applause Speak for Silence",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e4",
+              "blockId": "aha.block.e4",
+              "params": {
+                "defence": 20
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "rank": 4
+        },
+        {
+          "id": "aha.eidolon.5",
+          "name": "Turn the Page. Hear the Galaxy.",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e5",
+              "blockId": "aha.block.e5",
+              "params": {
+                "level": 2,
+                "max_level": 15,
+                "basic_level": 1,
+                "basic_max": 10,
+                "elation_level": 1
+              },
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [],
+          "rank": 5
+        },
+        {
+          "id": "aha.eidolon.6",
+          "name": "Who's Aha? I'm Aha!",
+          "kind": "星魂",
+          "owner": "character",
+          "locale": "en",
+          "form": "Base",
+          "availability": "",
+          "level": 1,
+          "maxLevel": 1,
+          "normalMaxLevel": 1,
+          "specialLevel": false,
+          "trigger": "on_cast",
+          "nodes": [
+            {
+              "id": "aha.node.e6_budget",
+              "blockId": "aha.block.e6_budget",
+              "params": {
+                "budget": 22
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.e6_turn",
+              "blockId": "aha.block.e6_turn",
+              "params": {
+                "turns": 1
+              },
+              "statSource": "character"
+            },
+            {
+              "id": "aha.node.e6_order",
+              "blockId": "aha.block.e6_order",
+              "params": {},
+              "statSource": "character"
+            }
+          ],
+          "energy": {
+            "gain": 0,
+            "cost": 0,
+            "gain_basis": "none",
+            "recipient": "character",
+            "notes": ""
+          },
+          "skillPoints": {
+            "cost": 0,
+            "gain": 0,
+            "timing": "on_cast",
+            "notes": ""
+          },
+          "toughness": {
+            "status": "none",
+            "unit": "game_display",
+            "entries": [],
+            "notes": ""
+          },
+          "participation": null,
+          "termRefs": [
+            "aha.term.showmanship",
+            "aha.term.instant",
+            "aha.term.interlude"
+          ],
+          "rank": 6
+        }
+      ],
+      "terms": [
+        {
+          "id": "aha.term.showmanship",
+          "name": "Showmanship",
+          "description": "Aeon ★ Aha's special energy. Ultimate costs 24; up to 48 can be held. Each complete actual Elation Skill grants 2. A complete Basic ATK also grants 2 if its user has an Elation Skill, holds Certified Banger during the cast, and deals Elation DMG with it. Extra turns and off-turn uses qualify; count complete abilities, not DMG instances. Ordinary Energy cannot convert into Showmanship. Gains exceeding the holding limit or Interlude budget are discarded.",
+          "userEdited": true
+        },
+        {
+          "id": "aha.term.instant",
+          "name": "Nihilux Instant",
+          "description": "A full performance replacing Aha Instant while Aeon ★ Aha is present. Preserves the Aha action entity, Participation Numbers, original trigger source, and one start/end event. Participants use their current Elation Skill forms in the original order, then gain Certified Banger from counted Punchline under the original rules. Only shared Punchline recorded at the start is consumed; new gains are retained. Source-specific fixed-count and no-consumption exceptions remain. Aeon ★ Aha's Ultimate has a separate minimum count of 40. An individual immediate Elation Skill is not a full Instant.",
+          "userEdited": true
+        },
+        {
+          "id": "aha.term.interlude",
+          "name": "Interlude",
+          "description": "A continuous resolution interval before battle Action Value advances again. Aeon ★ Aha's Ultimate pays Showmanship, refreshes the budget, then permits ally responses. A full Nihilux Instant outside an Interlude also starts one; other sources' Instants inside it do not refresh it. All sources together can grant at most 12 new Showmanship, replaced by 18 at E2 and 22 at E6. The next paid Ultimate can start a new budget. Ends only when battle Action Value actually advances; 100% Action Advance without that progression does not clear the limit. It does not clear existing Showmanship, freeze turns or buffs, or limit other resources.",
+          "userEdited": true
+        }
+      ],
+      "companions": [],
+      "systems": [],
+      "customBlocks": [
+        {
+          "id": "aha.block.basic_damage",
+          "name": "Lend Me a Panel. Draw a Smile. · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Deals Quantum DMG equal to {ratio}% of {actor}'s ATK to one designated enemy.",
+          "fields": {
+            "ratio": {
+              "type": "number",
+              "default": 100,
+              "growsWithLevel": true,
+              "label": "Multiplier",
+              "valuesByLevel": {
+                "1": 50.0,
+                "2": 60.0,
+                "3": 70.0,
+                "4": 80.0,
+                "5": 90.0,
+                "6": 100,
+                "7": 110.0,
+                "8": 120.0,
+                "9": 130.0,
+                "10": 140.0
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.basic_elation",
+          "name": "Lend Me a Panel. Draw a Smile. · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nWhile holding \"Certified Banger,\" additionally deals {ratio}% Quantum Elation DMG.",
+          "fields": {
+            "ratio": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": true,
+              "label": "Multiplier",
+              "valuesByLevel": {
+                "1": 10.0,
+                "2": 12.0,
+                "3": 14.0,
+                "4": 16.0,
+                "5": 18.0,
+                "6": 20,
+                "7": 22.0,
+                "8": 24.0,
+                "9": 26.0,
+                "10": 28.0
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.skill_share",
+          "name": "Eyes on Them, Not Me · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns.",
+          "fields": {
+            "share": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": true,
+              "label": "Elation Share",
+              "valuesByLevel": {
+                "1": 10.0,
+                "2": 11.0,
+                "3": 12.0,
+                "4": 13.0,
+                "5": 14.0,
+                "6": 15.0,
+                "7": 16.25,
+                "8": 17.5,
+                "9": 18.75,
+                "10": 20,
+                "11": 21.0,
+                "12": 22.0,
+                "13": 23.0,
+                "14": 24.0,
+                "15": 25.0
+              }
+            },
+            "duration": {
+              "type": "number",
+              "default": 3,
+              "growsWithLevel": false,
+              "label": "Duration"
+            }
+          }
+        },
+        {
+          "id": "aha.block.skill_call",
+          "name": "Eyes on Them, Not Me · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use counts a fixed {punchline} Punchline without consuming shared Punchline. Can select this unit.",
+          "fields": {
+            "banger": {
+              "type": "number",
+              "default": 10,
+              "growsWithLevel": false,
+              "label": "Certified Banger"
+            },
+            "punchline": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "Counted Punchline"
+            }
+          }
+        },
+        {
+          "id": "aha.block.skill_snapshot",
+          "name": "Eyes on Them, Not Me · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThe Elation share uses this unit's value before the cast, excluding Elation granted by either form of this Skill. Repeated uses refresh the effect instead of stacking it. Elation previously shared with this unit is excluded from subsequent calculations.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.skill_event",
+          "name": "Eyes on Them, Not Me · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis Skill does not directly grant Showmanship or restore ordinary Energy. The selected character's actual Elation Skill resolves its own resources and Toughness Reduction and can trigger the Talent; it does not start a full Nihilux Instant.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.enhanced_share",
+          "name": "This Panel Fits in the Margin · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns. Shares the regular Skill's buff, excluding Elation granted by either form; refreshes instead of stacking.",
+          "fields": {
+            "share": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": true,
+              "label": "Elation Share",
+              "valuesByLevel": {
+                "1": 10.0,
+                "2": 11.0,
+                "3": 12.0,
+                "4": 13.0,
+                "5": 14.0,
+                "6": 15.0,
+                "7": 16.25,
+                "8": 17.5,
+                "9": 18.75,
+                "10": 20,
+                "11": 21.0,
+                "12": 22.0,
+                "13": 23.0,
+                "14": 24.0,
+                "15": 25.0
+              }
+            },
+            "duration": {
+              "type": "number",
+              "default": 3,
+              "growsWithLevel": false,
+              "label": "Duration"
+            }
+          }
+        },
+        {
+          "id": "aha.block.enhanced_call",
+          "name": "This Panel Fits in the Margin · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use counts current shared Punchline, with a minimum of {punchline}, without consuming shared Punchline. Can select this unit.",
+          "fields": {
+            "banger": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "Certified Banger"
+            },
+            "punchline": {
+              "type": "number",
+              "default": 40,
+              "growsWithLevel": false,
+              "label": "Counted Punchline"
+            }
+          }
+        },
+        {
+          "id": "aha.block.enhanced_event",
+          "name": "This Panel Fits in the Margin · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis Skill neither consumes nor recovers Skill Points, and does not directly grant Showmanship or restore ordinary Energy. The actual Elation Skill can trigger the Talent without starting a full Nihilux Instant. Temporary Punchline granted by Pearl can be counted while present during this extra turn, and is removed at the original turn's end as usual.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.ultimate_cost",
+          "name": "Who Said There Can Be Only One Lead? · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Consumes {cost} Showmanship, selects one other ally character with an Elation Skill, and immediately starts one additional Nihilux Instant.",
+          "fields": {
+            "cost": {
+              "type": "number",
+              "default": 24,
+              "growsWithLevel": false,
+              "label": "Showmanship Cost"
+            }
+          }
+        },
+        {
+          "id": "aha.block.ultimate_punchline",
+          "name": "Who Said There Can Be Only One Lead? · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nCounts shared Punchline present at the start, with a minimum of {punchline}. Consumes only the shared Punchline actually present at the start; the minimum does not count as gaining Punchline. Punchline gained during this Instant is retained.",
+          "fields": {
+            "punchline": {
+              "type": "number",
+              "default": 40,
+              "growsWithLevel": false,
+              "label": "Counted Punchline"
+            }
+          }
+        },
+        {
+          "id": "aha.block.ultimate_merrymake",
+          "name": "Who Said There Can Be Only One Lead? · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nDuring this Nihilux Instant, Elation DMG dealt by allies merrymakes by {merrymake}%.",
+          "fields": {
+            "merrymake": {
+              "type": "number",
+              "default": 15,
+              "growsWithLevel": true,
+              "label": "Merrymake",
+              "valuesByLevel": {
+                "1": 7.5,
+                "2": 8.25,
+                "3": 9.0,
+                "4": 9.75,
+                "5": 10.5,
+                "6": 11.25,
+                "7": 12.1875,
+                "8": 13.125,
+                "9": 14.0625,
+                "10": 15,
+                "11": 15.75,
+                "12": 16.5,
+                "13": 17.25,
+                "14": 18.0,
+                "15": 18.75
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.ultimate_turn",
+          "name": "Who Said There Can Be Only One Lead? · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nAfter this Nihilux Instant ends, the selected character gains {turns} extra turn. This does not replace extra turns granted by independent sources such as their own Eidolons.",
+          "fields": {
+            "turns": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Extra Turns"
+            }
+          }
+        },
+        {
+          "id": "aha.block.ultimate_identity",
+          "name": "Who Said There Can Be Only One Lead? · 5",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis ability does not wait for Aha's action in the Action Order and does not change the remaining Action Value of Aha's next scheduled action. It is an actual Ultimate and meets Pearl's requirements for the Aesthetic Archetype using an Ultimate. The Ultimate itself does not refund Showmanship.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.talent_elation",
+          "name": "Someone Has to Catch the Laughter · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Increases {actor}'s Elation by {elation}%.",
+          "fields": {
+            "elation": {
+              "type": "number",
+              "default": 40,
+              "growsWithLevel": true,
+              "label": "Elation",
+              "valuesByLevel": {
+                "1": 20.0,
+                "2": 22.0,
+                "3": 24.0,
+                "4": 26.0,
+                "5": 28.0,
+                "6": 30.0,
+                "7": 32.5,
+                "8": 35.0,
+                "9": 37.5,
+                "10": 40,
+                "11": 42.0,
+                "12": 44.0,
+                "13": 46.0,
+                "14": 48.0,
+                "15": 50.0
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.talent_resource",
+          "name": "Someone Has to Catch the Laughter · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\n{actor} does not use ordinary Energy. Can hold up to {cap} Showmanship and consumes {cost} to use Ultimate. Ordinary Energy restoration cannot be converted into Showmanship.",
+          "fields": {
+            "cap": {
+              "type": "number",
+              "default": 48,
+              "growsWithLevel": false,
+              "label": "Holding Limit"
+            },
+            "cost": {
+              "type": "number",
+              "default": 24,
+              "growsWithLevel": false,
+              "label": "Showmanship Cost"
+            }
+          }
+        },
+        {
+          "id": "aha.block.talent_elation_event",
+          "name": "Someone Has to Catch the Laughter · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nEach time an ally character completes an Elation Skill, {actor} gains {gain} Showmanship. Includes this unit and actual Elation Skills that deal no DMG.",
+          "fields": {
+            "gain": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Showmanship Gain"
+            }
+          }
+        },
+        {
+          "id": "aha.block.talent_basic_event",
+          "name": "Someone Has to Catch the Laughter · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nEach time an ally character completes a Basic ATK, {actor} gains {gain} Showmanship if that character has an Elation Skill, held \"Certified Banger\" during the cast, and dealt Elation DMG at least once with that Basic ATK.",
+          "fields": {
+            "gain": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Showmanship Gain"
+            }
+          }
+        },
+        {
+          "id": "aha.block.talent_count",
+          "name": "Someone Has to Catch the Laughter · 5",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nEnhanced Basic ATKs, Basic ATKs during extra turns, and actual Basic ATKs used outside a turn can trigger this effect. Each complete ability counts once; bounces, Additional DMG, Top Loot Boxes, and individual DMG instances do not count again. A single Enhanced Basic ATK continued by Silver Wolf LV.999 across waves counts once, after all continuations finish.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.talent_exclusions",
+          "name": "Someone Has to Catch the Laughter · 6",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nEngagement Farming, recovering Skill Points, ordinary support abilities, and the act of using an Ultimate do not directly trigger the above gains. All sources of Showmanship obey the Interlude budget. Any gain exceeding the holding limit or budget is discarded without storage or later compensation.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.instant_identity",
+          "name": "Someone Has to Catch the Laughter · 7",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nWhile {actor} is on the field, replaces Aha Instant with Nihilux Instant, preserving the Aha action entity, Participation Numbers, trigger source, and one corresponding start and end event. Effects triggered when Aha Instant ends still activate.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.instant_resolution",
+          "name": "Someone Has to Catch the Laughter · 8",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nAt the start of Nihilux Instant, records the counted Punchline. Participants use their current Elation Skill form once in the original Participation Number order, then gain \"Certified Banger\" based on that count under the original rules. If the source consumes Punchline, only the shared Punchline recorded at the start is consumed; new gains during the Instant are retained. Explicit exceptions that consume no Punchline are preserved.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.instant_source",
+          "name": "Someone Has to Catch the Laughter · 9",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSources other than this unit's Ultimate retain their original Punchline counting rules. An immediate individual Elation Skill is not a full Nihilux Instant and does not grant the full Instant's teamwide Certified Banger or end event.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.banger_duration",
+          "name": "Someone Has to Catch the Laughter · 10",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\n\"Certified Banger\" directly granted by this unit lasts {duration} turns. Explicit recipient exceptions remain in effect, including Pearl's indefinite duration and holding limit. Removing a temporary batch granted by Pearl does not remove independent batches granted by this unit.",
+          "fields": {
+            "duration": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Duration"
+            }
+          }
+        },
+        {
+          "id": "aha.block.interlude_start",
+          "name": "Someone Has to Catch the Laughter · 11",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nWhen {actor} uses Ultimate, consumes Showmanship first, immediately opens or refreshes the Interlude budget, and only then triggers other characters' responses to this Ultimate. A full Nihilux Instant starting outside an Interlude also opens one. Further Instants from other sources during the Interlude do not refresh its budget.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.interlude_budget",
+          "name": "Someone Has to Catch the Laughter · 12",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nCan gain at most {budget} new Showmanship in total from all sources during an Interlude. This unit's next Ultimate that actually pays Showmanship can start a new budget. This does not clear existing Showmanship or limit allies' resources, ordinary Energy, Skill Points, or DMG.",
+          "fields": {
+            "budget": {
+              "type": "number",
+              "default": 12,
+              "growsWithLevel": false,
+              "label": "Interlude Budget"
+            }
+          }
+        },
+        {
+          "id": "aha.block.interlude_end",
+          "name": "Someone Has to Catch the Laughter · 13",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThe Interlude ends when battle Action Value actually advances. Action Advance that makes a character act immediately does not clear the budget if battle Action Value has not advanced. Interlude is not a new turn, freezes neither actual turns nor buff timers, and does not require waiting for this unit's next scheduled turn to use another Ultimate.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.queue_window",
+          "name": "Someone Has to Catch the Laughter · 14",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nAn Ultimate cannot interrupt an unfinished extra turn. After a complete ability or extra turn and all mandatory responses finish, ready Ultimates have an insertion window before the next queued turn executes. This scheduling window is an original rule of this fictional kit.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.queue_order",
+          "name": "Someone Has to Catch the Laughter · 15",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nExtra turns enter the queue with a grant source and unique identity; nested Instants cannot duplicate the same reward. For rewards from the same Instant ending, turns granted by this unit's Ultimate precede independent sources such as Sparxie's Eidolons. New Instants do not cancel older queued turns. E0 uses the selected target, E2 uses that target then the other recipient, and E6 uses its specified order.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.queue_availability",
+          "name": "Someone Has to Catch the Laughter · 16",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nNormal restrictions determine whether Ultimate can be used under Crowd Control; extra actions do not automatically dispel it. Downed characters do not execute queued actions. Ongoing Exclusive Effects expire when this unit leaves the field, and pending effects no longer generate new grants. Original character level, Eidolon, charge, and departure rules remain applicable.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.elation_banger",
+          "name": "Next Up, You're On! · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Before attacking, grants each ally character with an Elation Skill {banger} \"Certified Banger.\"",
+          "fields": {
+            "banger": {
+              "type": "number",
+              "default": 10,
+              "growsWithLevel": false,
+              "label": "Certified Banger"
+            }
+          }
+        },
+        {
+          "id": "aha.block.elation_aoe",
+          "name": "Next Up, You're On! · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nDeals {ratio}% Quantum Elation DMG to all enemies.",
+          "fields": {
+            "ratio": {
+              "type": "number",
+              "default": 60,
+              "growsWithLevel": true,
+              "label": "Multiplier",
+              "valuesByLevel": {
+                "1": 40.0,
+                "2": 44.0,
+                "3": 48.0,
+                "4": 52.0,
+                "5": 56.0,
+                "6": 60.0,
+                "7": 65.0,
+                "8": 70.0,
+                "9": 75.0,
+                "10": 80.0,
+                "11": 84.0,
+                "12": 88.0,
+                "13": 92.0,
+                "14": 96.0,
+                "15": 100.0
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.elation_bounce",
+          "name": "Next Up, You're On! · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThen deals {count} additional instances of DMG, each dealing {ratio}% Quantum Elation DMG to one random enemy.",
+          "fields": {
+            "count": {
+              "type": "number",
+              "default": 5,
+              "growsWithLevel": false,
+              "label": "Count"
+            },
+            "ratio": {
+              "type": "number",
+              "default": 15,
+              "growsWithLevel": true,
+              "label": "Multiplier",
+              "valuesByLevel": {
+                "1": 10.0,
+                "2": 11.0,
+                "3": 12.0,
+                "4": 13.0,
+                "5": 14.0,
+                "6": 15.0,
+                "7": 16.25,
+                "8": 17.5,
+                "9": 18.75,
+                "10": 20.0,
+                "11": 21.0,
+                "12": 22.0,
+                "13": 23.0,
+                "14": 24.0,
+                "15": 25.0
+              }
+            }
+          }
+        },
+        {
+          "id": "aha.block.elation_count",
+          "name": "Next Up, You're On! · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis ability counts as one Elation Skill use and grants Showmanship through the Talent after completion. The AoE and bounces do not generate separate gains.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.technique_open",
+          "name": "The Author Is Already Among Us · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "After using Technique, at the start of the next battle, grants each ally character with an Elation Skill {banger} \"Certified Banger,\" directly applies the Skill's teamwide Elation increase, and grants {actor} an additional {gain} Showmanship.",
+          "fields": {
+            "banger": {
+              "type": "number",
+              "default": 10,
+              "growsWithLevel": false,
+              "label": "Certified Banger"
+            },
+            "gain": {
+              "type": "number",
+              "default": 6,
+              "growsWithLevel": false,
+              "label": "Showmanship Gain"
+            }
+          }
+        },
+        {
+          "id": "aha.block.technique_once",
+          "name": "The Author Is Already Among Us · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis effect triggers once per battle and does not repeat for new waves. The Technique itself does not create a Nihilux Instant outside combat.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.wolf_demo",
+          "name": "Your Save File, My Ending · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "After each Nihilux Instant ends, records its counted Punchline and grants Silver Wolf LV.999 {count} demonstration allowance. This allowance does not stack; a new one replaces the old allowance and its recorded count.",
+          "fields": {
+            "count": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Count"
+            }
+          }
+        },
+        {
+          "id": "aha.block.wolf_call",
+          "name": "Your Save File, My Ending · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nWhen Sparxie next starts a livestream, before Skill Points are paid for the first Engagement Farming, if Silver Wolf LV.999 can use her Elation Skill, consumes this allowance first and causes her to immediately use its current form once. Counts the recorded Punchline without consuming shared Punchline, then resumes Sparxie's livestream.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.wolf_identity",
+          "name": "Your Save File, My Ending · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis use neither starts nor ends an Instant. Uses the regular Elation Skill before transformation and the Enhanced Elation Skill afterward, allowing Top Loot Box probability to reset before repeated spending. Hidden MMR granted by the ability retains its original cap; additional counts for DMG are not actual gains. If the skill cannot be used, retains the allowance until the next eligible livestream; it does not trigger without Sparxie.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.wolf_free_basic",
+          "name": "Your Save File, My Ending · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nDuring an extra turn directly granted to Silver Wolf LV.999 by this unit's Ultimate, {count} complete Enhanced Basic ATK does not consume its original use allowance or advance the corresponding depletion-based exit check. It still deals normal DMG and grants Showmanship through the Talent. Continuations across waves belong to the same use. This does not rewrite her E2 replenishment or deduct and then refund an original use.",
+          "fields": {
+            "count": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Count"
+            }
+          }
+        },
+        {
+          "id": "aha.block.wolf_boundaries",
+          "name": "Your Save File, My Ending · 5",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSilver Wolf LV.999 retains her normal departure, retained-score, and E2 accumulation rules. Inputs after reaching the cap are not guaranteed to continue accumulating, nor is Hidden MMR derived from Pearl's temporary Punchline guaranteed to persist permanently.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.sparxie_energy",
+          "name": "Stay Live. They're Still Watching. · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "After each Nihilux Instant ends, when Sparxie first completes the Enhanced Basic ATK that finalizes her livestream during an extra turn, restores a fixed {energy} Energy to her.",
+          "fields": {
+            "energy": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "Fixed Energy"
+            }
+          }
+        },
+        {
+          "id": "aha.block.sparxie_limit",
+          "name": "Stay Live. They're Still Watching. · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nTriggers at most {limit} time per Nihilux Instant, not per Engagement Farming. A new Instant refreshes unused eligibility without stacking it. Extra turns granted by this unit, Pearl, or Sparxie's own E2 can qualify.",
+          "fields": {
+            "limit": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Trigger Limit"
+            }
+          }
+        },
+        {
+          "id": "aha.block.sparxie_live",
+          "name": "Stay Live. They're Still Watching. · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSparxie can start and complete a full livestream during the extra turn instead of copying the previous Enhanced Basic ATK's DMG. Interactions pay Skill Points or Thrill normally; gifts, Elation DMG, and her own Energy restoration follow the original abilities.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.pearl_triggers",
+          "name": "Finish This Page. Then We Go. · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "While Pearl is in Deep Learning, each of three event categories can cause her to immediately use her current Enhanced Basic ATK outside her turn: Silver Wolf LV.999 completes an Elation Skill or Enhanced Basic ATK; Sparxie completes a livestream; or {actor} actually uses an Ultimate.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.pearl_quota",
+          "name": "Finish This Page. Then We Go. · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nEach category can trigger at most {limit} time during the current Deep Learning, independently of the others. When Pearl uses another Ultimate, rebuilds {charges} Charge under the original skill and resets the three allowances. Old pending allowances do not stack.",
+          "fields": {
+            "limit": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Trigger Limit"
+            },
+            "charges": {
+              "type": "number",
+              "default": 3,
+              "growsWithLevel": false,
+              "label": "Charge"
+            }
+          }
+        },
+        {
+          "id": "aha.block.pearl_identity",
+          "name": "Finish This Page. Then We Go. · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nThis is an actual Enhanced Basic ATK. Consumes {charges} Deep Learning Charge normally, restores Pearl's Energy and Skill Points, and resolves healing, dispelling debuffs, and additional damage using the Aesthetic Archetype's stats. It does not create a full turn for Pearl, trigger or reset effects handled only at the start of her turn, or count as a follow-up attack.",
+          "fields": {
+            "charges": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Charge"
+            }
+          }
+        },
+        {
+          "id": "aha.block.pearl_existing_cost",
+          "name": "Finish This Page. Then We Go. · 4",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nPearl's own DMG, Additional DMG, and ordinary Energy restoration cannot trigger this effect again. Manually using her Enhanced Basic ATK also consumes the original Charge, with no separate set of free uses. Cannot use it with insufficient Charge or borrow Charge from a future Ultimate.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.pearl_pending",
+          "name": "Finish This Page. Then We Go. · 5",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nIf temporarily unable to act or no enemies are present, retains at most one triggered allowance per category until the ability can be used. Clears old pending allowances when Deep Learning ends or is re-established, or when Pearl is downed.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.stat_elation",
+          "name": "Stat Boosts · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Elation increases by {amount}%.",
+          "fields": {
+            "amount": {
+              "type": "number",
+              "default": 28,
+              "growsWithLevel": false,
+              "label": "Amount"
+            }
+          }
+        },
+        {
+          "id": "aha.block.stat_crit",
+          "name": "Stat Boosts · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "CRIT Rate increases by {amount}%.",
+          "fields": {
+            "amount": {
+              "type": "number",
+              "default": 12,
+              "growsWithLevel": false,
+              "label": "Amount"
+            }
+          }
+        },
+        {
+          "id": "aha.block.stat_crit_damage",
+          "name": "Stat Boosts · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "CRIT DMG increases by {amount}%.",
+          "fields": {
+            "amount": {
+              "type": "number",
+              "default": 13.3,
+              "growsWithLevel": false,
+              "label": "Amount"
+            }
+          }
+        },
+        {
+          "id": "aha.block.trace_open",
+          "name": "A Smile Before the Opening · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "At the start of battle, {actor} gains {gain} Showmanship. Triggers once per battle, can stack with the Technique's initial Showmanship, and does not repeat for new waves.",
+          "fields": {
+            "gain": {
+              "type": "number",
+              "default": 12,
+              "growsWithLevel": false,
+              "label": "Showmanship Gain"
+            }
+          }
+        },
+        {
+          "id": "aha.block.trace_refund",
+          "name": "This Round's on Elation · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Recovers {sp} Skill Point after each Nihilux Instant ends.",
+          "fields": {
+            "sp": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Skill Points"
+            }
+          }
+        },
+        {
+          "id": "aha.block.trace_sp_budget",
+          "name": "This Round's on Elation · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nAfter ally characters with Elation Skills consume a total of {threshold} Skill Points, {actor} gains {gain} Showmanship. Each full Nihilux Instant starting resets accumulated spending and the allowance, permitting at most {budget} Showmanship from this effect. Unused allowance does not stack.",
+          "fields": {
+            "threshold": {
+              "type": "number",
+              "default": 3,
+              "growsWithLevel": false,
+              "label": "Spending Threshold"
+            },
+            "gain": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Showmanship Gain"
+            },
+            "budget": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Interlude Budget"
+            }
+          }
+        },
+        {
+          "id": "aha.block.trace_sp_exclusions",
+          "name": "This Round's on Elation · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nSubstitute resources explicitly treated as Skill Point consumption by the original ability count once, without double-counting the payment and Thrill. Refunds do not directly generate Showmanship; gains here also count toward the Interlude budget.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.trace_team",
+          "name": "Every Mask Hides a Lead · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "When the team has at least {two}/{three}/{four} characters with Elation Skills, increases {actor}'s Elation by {elation_two}%/{elation_three}%/{elation_four}% and CRIT Rate by {crit_two}%/{crit_three}%/{crit_four}%, respectively. Only the highest eligible tier applies; tiers do not stack.",
+          "fields": {
+            "two": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "First Tier Team Size"
+            },
+            "three": {
+              "type": "number",
+              "default": 3,
+              "growsWithLevel": false,
+              "label": "Second Tier Team Size"
+            },
+            "four": {
+              "type": "number",
+              "default": 4,
+              "growsWithLevel": false,
+              "label": "Third Tier Team Size"
+            },
+            "elation_two": {
+              "type": "number",
+              "default": 30,
+              "growsWithLevel": false,
+              "label": "First Tier Elation"
+            },
+            "elation_three": {
+              "type": "number",
+              "default": 60,
+              "growsWithLevel": false,
+              "label": "Second Tier Elation"
+            },
+            "elation_four": {
+              "type": "number",
+              "default": 90,
+              "growsWithLevel": false,
+              "label": "Third Tier Elation"
+            },
+            "crit_two": {
+              "type": "number",
+              "default": 10,
+              "growsWithLevel": false,
+              "label": "First Tier CRIT Rate"
+            },
+            "crit_three": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "Second Tier CRIT Rate"
+            },
+            "crit_four": {
+              "type": "number",
+              "default": 30,
+              "growsWithLevel": false,
+              "label": "Third Tier CRIT Rate"
+            }
+          }
+        },
+        {
+          "id": "aha.block.trace_team_count",
+          "name": "Every Mask Hides a Lead · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nCounts ally characters only; multiple skill forms belonging to one character, memosprites, and other summons do not count as additional characters. Pearl can borrow these increased stats, but this unit does not borrow them back from her or recursively share stats.",
+          "fields": {}
+        },
+        {
+          "id": "aha.block.e1",
+          "name": "Even a God Can Forget Their Lines · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "When {actor} uses an Elation Skill, before dealing DMG, increases Elation DMG taken by all enemies by {amount}% for {duration} turns. Reapplying refreshes its duration instead of stacking.",
+          "fields": {
+            "amount": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "Amount"
+            },
+            "duration": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Duration"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e2_budget",
+          "name": "The Supporting Cast Rewrites the Script · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Raises the Interlude Showmanship gain budget to {budget}, replacing its previous limit.",
+          "fields": {
+            "budget": {
+              "type": "number",
+              "default": 18,
+              "growsWithLevel": false,
+              "label": "Interlude Budget"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e2_turn",
+          "name": "The Supporting Cast Rewrites the Script · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nAfter a Nihilux Instant triggered by Ultimate ends, one other participating teammate with the highest Participation Number also gains {turns} extra turn, excluding this unit and the original target. The selected target acts first, then the other recipient. Each gets one grant from this Ultimate; independent sources such as Sparxie's E2 resolve separately.",
+          "fields": {
+            "turns": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Extra Turns"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e3",
+          "name": "This Panel Wasn't in the Manga · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Skill Lv. +{level}, up to a maximum of Lv. {max_level}. Talent Lv. +{level}, up to a maximum of Lv. {max_level}. Elation Skill Lv. +{elation_level}, up to a maximum of Lv. {max_level}. Regular and Enhanced Skills share this level increase.",
+          "fields": {
+            "level": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Level Increase"
+            },
+            "max_level": {
+              "type": "number",
+              "default": 15,
+              "growsWithLevel": false,
+              "label": "Maximum Level"
+            },
+            "elation_level": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Elation Skill Level Increase"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e4",
+          "name": "Let Applause Speak for Silence · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Ally characters who hold \"Certified Banger\" and have an Elation Skill ignore {defence}% of the target's DEF when dealing Elation DMG.",
+          "fields": {
+            "defence": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "DEF Ignore"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e5",
+          "name": "Turn the Page. Hear the Galaxy. · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Ultimate Lv. +{level}, up to a maximum of Lv. {max_level}. Basic ATK Lv. +{basic_level}, up to a maximum of Lv. {basic_max}. Elation Skill Lv. +{elation_level}, up to a maximum of Lv. {max_level}.",
+          "fields": {
+            "level": {
+              "type": "number",
+              "default": 2,
+              "growsWithLevel": false,
+              "label": "Level Increase"
+            },
+            "max_level": {
+              "type": "number",
+              "default": 15,
+              "growsWithLevel": false,
+              "label": "Maximum Level"
+            },
+            "basic_level": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Basic ATK Level Increase"
+            },
+            "basic_max": {
+              "type": "number",
+              "default": 10,
+              "growsWithLevel": false,
+              "label": "Basic ATK Level Cap"
+            },
+            "elation_level": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Elation Skill Level Increase"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e6_budget",
+          "name": "Who's Aha? I'm Aha! · 1",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "Raises the Interlude Showmanship gain budget to {budget}, replacing the previous limit instead of adding to E2.",
+          "fields": {
+            "budget": {
+              "type": "number",
+              "default": 22,
+              "growsWithLevel": false,
+              "label": "Interlude Budget"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e6_turn",
+          "name": "Who's Aha? I'm Aha! · 2",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nReplaces the extra-turn effect of Ultimate: after this Nihilux Instant ends, every participating teammate other than {actor} gains {turns} extra turn. Replaces the recipient selection at E0 and E2 rather than adding together their grants.",
+          "fields": {
+            "turns": {
+              "type": "number",
+              "default": 1,
+              "growsWithLevel": false,
+              "label": "Extra Turns"
+            }
+          }
+        },
+        {
+          "id": "aha.block.e6_order",
+          "name": "Who's Aha? I'm Aha! · 3",
+          "category": "custom",
+          "locale": "en",
+          "status": "local",
+          "template": "\n\nTurns granted by this effect execute in this order: Pearl, Silver Wolf LV.999, Sparxie, skipping absent characters; other recipients follow in ascending Participation Number order. Extra turns from independent sources enter the queue separately at legal resolution points and are not overwritten. Multi-hit DMG is not treated as multiple casts for Showmanship generation.",
+          "fields": {}
+        }
+      ],
+      "overrides": {},
+      "activeCategory": "skills",
+      "activeId": "aha.skill.ultimate",
+      "designNotes": "Original kit v0.1: a Quantum / Elation support for Silver Wolf LV.999, Pearl, and Sparxie. Showmanship is special energy; ordinary Energy generation, cost, and capacity are all 0. All abilities and values are fictional and have not been combat-balanced. Intermediate level values are authored for this project. Interlude budgets at E0/E2/E6 are 12/18/22, replacing rather than stacking with each other."
+    },
     "regular_advanced": {
       "format": "starforge-workbench",
       "version": 1,
@@ -184662,6 +187206,108 @@
     "terms": 43
   },
   "showcase": [
+    {
+      "id": "aeon_aha",
+      "family": "elation",
+      "featured": true,
+      "edition": "v0.1",
+      "zh": {
+        "name": "星神★阿哈",
+        "subtitle": "虚照时刻 · 四欢愉回环 · 三位队友专属效果",
+        "chain": [
+          "真珠选择阿哈为美学底本 → 阿哈在额外回合用免费强化战技调度欢愉技，建立戏兴。",
+          "阿哈消耗24戏兴 → 完整虚照时刻 → 队友额外回合；主回收来自真实欢愉技与合资格普攻。",
+          "银狼演示接火花直播，三类事件推动真珠回合外强普；保留原充能、回能和战技点结算。",
+          "0／2／6魂扩大为1／2／3名队友额外回合，幕间回收上限12／18／22；合法窗口再接终结技。"
+        ],
+        "innovation": "把阿哈时刻改写为虚照时刻，以真实欢愉行为驱动戏兴，并为三位队友提供专属接口。幕间按行动值推进界定，扣费后先刷新额度再触发响应，让连续演出逐魂加码且保持有限回收。此为原创 v0.1，未验证战斗平衡。",
+        "references": [
+          {
+            "id": "1506",
+            "name": "银狼 LV.999",
+            "lesson": "有限强化普攻次数、变身形态与隐藏分；在火花消费前调度真实欢愉技重置盲盒。"
+          },
+          {
+            "id": "1503",
+            "name": "真珠",
+            "lesson": "美学底本终结技回能、深度学习的三次充能与四欢愉额外回合；保留原有资源成本。"
+          },
+          {
+            "id": "1501",
+            "name": "火花",
+            "lesson": "直播连线完整动作、爆点替代消费与二魂独立额外回合；不按互动或伤害段重复充能。"
+          },
+          {
+            "id": "1415",
+            "name": "昔涟",
+            "lesson": "针对队友的专属效果与完整角色机制适配，放在技能区域而非额外能力节点。"
+          },
+          {
+            "id": "8009",
+            "name": "开拓者·欢愉",
+            "lesson": "单人场外欢愉技保留独立笑点计入规则，不等同完整阿哈时刻。"
+          },
+          {
+            "id": "1502",
+            "name": "爻光",
+            "lesson": "额外阿哈时刻与不消耗笑点的来源例外，欢愉度分享的属性边界。"
+          },
+          {
+            "id": "1505",
+            "name": "绯英",
+            "lesson": "好活当赏、能量与回合外结算之间的接口，资源转换必须注明条件。"
+          }
+        ]
+      },
+      "en": {
+        "name": "Aeon ★ Aha",
+        "subtitle": "Nihilux Instant · Four-Elation Chains · Three Exclusive Effects",
+        "chain": [
+          "Pearl makes Aha the Aesthetic Archetype → a free Enhanced Skill during the extra turn calls an Elation Skill and builds Showmanship.",
+          "Spend 24 Showmanship → a full Nihilux Instant → extra turns; actual Elation Skills and qualifying Basic ATKs fund the return.",
+          "Silver Wolf's demonstration leads into Sparxie's livestream; three event categories trigger Pearl's off-turn Enhanced Basic ATKs with their original costs and returns.",
+          "E0/E2/E6 grant extra turns to 1/2/3 teammates with Interlude gain budgets of 12/18/22; another Ultimate can follow at a legal window."
+        ],
+        "innovation": "Replaces Aha Instant with Nihilux Instant, fuels Showmanship through actual Elation actions, and supplies three teammate-specific interfaces. Interlude follows Action Value progression and refreshes its budget after payment but before responses, extending successive Eidolon chains with bounded returns. Original v0.1; not combat-balanced.",
+        "references": [
+          {
+            "id": "1506",
+            "name": "Silver Wolf LV.999",
+            "lesson": "Limited Enhanced Basic ATKs, transformation, and Hidden MMR; schedule an actual Elation Skill before Sparxie spends to reset Top Loot Box odds."
+          },
+          {
+            "id": "1503",
+            "name": "Pearl",
+            "lesson": "Aesthetic Archetype Ultimate Energy, three Deep Learning charges, and the four-Elation extra turn, retaining the original costs."
+          },
+          {
+            "id": "1501",
+            "name": "Sparxie",
+            "lesson": "Complete livestream actions, Thrill as substitute spending, and the independent E2 extra turn; interactions and DMG instances do not each charge the gauge."
+          },
+          {
+            "id": "1415",
+            "name": "Cyrene",
+            "lesson": "Recipient-specific Exclusive Effects that adapt complete teammate kits, grouped with abilities instead of Bonus Ability nodes."
+          },
+          {
+            "id": "8009",
+            "name": "Trailblazer · Elation",
+            "lesson": "An individual out-of-turn Elation Skill retains its own Punchline counting rule and is not a full Aha Instant."
+          },
+          {
+            "id": "1502",
+            "name": "Yao Guang",
+            "lesson": "Additional Aha Instants, source-specific no-consumption exceptions, and the stat boundaries of Elation sharing."
+          },
+          {
+            "id": "1505",
+            "name": "Evanescia",
+            "lesson": "Interfaces between Certified Banger, Energy, and off-turn resolution; resource conversions require explicit conditions."
+          }
+        ]
+      }
+    },
     {
       "id": "regular_advanced",
       "family": "regular",

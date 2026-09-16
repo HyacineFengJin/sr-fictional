@@ -69,11 +69,11 @@ def build(version='4.5.54'):
                'examples':{n:json.loads((ROOT / f'examples/{n}.json').read_text()) for n in ('xingzhu','memory_demo','elation_demo')},
                'candidates':compact, 'terms':terms,
                'stats':{'characters':len(characters),'skills':sum(len(c['skills']) for c in characters),'candidates':len(compact),'terms':len({t['name'] for t in terms})}}
-    for name in ('regular_advanced','memory_advanced','elation_advanced'):
-        path=ROOT / f'examples/advanced/{name}.zh.json'
-        if path.exists(): payload['examples'][name]=json.loads(path.read_text())
     showcase=ROOT / 'examples/advanced/showcase.json'
-    if showcase.exists(): payload['showcase']=json.loads(showcase.read_text())
+    payload['showcase']=json.loads(showcase.read_text())
+    for item in payload['showcase']:
+        name=item['id']
+        payload['examples'][name]=json.loads((ROOT / f'examples/advanced/{name}.zh.json').read_text())
     save(ROOT / 'webui/dist/catalog.json',payload)
     save(ROOT / 'webui/dist/roster.json',{'version':version,'characters':roster,'indexedCount':len(index)})
     save(folder / 'site_terms.json', {'version':version, 'terms':terms})

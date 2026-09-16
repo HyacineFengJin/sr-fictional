@@ -1,4 +1,5 @@
 import {esc,renderEntry,renderNode,findDef,nodeSeparator} from './engine.js';
+import {getLocale} from './i18n.js';
 
 export function entryParts(state,base,entry) {
   const body=entry.nodes.flatMap((n,i)=>[...(i?[{text:nodeSeparator(state,base,entry,i),growth:false}]:[]),...renderNode(state,base,entry,n).parts]);
@@ -24,10 +25,12 @@ export function annotate(parts,terms=[]) {
   const names=[...new Set(terms.map(t=>t.name).filter(Boolean))].sort((a,b)=>b.length-a.length);
   if(names.length)for(const match of text.matchAll(new RegExp(names.map(regexEscape).join('|'),'gu'))){
     const start=match.index,end=start+match[0].length,custom=terms.some(t=>t.name===match[0]&&t.local);
-    if(custom||segments.filter(s=>s.start<end&&s.end>start).every(s=>!s.siteSource))links.push({start,end,name:match[0]});
+    const matched=segments.filter(s=>s.start<end&&s.end>start);
+    // A name may contain a glossary word (Aeon ★ Aha), but a name slot is not a definition reference.
+    if(matched.every(s=>!s.termExcluded)&&(custom||matched.every(s=>!s.siteSource)))links.push({start,end,name:match[0]});
   }
   links.sort((a,b)=>a.start-b.start||b.end-a.end);let out='',cursor=0;
-  for(const l of links){if(l.start<cursor)continue;out+=paint(cursor,l.start)+`<button type="button" class="term-link" data-action="page-term" data-term="${esc(l.name)}" aria-label="查看 ${esc(l.name)} 的定义">${paint(l.start,l.end)}</button>`;cursor=l.end;}
+  for(const l of links){if(l.start<cursor)continue;const label=getLocale()==='en'?`View definition of ${l.name}`:`查看 ${l.name} 的定义`;out+=paint(cursor,l.start)+`<button type="button" class="term-link" data-action="page-term" data-term="${esc(l.name)}" aria-label="${esc(label)}">${paint(l.start,l.end)}</button>`;cursor=l.end;}
   return out+paint(cursor,text.length);
 }
 function definitionText(record,level='1') {
@@ -39,7 +42,7 @@ function definitionText(record,level='1') {
 export function pageTerms(state,catalog,contents,contexts=[]) {
   const parts=contents.flatMap(c=>Array.isArray(c)?c:[{text:c}]),text=parts.map(p=>p.text).join('\n');
   const marked=new Set(parts.filter(p=>p.siteTerm).flatMap(p=>p.siteNames||siteTermNames(p.siteTerm)));
-  const unmarked=parts.filter(p=>!p.siteSource).map(p=>p.text).join('\n');
+  const unmarked=parts.filter(p=>!p.siteSource&&!p.termExcluded).map(p=>p.text).join('\n');
   const definitionContexts=[...contexts,...[...(state.skills||[]),...(state.traces||[]),...(state.eidolons||[])].filter(e=>e.sourceModuleId).map(e=>({id:e.sourceCharacterId,variant:e.sourceVariant,moduleId:e.sourceModuleId,level:String(e.level)}))];
   const candidates=visibleLocalTerms(state,catalog).filter(isCustomTerm).map(t=>({id:t.id,name:t.name,description:t.description,scope:'当前角色',status:'自定义',local:true}));
   const preferred=new Set(candidates.map(t=>t.name));

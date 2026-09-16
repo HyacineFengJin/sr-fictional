@@ -30,7 +30,7 @@ export function renderNode(state,base,entry,node){
  if(!def)return{plain:'[积木定义缺失]',html:'[积木定义缺失]',parts:[{text:'[积木定义缺失]',growth:false}],missing:['积木定义缺失']};
  const missing=[];const isSkill=!state.traces?.some(e=>e.id===entry.id)&&!state.eidolons?.some(e=>e.id===entry.id)&&!['额外能力','属性行迹','属性提升','星魂','特殊能力','专属效果','技能升级节点'].includes(entry.kind);
  function resolve(key){if(key==='actor')return actorFor(state,entry,node);const value=Object.hasOwn(node.params,key)?node.params[key]:'';if(value===null||String(value).trim()===''){missing.push(key);return`{${key}}`;}return (def.status==='builtin'||def.builtinEnums)&&def.locale==='en'?tForLocale(String(value),'en'):String(value)}
- let parts=def.template.split(/(\{[^{}]+\})/g).map(part=>{const isSlot=part.startsWith('{')&&part.endsWith('}'),key=isSlot?part.slice(1,-1):null;return{text:isSlot?resolve(key):part,growth:!!(isSlot&&isSkill&&(node.growth?.[key]??def.fields[key]?.growsWithLevel))};});
+ let parts=def.template.split(/(\{[^{}]+\})/g).map(part=>{const isSlot=part.startsWith('{')&&part.endsWith('}'),key=isSlot?part.slice(1,-1):null;return{text:isSlot?resolve(key):part,growth:!!(isSlot&&isSkill&&(node.growth?.[key]??def.fields[key]?.growsWithLevel)),...(key==='actor'?{termExcluded:true}:{})};});
  for(let i=1;i<parts.length;i++)if(parts[i-1].growth&&parts[i].text.startsWith('%')){parts[i-1].text+='%';parts[i].text=parts[i].text.slice(1);}
  if(def.siteTerms||def.sourceCharacterId||def.sourceCharacter){
    const plain=parts.map(p=>p.text).join(''),ranges=[];

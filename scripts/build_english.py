@@ -134,9 +134,9 @@ def build(version='4.5.54'):
         return sample_copy.get(value,value) if isinstance(value,str) else value
     for key,name in [('xingzhu','Starlume'),('memory_demo','Rainlight'),('elation_demo','Curtaincall')]:
         e=translate_sample(catalog['examples'][key]);e['name']=name;e['locale']='en';catalog['examples'][key]=e
-    for key in ('regular_advanced','memory_advanced','elation_advanced'):
-        if key in catalog['examples']:
-            catalog['examples'][key]=json.loads((ROOT/f'examples/advanced/{key}.en.json').read_text())
+    for item in catalog['showcase']:
+        key=item['id']
+        catalog['examples'][key]=json.loads((ROOT/f'examples/advanced/{key}.en.json').read_text())
     save(ROOT/'webui/dist/catalog.en.json',catalog)
     save(ROOT/'webui/dist/roster.en.json',{'locale':'en','version':version,'characters':roster,'indexedCount':len(index)})
     save(folder/'en/underline_audit.json',{'unresolved':unresolved,'aliases':aliases})
