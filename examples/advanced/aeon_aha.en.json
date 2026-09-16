@@ -101,7 +101,8 @@
           "blockId": "aha.block.skill_share",
           "params": {
             "share": 20,
-            "duration": 3
+            "duration": 3,
+            "punchline_gain": 20
           },
           "statSource": "character"
         },
@@ -109,8 +110,7 @@
           "id": "aha.node.skill_call",
           "blockId": "aha.block.skill_call",
           "params": {
-            "banger": 10,
-            "punchline": 20
+            "banger": 10
           },
           "statSource": "character"
         },
@@ -171,7 +171,8 @@
           "blockId": "aha.block.enhanced_share",
           "params": {
             "share": 20,
-            "duration": 3
+            "duration": 3,
+            "punchline_gain": 20
           },
           "statSource": "character"
         },
@@ -1357,7 +1358,7 @@
     {
       "id": "aha.term.instant",
       "name": "Nihilux Instant",
-      "description": "A full performance replacing Aha Instant while Aeon ★ Aha is present. Preserves the Aha action entity, Participation Numbers, original trigger source, and one start/end event. Participants use their current Elation Skill forms in the original order, then gain Certified Banger from counted Punchline under the original rules. Only shared Punchline recorded at the start is consumed; new gains are retained. Source-specific fixed-count and no-consumption exceptions remain. Aeon ★ Aha's Ultimate has a separate minimum count of 40. An individual immediate Elation Skill is not a full Instant.",
+      "description": "A full performance replacing Aha Instant while Aeon ★ Aha is present. Preserves the Aha action entity, Participation Numbers, original trigger source, and one start/end event. Participants use their current Elation Skill forms in the original order, then gain Certified Banger from counted Punchline under the original rules. Only Punchline recorded at the start is consumed; new gains are retained. Source-specific fixed-count and no-consumption exceptions remain. Aeon ★ Aha's Ultimate has a separate minimum count of 40. An individual immediate Elation Skill is not a full Instant.",
       "userEdited": true
     },
     {
@@ -1432,7 +1433,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns.",
+      "template": "Gains {punchline_gain} Punchline. Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns.",
       "fields": {
         "share": {
           "type": "number",
@@ -1462,6 +1463,12 @@
           "default": 3,
           "growsWithLevel": false,
           "label": "Duration"
+        },
+        "punchline_gain": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false,
+          "label": "Punchline Gained"
         }
       }
     },
@@ -1471,19 +1478,13 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use counts a fixed {punchline} Punchline without consuming shared Punchline. Can select this unit.",
+      "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use takes into account the Punchline currently held without consuming Punchline. Can select this unit.",
       "fields": {
         "banger": {
           "type": "number",
           "default": 10,
           "growsWithLevel": false,
           "label": "Certified Banger"
-        },
-        "punchline": {
-          "type": "number",
-          "default": 20,
-          "growsWithLevel": false,
-          "label": "Counted Punchline"
         }
       }
     },
@@ -1511,7 +1512,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns. Shares the regular Skill's buff, excluding Elation granted by either form; refreshes instead of stacking.",
+      "template": "Gains {punchline_gain} Punchline. Increases all allies' Elation by an amount equal to {share}% of {actor}'s current Elation for {duration} turns, counted at {actor}'s turns. Shares the regular Skill's buff, excluding Elation granted by either form; refreshes instead of stacking.",
       "fields": {
         "share": {
           "type": "number",
@@ -1541,6 +1542,12 @@
           "default": 3,
           "growsWithLevel": false,
           "label": "Duration"
+        },
+        "punchline_gain": {
+          "type": "number",
+          "default": 20,
+          "growsWithLevel": false,
+          "label": "Punchline Gained"
         }
       }
     },
@@ -1550,7 +1557,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use counts current shared Punchline, with a minimum of {punchline}, without consuming shared Punchline. Can select this unit.",
+      "template": "\n\nSelects one ally character with an Elation Skill, grants them {banger} \"Certified Banger,\" and causes them to immediately use their Elation Skill once. This use counts currently held Punchline, with a minimum of {punchline}, without consuming Punchline. Can select this unit.",
       "fields": {
         "banger": {
           "type": "number",
@@ -1562,7 +1569,7 @@
           "type": "number",
           "default": 40,
           "growsWithLevel": false,
-          "label": "Counted Punchline"
+          "label": "Minimum Counted Punchline"
         }
       }
     },
@@ -1597,7 +1604,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "\n\nCounts shared Punchline present at the start, with a minimum of {punchline}. Consumes only the shared Punchline actually present at the start; the minimum does not count as gaining Punchline. Punchline gained during this Instant is retained.",
+      "template": "\n\nCounts Punchline present at the start, with a minimum of {punchline}. Consumes only the Punchline actually present at the start; the minimum does not count as gaining Punchline. Punchline gained during this Instant is retained.",
       "fields": {
         "punchline": {
           "type": "number",
@@ -1785,7 +1792,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "\n\nAt the start of Nihilux Instant, records the counted Punchline. Participants use their current Elation Skill form once in the original Participation Number order, then gain \"Certified Banger\" based on that count under the original rules. If the source consumes Punchline, only the shared Punchline recorded at the start is consumed; new gains during the Instant are retained. Explicit exceptions that consume no Punchline are preserved.",
+      "template": "\n\nAt the start of Nihilux Instant, records the counted Punchline. Participants use their current Elation Skill form once in the original Participation Number order, then gain \"Certified Banger\" based on that count under the original rules. If the source consumes Punchline, only the Punchline recorded at the start is consumed; new gains during the Instant are retained. Explicit exceptions that consume no Punchline are preserved.",
       "fields": {}
     },
     {
@@ -2024,7 +2031,7 @@
       "category": "custom",
       "locale": "en",
       "status": "local",
-      "template": "\n\nWhen Sparxie next starts a livestream, before Skill Points are paid for the first Engagement Farming, if Silver Wolf LV.999 can use her Elation Skill, consumes this allowance first and causes her to immediately use its current form once. Counts the recorded Punchline without consuming shared Punchline, then resumes Sparxie's livestream.",
+      "template": "\n\nWhen Sparxie next starts a livestream, before Skill Points are paid for the first Engagement Farming, if Silver Wolf LV.999 can use her Elation Skill, consumes this allowance first and causes her to immediately use its current form once. Counts the recorded Punchline without consuming Punchline, then resumes Sparxie's livestream.",
       "fields": {}
     },
     {
@@ -2540,5 +2547,5 @@
   "overrides": {},
   "activeCategory": "skills",
   "activeId": "aha.skill.ultimate",
-  "designNotes": "Original kit v0.1: a Quantum / Elation support for Silver Wolf LV.999, Pearl, and Sparxie. Showmanship is special energy; ordinary Energy generation, cost, and capacity are all 0. All abilities and values are fictional and have not been combat-balanced. Intermediate level values are authored for this project. Interlude budgets at E0/E2/E6 are 12/18/22, replacing rather than stacking with each other."
+  "designNotes": "Original kit v0.1: a Quantum / Elation support for Silver Wolf LV.999, Pearl, and Sparxie. Showmanship is special energy; ordinary Energy generation, cost, and capacity are all 0. All abilities and values are fictional and have not been combat-balanced. Intermediate level values are authored for this project. Interlude budgets at E0/E2/E6 are 12/18/22, replacing rather than stacking with each other. Both regular and Enhanced Skills first gain 20 actual Punchline before calling an Elation Skill. This triggers Hidden MMR gains under Silver Wolf's original Talent and caps. Punchline is already a teamwide resource, not a second resource type."
 }

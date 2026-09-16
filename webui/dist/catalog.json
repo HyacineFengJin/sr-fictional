@@ -2150,7 +2150,8 @@
               "blockId": "aha.block.skill_share",
               "params": {
                 "share": 20,
-                "duration": 3
+                "duration": 3,
+                "punchline_gain": 20
               },
               "statSource": "character"
             },
@@ -2158,8 +2159,7 @@
               "id": "aha.node.skill_call",
               "blockId": "aha.block.skill_call",
               "params": {
-                "banger": 10,
-                "punchline": 20
+                "banger": 10
               },
               "statSource": "character"
             },
@@ -2220,7 +2220,8 @@
               "blockId": "aha.block.enhanced_share",
               "params": {
                 "share": 20,
-                "duration": 3
+                "duration": 3,
+                "punchline_gain": 20
               },
               "statSource": "character"
             },
@@ -3406,7 +3407,7 @@
         {
           "id": "aha.term.instant",
           "name": "虚照时刻",
-          "description": "星神★阿哈在场时替代阿哈时刻的完整演出。保留阿哈行动单位、参演编号、原触发来源和一次开始/结束事件。参演者按原顺序施放当前形态的欢愉技，结束后按计入笑点获得原规则的好活当赏。消费时仅扣除开演时记录的共享笑点，演出中新获得的保留；原来源固定计入或不消费的特例继续适用。阿哈终结技另有至少计入40点的规则；单人立即施放欢愉技不属于完整时刻。",
+          "description": "星神★阿哈在场时替代阿哈时刻的完整演出。保留阿哈行动单位、参演编号、原触发来源和一次开始/结束事件。参演者按原顺序施放当前形态的欢愉技，结束后按计入笑点获得原规则的好活当赏。消费时仅扣除开演时记录的笑点，演出中新获得的保留；原来源固定计入或不消费的特例继续适用。阿哈终结技另有至少计入40点的规则；单人立即施放欢愉技不属于完整时刻。",
           "userEdited": true
         },
         {
@@ -3481,7 +3482,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "使我方全体欢愉度提高，提高数值等同于{actor}当前欢愉度的{share}%，持续{duration}回合，以{actor}的回合计时。",
+          "template": "获得{punchline_gain}个笑点。使我方全体欢愉度提高，提高数值等同于{actor}当前欢愉度的{share}%，持续{duration}回合，以{actor}的回合计时。",
           "fields": {
             "share": {
               "type": "number",
@@ -3511,6 +3512,12 @@
               "default": 3,
               "growsWithLevel": false,
               "label": "持续回合"
+            },
+            "punchline_gain": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "获得笑点"
             }
           }
         },
@@ -3520,19 +3527,13 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "\n\n指定一名拥有欢愉技的我方角色，使其获得{banger}点【好活当赏】，并立即施放一次欢愉技。本次固定计入{punchline}个笑点，不消耗共享笑点。可以选择自身。",
+          "template": "\n\n指定一名拥有欢愉技的我方角色，使其获得{banger}点【好活当赏】，并立即施放一次欢愉技。本次欢愉技计入施放时持有的笑点，不消耗笑点。可以选择自身。",
           "fields": {
             "banger": {
               "type": "number",
               "default": 10,
               "growsWithLevel": false,
               "label": "好活当赏"
-            },
-            "punchline": {
-              "type": "number",
-              "default": 20,
-              "growsWithLevel": false,
-              "label": "计入笑点"
             }
           }
         },
@@ -3560,7 +3561,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "使我方全体欢愉度提高，提高数值等同于{actor}当前欢愉度的{share}%，持续{duration}回合，以{actor}的回合计时。与普通战技共用同一分享效果，排除两种形态自身提供的欢愉度，刷新而不叠加。",
+          "template": "获得{punchline_gain}个笑点。使我方全体欢愉度提高，提高数值等同于{actor}当前欢愉度的{share}%，持续{duration}回合，以{actor}的回合计时。与普通战技共用同一分享效果，排除两种形态自身提供的欢愉度，刷新而不叠加。",
           "fields": {
             "share": {
               "type": "number",
@@ -3590,6 +3591,12 @@
               "default": 3,
               "growsWithLevel": false,
               "label": "持续回合"
+            },
+            "punchline_gain": {
+              "type": "number",
+              "default": 20,
+              "growsWithLevel": false,
+              "label": "获得笑点"
             }
           }
         },
@@ -3599,7 +3606,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "\n\n指定一名拥有欢愉技的我方角色，使其获得{banger}点【好活当赏】，并立即施放一次欢愉技。本次计入当前共享笑点，至少计入{punchline}个，不消耗共享笑点。可以选择自身。",
+          "template": "\n\n指定一名拥有欢愉技的我方角色，使其获得{banger}点【好活当赏】，并立即施放一次欢愉技。本次计入当前持有的笑点，至少计入{punchline}个，不消耗笑点。可以选择自身。",
           "fields": {
             "banger": {
               "type": "number",
@@ -3611,7 +3618,7 @@
               "type": "number",
               "default": 40,
               "growsWithLevel": false,
-              "label": "计入笑点"
+              "label": "最低计入笑点"
             }
           }
         },
@@ -3646,7 +3653,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "\n\n本次计入开演时的共享笑点，至少计入{punchline}个。仅扣除开演时实际存在的那批共享笑点；保底补足的计入值不视为实际获得笑点，本次演出中新增的笑点保留。",
+          "template": "\n\n本次计入开演时的笑点，至少计入{punchline}个。仅扣除开演时实际存在的那批笑点；保底补足的计入值不视为实际获得笑点，本次演出中新增的笑点保留。",
           "fields": {
             "punchline": {
               "type": "number",
@@ -3834,7 +3841,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "\n\n虚照时刻发动时记录本次计入笑点，参演者按原参演编号施放一次当前形态的欢愉技，结束后按本次计入值获得原规则的好活当赏。要求消耗笑点时只扣除开演时记录的那批共享笑点，演出中新获得的笑点保留；原来源明确不消耗笑点时保留该例外。",
+          "template": "\n\n虚照时刻发动时记录本次计入笑点，参演者按原参演编号施放一次当前形态的欢愉技，结束后按本次计入值获得原规则的好活当赏。要求消耗笑点时只扣除开演时记录的那批笑点，演出中新获得的笑点保留；原来源明确不消耗笑点时保留该例外。",
           "fields": {}
         },
         {
@@ -4073,7 +4080,7 @@
           "category": "custom",
           "locale": "zh",
           "status": "local",
-          "template": "\n\n火花下一次开始直播连线时，在第一次互动陷阱支付战技点之前，若银狼 LV.999 能够施放欢愉技，先消耗该资格，使其立即施放一次当前形态的欢愉技。本次计入记录的笑点，不消耗共享笑点，之后继续火花的直播连线。",
+          "template": "\n\n火花下一次开始直播连线时，在第一次互动陷阱支付战技点之前，若银狼 LV.999 能够施放欢愉技，先消耗该资格，使其立即施放一次当前形态的欢愉技。本次计入记录的笑点，不消耗笑点，之后继续火花的直播连线。",
           "fields": {}
         },
         {
@@ -4589,7 +4596,7 @@
       "overrides": {},
       "activeCategory": "skills",
       "activeId": "aha.skill.ultimate",
-      "designNotes": "原创技能组 v0.1：为银狼 LV.999、真珠、火花设计的量子欢愉辅助。戏兴为特殊能量，普通能量产出、消耗及上限均为0。所有技能与数值均属虚构，未完成战斗平衡验证。等级曲线为本项目补齐的创作值；0/2/6魂的幕间额度为12/18/22，替换而非相加。"
+      "designNotes": "原创技能组 v0.1：为银狼 LV.999、真珠、火花设计的量子欢愉辅助。戏兴为特殊能量，普通能量产出、消耗及上限均为0。所有技能与数值均属虚构，未完成战斗平衡验证。等级曲线为本项目补齐的创作值；0/2/6魂的幕间额度为12/18/22，替换而非相加。普通战技与强化战技均先实际获得20个笑点，再调用欢愉技；这会按银狼原天赋触发隐藏分获得，仍遵守其上限。笑点本身为全队共用资源，不另设新的资源名。"
     },
     "regular_advanced": {
       "format": "starforge-workbench",
@@ -242215,7 +242222,7 @@
         "name": "星神★阿哈",
         "subtitle": "虚照时刻 · 四欢愉回环 · 三位队友专属效果",
         "chain": [
-          "真珠选择阿哈为美学底本 → 阿哈在额外回合用免费强化战技调度欢愉技，建立戏兴。",
+          "真珠选择阿哈为美学底本 → 阿哈在额外回合用免费强化战技获得20个笑点并调度欢愉技，联动银狼隐藏分与自身戏兴。",
           "阿哈消耗24戏兴 → 完整虚照时刻 → 队友额外回合；主回收来自真实欢愉技与合资格普攻。",
           "银狼演示接火花直播，三类事件推动真珠回合外强普；保留原充能、回能和战技点结算。",
           "0／2／6魂扩大为1／2／3名队友额外回合，幕间回收上限12／18／22；合法窗口再接终结技。"
@@ -242263,7 +242270,7 @@
         "name": "Aeon ★ Aha",
         "subtitle": "Nihilux Instant · Four-Elation Chains · Three Exclusive Effects",
         "chain": [
-          "Pearl makes Aha the Aesthetic Archetype → a free Enhanced Skill during the extra turn calls an Elation Skill and builds Showmanship.",
+          "Pearl makes Aha the Aesthetic Archetype → a free Enhanced Skill gains 20 Punchline and calls an Elation Skill, feeding Silver Wolf's Hidden MMR and Aha's Showmanship.",
           "Spend 24 Showmanship → a full Nihilux Instant → extra turns; actual Elation Skills and qualifying Basic ATKs fund the return.",
           "Silver Wolf's demonstration leads into Sparxie's livestream; three event categories trigger Pearl's off-turn Enhanced Basic ATKs with their original costs and returns.",
           "E0/E2/E6 grant extra turns to 1/2/3 teammates with Interlude gain budgets of 12/18/22; another Ultimate can follow at a legal window."
