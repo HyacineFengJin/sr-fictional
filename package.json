@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Bilingual Honkai: Star Rail character design workbench",
+  "description": "Littleica Studio and battle simulator for SRZ and SRE",
   "engines": {"node": ">=22"},
   "scripts": {
     "build": "node scripts/build_site.mjs",

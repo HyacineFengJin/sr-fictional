@@ -13,7 +13,7 @@ function git(root,...args){
   return r.stdout.trim();
 }
 function fixture(t){
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'starforge-sync-'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'littleica-sync-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const root=path.join(dir,'work'),remote=path.join(dir,'remote.git');
   fs.mkdirSync(root);

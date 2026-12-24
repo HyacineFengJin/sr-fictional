@@ -2,6 +2,3 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cache-Control: public, max-age=0, must-revalidate
-
-/fonts/*
-  Cache-Control: public, max-age=86400

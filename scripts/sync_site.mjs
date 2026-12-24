@@ -10,7 +10,7 @@ const githubRemotes=[
   'git@github.com:HyacineFengJin/sr-fictional.git',
   'ssh://git@github.com/HyacineFengJin/sr-fictional.git',
 ];
-const defaultMessage=()=>`Update Starforge ${new Date().toISOString()}`;
+const defaultMessage=()=>`Update Littleica ${new Date().toISOString()}`;
 
 function command(root,program,args,{live=false,allowFailure=false}={}){
   const r=spawnSync(program,args,{
@@ -37,7 +37,7 @@ export function syncProject({
   const git=(args,options)=>command(root,'git',args,options);
   const output=args=>git(args).stdout.trim();
   const top=output(['rev-parse','--show-toplevel']);
-  if(fs.realpathSync(top)!==fs.realpathSync(root))throw Error('请在星构工坊仓库中运行此命令。');
+  if(fs.realpathSync(top)!==fs.realpathSync(root))throw Error('请在星轨工坊仓库中运行此命令。');
   const branch=output(['branch','--show-current']);
   if(branch!=='main')throw Error('同步只允许在 main 分支运行；请先完成当前分支的工作。');
   const gitDir=output(['rev-parse','--absolute-git-dir']);
@@ -70,7 +70,7 @@ export function syncProject({
   git(['var','GIT_AUTHOR_IDENT']);
   git(['var','GIT_COMMITTER_IDENT']);
 
-  report('构建站点、运行测试并检查 Pages Functions…');
+  report('构建站点、运行测试并检查 Pages 静态文件…');
   validate();
   git(['add','-A','--','.']);
   const diff=git(['diff','--cached','--quiet'],{allowFailure:true});

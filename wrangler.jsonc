@@ -2,9 +2,5 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sr-fictional",
   "pages_build_output_dir": "./webui/dist",
-  "compatibility_date": "2026-09-15",
-  "compatibility_flags": ["enable_request_signal"],
-  "vars": {
-    "AI_ALLOWED_HOSTS": "api.openai.com"
-  }
+  "compatibility_date": "2026-09-15"
 }
