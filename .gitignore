@@ -15,3 +15,9 @@ output/
 *.log
 .DS_Store
 Thumbs.db
+
+# Compiled by scripts/build_studio.mjs
+/lab/index.html
+/lab/ide.html
+/webui/dist/studio/generated/
+*.srpack.json

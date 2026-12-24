@@ -1,0 +1,29 @@
+#packDialog{background:#181824;color:#efedf8;border:1px solid #414059;border-radius:16px;padding:0;width:min(515px,94vw);box-shadow:0 24px 100px #04031096;max-height:90dvh;overflow:auto}
+#packDialog::backdrop{background:#080812b5;backdrop-filter:blur(6px)}
+#packDialog .pkgHead,#packDialog .pkgFoot,#packDialog .pkgRow{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:16px 21px}
+#packDialog .pkgHead{border-bottom:1px solid #303046}
+#packDialog h2{font-size:18px;margin:0}
+#packDialog .pkgClose{font:23px/1 sans-serif;background:none;border:0;color:#b8b6cf}
+#packDialog .pkgBody{padding:18px 21px;color:#bebdd5;font-size:14px;line-height:1.65}
+#packDialog p{margin:0 0 16px}
+#packDialog small,#packDialog .pkgEmpty{display:block;font-size:12px;color:#a7a4c0;line-height:1.6}
+#packDialog .pkgPick{color:#c7b4ff;background:#232138;border:1px dashed #7965bd;width:100%;height:60px;border-radius:10px;font-weight:600}
+#packDialog .pkgPick:hover{background:#30294b}
+#packDialog .pkgRow{padding:10px 0;border-bottom:1px solid #303046}
+#packDialog .pkgRow b{font-size:14px;color:white}
+#packDialog .pkgList{margin:12px auto}
+#packDialog .pkgEmpty{text-align:center;padding:10px}
+#packDialog .pkgIssue:not(:empty){font-size:13px;border-radius:8px;background:#333042;padding:10px;color:#ffe4bf;margin-bottom:12px}
+#packDialog .pkgFoot{border-top:1px solid #303046}
+#packDialog .pkgFoot small{margin-right:auto}
+#packDialog button:disabled{opacity:.45}
+#studioHead .pkgButton,#head .pkgButton{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;padding:0 4px;font-size:13px;flex-shrink:0}
+.pkgButton i{font:600 11px/18px sans-serif;min-width:18px;background:#41375d;color:#deceff;border-radius:6px}
+.pkgNotice{position:fixed;right:24px;bottom:32px;background:#b79bff;color:#171226;z-index:9999;border:0;border-radius:10px;padding:11px 18px}
+@media(max-width:1260px){#head .pkgButton span,.studio:not(.lobby) #studioHead .pkgButton span{display:none}}
+@media(max-width:700px){#studioHead .pkgButton span,.pkgButton i{display:none}#studioHead .headTools .pkgButton svg{display:block!important}#studioHead .headTools button.pkgButton{padding:0 3px}}
+#packDialog .pkgRow>div{flex:1}
+#packDialog .pkgRow button{white-space:nowrap}
+#packDialog .pkgList>.link{margin-left:auto}
+#packDialog .pkgList{max-height:35dvh;overflow:auto}
+#packDialog .pkgBody>a{display:inline-block;color:#c8b6ff;font-size:13px;margin-bottom:8px}

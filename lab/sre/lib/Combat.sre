@@ -1,0 +1,41 @@
+library Combat {
+  fn recharge(amount: num) {
+    gainEnergy(self, amount)
+  }
+  fn fixedEnergy(amount: num, source: text) {
+    gainEnergy(self, amount, fixed: true, source: source)
+  }
+  fn attackUp(name: text, ratio: num, turns: num) {
+    buff(self, name, turns, "atk", self.baseAtk * ratio)
+  }
+  fn belowHalf(target: unit) -> bool {
+    return target.hp <= target.maxHp * 50%
+  }
+  fn partyEnergy(amount: num, fixed: bool, source: text) {
+    for member in living(party) { gainEnergy(member, amount, fixed, source) }
+  }
+  fn healFromHp(target: unit, ratio: num, flat: num) {
+    heal(target, stat(self, "hp") * ratio + flat)
+  }
+  fn shareAttack(target: unit, name: text, ratio: num, turns: num) {
+    buff(target, name, turns, "atk", convertible(self, "atk") * ratio, converted: true)
+  }
+  fn areaDamage(ratio: num, title: text, toughness: num) {
+    for e in enemies { deal(e, ratio, title, breakPower: toughness) }
+  }
+  fn hitCount(list: group, low: num, high: num) -> num {
+    return min(high, max(low, count(list)))
+  }
+  fn preferElite(list: group) -> group {
+    let strong = elites(list)
+    return count(strong) > 0 ? strong : list
+  }
+  fn highestStacks(list: group, effect: text) -> unit {
+    return at(byStacks(list, effect), 0)
+  }
+  fn redistribute(list: group, effect: text, limit: num) {
+    let targets = byStacks(list, effect, eliteFirst: true)
+    let before = stackValues(byStacks(list, effect), effect)
+    repeat count(list) as i { setStacks(at(targets,i),effect,valueAt(before,i),limit) }
+  }
+}

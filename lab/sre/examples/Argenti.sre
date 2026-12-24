@@ -1,0 +1,85 @@
+use Combat
+
+role Argenti "1302" {
+  name "银枝"
+  path "智识"
+  element "物理"
+  technique "纯粹高洁宣言"
+  energy 180 start 90
+  stats {hp: 3100, atk: 3200, def: 820, spd: 134, cr: 53, cd: 150, dmg: 38.8}
+  resource apotheosis cap 12 "升格"
+
+  fn stack(n: num) {
+    let limit = param("talent", "04", 2) + (rank >= 4 ? 2 : 0)
+    apotheosis = min(limit, apotheosis + n)
+  }
+
+  passive(target) {
+    if target != self { stop }
+    bonus("cr", apotheosis * param("talent", "04", 1) * 100)
+    if rank >= 1 { bonus("cd", apotheosis * 4) }
+  }
+
+  fn hit(target: unit, ratio: num, title: text, toughness: num, pierce: num) {
+    deal(target, ratio, title, breakPower: toughness, dmg: belowHalf(target) ? 15 : 0, ignore: pierce)
+  }
+
+  setup {
+    if rank >= 4 { stack(2) }
+    recharge(2 * count(enemies))
+    if tech {
+      queue "秘技" "纯粹高洁宣言" {
+        for e in enemies { hit(e, 80%, "纯粹高洁宣言", 0, 0) }
+        recharge(15)
+      }
+    }
+  }
+  on enemyEnter(entry) { gainEnergy(self, 2 * count(entry.enemies), source: "敌人入场") }
+  on waveStart(entry) { gainEnergy(self, 2 * count(entry.enemies), source: "敌人入场") }
+  on turnStart(turn) { if turn.unit == self { stack(1) } }
+  on damage(h) {
+    if h.unit != self or h.type != "直伤" { stop }
+    if h.tag == "普攻" or h.tag == "战技" or h.tag == "终结技" {
+      stack(1)
+      recharge(param("talent", "04"))
+    }
+  }
+
+  basic "芬芳一现" {
+    attack "普攻" { hit(main(), param("basic", "01"), "芬芳一现", 10, 0) }
+    recharge(20)
+    gainSP(1)
+  }
+
+  skill "公正，此处盛放" {
+    pay()
+    attack "战技" {
+      for e in enemies { hit(e, param("skill", "02"), "公正，此处盛放", 10, 0) }
+    }
+    recharge(30)
+  }
+
+  ultimate "驻于花庭，赐与尽美" when self.energy >= param("ultimate", "03", 1) {
+    let full = energyPaid >= param("ultimate", "14", 3)
+    let title = full ? "驻「我」华庭，授予至勋" : "驻于花庭，赐与尽美"
+    label(title)
+    if rank >= 2 and count(enemies) >= 3 { attackUp("玛瑙石的谦卑", 40%, 1) }
+    let pierce = rank >= 6 ? 30 : 0
+    let cost = full ? param("ultimate", "14", 3) : param("ultimate", "03", 1)
+    fixedEnergy(energyPaid - cost, "")
+    attack "终结技" {
+      for e in enemies {
+        hit(e, full ? param("ultimate", "14") : param("ultimate", "03"), title, 20, pierce)
+      }
+      if full {
+        repeat param("ultimate", "14", 1) as i {
+          let part = "至勋追加命中 " + (i + 1)
+          let e = pick(enemies, part)
+          if not exists(e) { stop }
+          hit(e, param("ultimate", "14", 2), part, 5, pierce)
+        }
+      }
+    }
+    recharge(5)
+  }
+}

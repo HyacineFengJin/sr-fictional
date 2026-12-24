@@ -1,4 +1,28 @@
-# 星构工坊 · Starforge
+# Littleica · 星轨工坊
+
+[首页](webui/dist/index.html)进入角色创作，点击角色卡片或顶部 IDE 即可编辑。工坊的[角色仓库](webui/dist/index.html#warehouse)管理定义。[星轨演算](webui/dist/battle.html)的实例仓库分别管理出战配装。同一来源下共用已保存的定义，不提供账号同步。请备份重要作品。
+
+[扩展指南](EXTENDING.md) 从一次追击讲到新命途、资源、伤害公式与 PNG 角色卡。[语言手册](lab/sre/README.md) 收录双语写法和标准库。
+
+## 本机脚本与角色卡
+
+点击工坊或演算顶部的「脚本包」，可选择原始 PNG 或 .srpack.json 文件。依赖项可以一起选择，核对列表后点击「保存并刷新」。两个页面共用当前网站的 IndexedDB，移除脚本时请先移除依赖它的角色。浏览器清除网站数据后需要重新导入。
+
+IDE 的「导出」可生成项目角色卡。选择「导入项目」可重新打开 PNG 中的 SRZ / SRE 文件，检查并保存后用于演算。普通项目卡只含当前项目，外部依赖需要单独安装。分享时请发送原文件，转码会丢失脚本。PNG 采用 Character Card V2 的 chara 字段，项目在 data.extensions.littleica 内。
+
+网站不会自动下载原生脚本包。导入和启动时都会验证原生包是否在当前发行版本的校验清单内。SRZ / SRE 项目继续使用工坊的语言检查。浏览器的角色库、遗器和模拟配置不参与打包。
+
+## 构建
+
+使用 Node.js 22 及以上版本和 Python 3.10 及以上版本，在仓库根目录运行 `npm ci`、`npm run build`、`npm test`。开发时可运行 `node scripts/build_studio.mjs` 单独构建工坊与演算，使用 `python3 -m http.server 8765 --directory webui/dist` 后访问 http://localhost:8765 。发布流程见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
+`lab/` 包含内置脚本、引擎、语言及界面，`webui/dist/studio/` 包含本地包管理和 PNG 读写。generated 目录由构建命令生成。发布只使用仓库内的来源。
+
+## 早期版本开发记录
+
+以下内容记录旧版积木编辑器的数据处理和测试流程。当前首页直接进入星轨工坊。
+
+### 星构工坊 · Starforge
 
 已加入 **星构工坊 WebUI**：可以拖入积木、调参数、即时预览，临时修改／新建句型，查询原文候选和专有名词，保存或导入完整作品。新增完整角色图鉴：按角色、命途、属性浏览 98 个来源角色／形态，拆分技能、行迹与星魂，复制模块或临时编辑。预览仅将随技能等级成长的参数标黄，专有名词带下划线并可打开整页释义浮窗。支持中英界面、四套复杂双语样例（含星神★阿哈），以及使用近期真实案例约束的 AI 翻译／润色。[WebUI 使用说明](webui/README.md)
 

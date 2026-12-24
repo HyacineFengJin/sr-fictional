@@ -1,0 +1,38 @@
+main.affinity{display:grid;grid-template-columns:minmax(346px,.87fr) minmax(0,1.55fr);align-items:start;max-width:1480px;min-height:0;height:auto}
+.labPane{display:grid;gap:var(--gap);min-width:0}
+.labHero{display:flex;position:relative;isolation:isolate;align-items:center;overflow:hidden;min-height:139px;background:radial-gradient(ellipse at 90% 80%,#a574e6,transparent 65%),linear-gradient(125deg,#342952,#554587);padding:20px 18px}
+.labHero img{position:absolute;right:-6%;top:-26%;width:54%;z-index:-2}
+.labHero:before{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(105deg,#302446 0%,#322449de 41%,transparent 76%)}
+.labHero small,.labTitle,.labTools,.labSetup summary,.labTitle .end,.labStats{display:flex;align-items:center;gap:8px}
+.labHero small{color:#e0ccff;font-weight:600;letter-spacing:.05em}.labHero h1{margin:10px 0;font-size:clamp(18px,1.58vw,24px);text-shadow:0 2px 7px #201736;overflow-wrap:anywhere}.labHero span{color:#d3c4ed;font-size:13px}
+.labCopy,.labSetup,.labReport,.labLog{padding:18px 20px}.labCopy p{margin:0 0 15px;line-height:1.85;color:#cccce0;font-size:14px;text-wrap:pretty}.labCopy b{color:#ccb6ff}
+.labNum,.labLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.labLine{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;margin:10px 0}
+.labPane label{font-size:12px;color:var(--sub);min-width:0;display:grid;gap:5px}
+.labPane label>span,.labPane select,.labPane input,.labPane textarea{display:block;background:#101119;color:#ebe7ff;border:1px solid #35354a;border-radius:7px;padding:6px 9px;width:100%;min-width:0;font-size:13px}
+.labPane label>span{display:flex;align-items:center;color:var(--sub);white-space:nowrap;gap:3px}.labPane label>span input{padding:0;border:0;outline:0;font-size:14px;font-weight:640}
+.labPane label>span:focus-within,.labPane input:focus,.labPane select:focus{border-color:var(--violet)}
+.labPane textarea{min-height:320px;resize:vertical;white-space:pre;font:13px/1.65 monospace;margin-top:12px;tab-size:2}
+.labTools{gap:16px;margin-top:16px}.labTools .link,.labSetup .link,.labTitle .link{color:#bfacff;font-size:12px}
+.labTitle{font-size:16px;font-weight:670}.labTitle>svg{color:var(--violet)}.labTitle .end{gap:2px}
+.labMeta,.labGear,.labNote{display:block;color:var(--sub);font-size:12px;line-height:1.65}.labMeta{margin:6px 0 15px}.labNote{margin-top:12px}
+.labSetup summary{font-size:13px;border-top:1px solid var(--stroke);padding-top:13px;margin-top:14px;color:#cfbcff}.labSetup summary svg:last-child{margin-left:auto}.labSetup details[open] summary svg:last-child{transform:rotate(180deg)}
+.labBar{display:grid;grid-template-columns:75px 1fr 125px 82px;text-align:right;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:9px;gap:14px;--b:#a2a7c7}
+.labBar span:first-child{text-align:left;font-weight:560}.labBar span:nth-child(2){background:#303045;height:11px;border-radius:3px;overflow:hidden}.labBar i{display:block;background:var(--b);height:100%;border-radius:3px}.labBar b{font-size:17px;letter-spacing:-.02em}.labBar small{font-size:13px;color:var(--b)}
+.labBar.b1{--b:#a890ed}.labBar.b2{--b:#66ddc7}.labBar:hover,.labBar.picked{background:#242435;border-color:#3b3b54}
+.labGain{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;border-top:1px solid #313144;margin-top:16px;padding-top:16px}
+.labGain div{display:grid;gap:5px;padding-left:10px}.labGain small{color:#b6b5cf}.labGain b{font-size:clamp(18px,1.65vw,26px);color:#c6b5ff}.labGain div:last-child b{color:var(--pos)}
+.labTabs{display:flex;gap:4px;border-radius:8px;margin:16px 0 12px;padding:4px;background:#10111a}
+.labTabs button{width:33.33%;height:31px;border-radius:6px;font-size:13px;color:#b3b4cb}.labTabs .on{background:#37304e;color:#dacbff;font-weight:680}
+.labStats{font-size:12px;flex-wrap:wrap;gap:6px 20px;color:var(--sub);margin-bottom:12px}.labStats b{color:#e0def7}.labStats span:last-child{margin-left:auto}
+.labTable{overflow:auto;max-height:460px}.labTable table{width:100%;font-size:13px;white-space:nowrap;text-align:right;border-spacing:0;color:#cbcce2}
+.labTable th,.labTable td{padding:10px 6px;border-bottom:1px solid #2b2c3f}.labTable th{color:var(--sub);font-size:12px;font-weight:500;background:#202130;position:sticky;top:0;z-index:1}
+.labTable tr>*:nth-child(2){text-align:left;padding-left:15px}.labTable td:nth-child(3){font-weight:630;color:#eeeefb}
+.labTable tr[data-do]{cursor:pointer}.labTable .labFollow,.labTable .labFollow td:nth-child(3){color:#76e4cf;background:#1a3034}.labTable tr[data-do]:hover{background:#322e4a}
+.affOff{color:var(--violet);margin-top:10px}
+@media(min-width:860px) and (max-width:1320px){#head{gap:16px;padding-inline:1.4vw}nav{gap:10px}.nav{font-size:13px;gap:4px}.help span{display:none}.brand{font-size:18px;gap:6px}}
+@media(min-width:860px) and (max-width:1110px){.nav svg,.help{display:none}.brand svg{width:24px}#head{gap:8px}.nav{padding:0 2px}nav,.toptools{gap:6px}.seed input{width:74px}.labBar{grid-template-columns:65px 1fr 88px 66px;gap:7px}.labBar b{font-size:14px}.labCopy,.labSetup,.labReport,.labLog{padding:14px}}
+@media(max-width:859px){main.affinity{display:flex;align-items:stretch}.labPane{width:100%}.labHero img{width:220px;right:0}.labHero{min-height:126px}.labCopy,.labSetup,.labReport,.labLog{padding:15px}.labTable{max-height:none}}
+@media(max-width:620px){nav{width:100%;justify-content:space-between;gap:1px}.nav{font-size:12px;padding:0}.labHero img{right:-33px;width:205px}.labBar{grid-template-columns:54px 1fr 79px 58px;padding:9px 5px;gap:6px;font-size:12px}.labBar small{font-size:11px}.labBar b{font-size:13px}.labGain{gap:5px}.labGain div{padding:0}.labGain small{font-size:11px}.labGain b{font-size:16px}.labTools{gap:9px}.labTitle{font-size:15px}.labTable tr>*:nth-child(2){padding-left:6px}.labStats span:last-child{margin:0}.labLine{gap:7px}.labNum{gap:8px}}
+.labHero img{mask-image:linear-gradient(90deg,transparent 0%,#000 31%)}
+.labSetup details{padding:0 10px 9px}.labSetup summary{margin:0;padding:10px 0 2px;border:0}
+@media(min-width:860px) and (max-width:930px){.toptools .help{display:none}#head .brand{font-size:16px}#head .seed input{width:63px}#head #run{padding-inline:10px}.nav{font-size:12px}}

@@ -1,0 +1,7 @@
+{
+  "snapshot": "19bc581507c870c31024f8ff27acd31dac5c7c86",
+  "level": 100, "hard": 3, "elite": 369,
+  "binding": {"name":"圣婴 · 贪欢的神颅","phases":3},
+  "overrides":{"503501202":{"aoe":true,"bars":[1,2.35]}},
+  "notes": "第三条生命为估值。机制缺口见异相012.md"
+}

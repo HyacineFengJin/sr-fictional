@@ -1,0 +1,40 @@
+/* Editable decisions */
+.detail .sectionTitle .editTurn{background:#322949;border:1px solid #554271;border-radius:6px;color:#dac5ff;font-size:12px;font-weight:580;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 8px;white-space:nowrap}
+.detail .sectionTitle .editTurn:hover{background:#423360;border-color:#aa87f8}
+.detail .sectionTitle .editTurn.edited{background:#432f21;color:#ffd18e;border-color:#6d4e36}
+.orderDot{display:inline-flex;color:#b99eee;opacity:.76}
+.who small{overflow:hidden}.manualMark{flex-shrink:0}
+#dialog:has(.editHeader){width:min(548px,95vw)}
+.editHeader,.orderBlock>div:first-child,.orderLinks,.orderStrip,.orderStrip span{display:flex;align-items:center;gap:9px}
+.editHeader>b,.editHeader>div{min-width:0}
+.editHeader b,.editHeader small{display:block}
+.editHeader small,.editHeader .end,.orderBlock small,.editScore small,.editScore span{font-size:12px;color:#afafc9}
+.editHeader small{margin-top:3px}
+.editHeader .end{background:#292338;border:1px solid #47385c;color:#d4b9ff;border-radius:6px;padding:4px 9px}
+.editScore{margin-top:14px;padding:13px 0;background:linear-gradient(105deg,#2c2542,#222130);border:1px solid #3e374f;border-radius:10px;display:grid;grid-template-columns:1.23fr 1fr 1fr}
+.editScore>div{padding:0 14px;min-width:0}
+.editScore>div+div{border-left:1px solid #433c55}
+.editScore strong{display:block;font-size:19px;line-height:1.5;font-variant-numeric:tabular-nums}
+.orderBlock{margin-top:18px}.orderBlock b{font-size:14px}.orderBlock p,.orderHint{font-size:12px;margin:6px 0 0;line-height:1.55}
+.orderGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.orderOpt{position:relative;padding:9px 10px;display:grid;gap:3px;font-weight:530;color:#eceaf6;text-align:left;font-size:13px;line-height:1.45;border:1px solid #393949;border-radius:8px;background:#21212e}
+.orderOpt span{padding-right:14px}.orderOpt svg{position:absolute;right:8px;top:11px}
+.orderOpt:hover{border-color:#9e81ed;background:#2a253d}
+.orderOpt[aria-pressed=true]{border-color:#a485f9;color:#decaff;background:linear-gradient(115deg,#41315f,#302643)}
+.orderOpt em{font-size:11px;font-style:normal;color:#96dcd6}
+.orderStrip{margin:17px 0 8px;border-top:1px solid #353348;padding-top:14px;gap:5px;font-size:12px;color:#c6bbde;flex-wrap:wrap}.orderStrip span{gap:4px}
+.orderStrip span:first-child{color:#f0efff;font-weight:600}.orderStrip svg{opacity:.6}
+.orderLinks{margin-top:9px}.orderLinks:empty{display:none}.planConfig{margin-top:14px}
+#dialog .mbody[inert]{opacity:.68}
+@media(max-width:1130px){.detail .sectionTitle{gap:6px}.detail .sectionTitle .editTurn{padding:3px 6px}.detail .sectionTitle .editTurn svg{display:none}.detail .sectionTitle>.end .icon{width:23px}}
+@media(max-width:995px) and (min-width:860px){.detail .sectionTitle>svg{display:none}.detail .sectionTitle{font-size:13px;padding-inline:9px}}
+@media(max-width:520px){.editScore>div{padding:0 7px}.editScore small,.editScore span{font-size:11px}.editScore strong{font-size:15px}.orderOpt{font-size:12px;padding:7px}.orderOpt small{font-size:11px}}
+.detail .sectionTitle button.editTurn{width:auto;min-width:max-content;flex-shrink:0}
+.detail .sectionTitle{min-width:0}
+@media(max-width:480px){.detail .sectionTitle .end{margin-right:0;gap:1px}}
+@media(min-width:521px) and (max-height:960px){
+ #dialog:has(.editHeader) .mbody{padding-block:14px}
+ .orderBlock{margin-top:13px}.editScore{padding:9px 0;margin-top:10px}
+ .orderOpt{padding-block:7px}.orderStrip{padding-top:10px;margin-top:12px}
+ .orderLinks{margin-top:5px}
+}

@@ -1,0 +1,9 @@
+{
+  "snapshot": "19bc581507c870c31024f8ff27acd31dac5c7c86",
+  "rules": ["blood", "aa1202", "steady", "balance"],
+  "hardRule": "balanceHard",
+  "summons": {"503501202": {"palmHp": {"id":503202301,"stat":"hp"}, "palmEffectRes": {"id":503202301,"stat":"effectRes"}}},
+  "labels": {"1204": "圣婴"},
+  "overrides": {"5024010": {"bars": [1]}, "503501202": {"bars": [1, 2.35], "aoe": true}},
+  "notes": "王棋与绝境同为 503501202，第三条生命由技能覆写核对。特性及象限见异相012.md"
+}

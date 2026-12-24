@@ -1,0 +1,7 @@
+{
+  "seed": "1",
+  "stage": "三目标训练",
+  "team": [{"id": "1401", "rank": 2}, "黑塔", {"id": "1302", "energy": 180}],
+  "limit": 300,
+  "meanCrit": true
+}
