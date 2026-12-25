@@ -38,10 +38,10 @@ defineRole({
      mark?.('摇花缎水',u)
    }
  },
- modifyHit(b,u,{e,o,v}){
-   if(u.rank>=2&&e.tough<=0&&o.type==='直伤'){
-     // E2: +40% ATK when attacking weakness-broken enemies (approximated via atk buff)
-     o.extraAtk=(o.extraAtk||0)+v.white.atk*.4
+ modifyHit(b,u,{e,o,v,unit}){
+   const who=v||unit
+   if(u.rank>=2&&e.tough<=0&&o.type==='直伤'&&who?.white){
+     o.extraAtk=(o.extraAtk||0)+who.white.atk*.4
    }
  },
  on(b,u,event,x){
