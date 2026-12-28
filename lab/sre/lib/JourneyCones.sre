@@ -1,0 +1,438 @@
+use Battle
+
+// 4.7.55 · 仅动态效果和未进常驻面板的速度、护盾量。叠影直接读取 u.lc。
+library JourneyCones {
+  battle {
+    fn wearing(v, id) { return v?.gear?.cone == id }
+    fn basicTag(tag) { return ["普攻", "强化普攻"].includes(tag) }
+    fn skillTag(tag) { return ["战技", "强化战技"].includes(tag) }
+    fn kind(tag) { return basicTag(tag) ? "普攻" : skillTag(tag) ? "战技" : tag }
+    fn stack(b, u, name, cap, duration, key, value) {
+      let n = Math.min(cap, (effectFrom(u, name, u)?.count or 0) + 1)
+      let mods = {}
+      mods[key] = n * value
+      b.buff(u, name, duration, mods, u).count = n
+    }
+    fn strongest(b, id, index) {
+      let best = 0
+      for v in b.living() {
+        if wearing(v, id) { best = Math.max(best, v.lc[index]) }
+      }
+      return best
+    }
+
+    // 何物为真
+    system "cone/21035" {
+      equipped: ["21035"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21035") { stop }
+        if basicTag(x.tag) {
+          let p = b.stat(u)
+          b.heal(u, (u.lc[1] * p.hp + u.lc[2]) * (1 + p.healing / 100), u)
+        }
+      }
+    }
+
+    // 美梦小镇大冒险
+    system "cone/21036" {
+      equipped: ["21036"],
+      events: ["moveEnd", "ultimateEnd"],
+      hit: fn(b, x) {
+        let bonus = 0
+        for v in b.living() {
+          if wearing(v, "21036") and v.state.dreamTown and v.state.dreamTown == kind(x.tag) { bonus = Math.max(bonus, v.lc[0]) }
+        }
+        x.s.dmg += bonus * 100
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21036") { stop }
+        let tag = event == "ultimateEnd" ? "终结技" : kind(x.move.kind)
+        if ["普攻", "战技", "终结技"].includes(tag) {
+          u.state.dreamTown = tag
+          b.buff(u, "童心", 9999, {}).info = tag
+        }
+      }
+    }
+
+    // 最后的赢家 · 均暴沿用该击的暴击抽签，仅正常暴击判定叠层。
+    system "cone/21037" {
+      equipped: ["21037"],
+      events: ["damage", "turnEnd"],
+      stats: fn(b, u, p, mark) {
+        if not wearing(u, "21037") { stop }
+        p.cd += (u.state.lucky or 0) * 100 * u.lc[1]
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21037") { stop }
+        if event == "turnEnd" { u.state.lucky = 0 }
+        else if x.hit.crit or b.cfg.meanCrit and x.hit.type == "直伤" and x.hit.tag != "持续伤害" and x.hit.roll != null and x.hit.roll < x.hit.cr / 100 {
+          u.state.lucky = Math.min(u.lc[2], (u.state.lucky or 0) + 1)
+        }
+      }
+    }
+
+    // 在火的远处
+    system "cone/21038" {
+      equipped: ["21038"],
+      events: ["hurt", "hpLoss", "sharedDamage"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21038") { stop }
+        if u.hp <= 0 or u.turn < (u.state.fireReady or 0) { stop }
+        let p = b.stat(u)
+        if x.loss > p.hp * u.lc[0] {
+          u.state.fireReady = u.turn + u.lc[4]
+          b.heal(u, p.hp * u.lc[2] * (1 + p.healing / 100), u)
+          b.buff(u, "在火的远处", u.lc[3], {dmg: u.lc[1] * 100})
+        }
+      }
+    }
+
+    // 织造命运之线
+    system "cone/21039" {
+      equipped: ["21039"],
+      sharedStats: fn(b, u, p, mark) {
+        if not wearing(u, "21039") { stop }
+        p.dmg += Math.min(u.lc[3], Math.floor(p.def / u.lc[1]) * u.lc[2]) * 100
+      }
+    }
+
+    // 银河沦陷日
+    system "cone/21040" {
+      equipped: ["21040"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21040") { stop }
+        let n = [...x.enemies].filter(fn(e) { return e.weak.includes(u.element) }).length
+        if n >= 2 { b.buff(u, "银河沦陷日", u.lc[2], {cd: u.lc[1] * 100}) }
+      }
+    }
+
+    // 好戏开演
+    system "cone/21041" {
+      equipped: ["21041"],
+      events: ["debuffApplied"],
+      sharedStats: fn(b, u, p, mark) {
+        if not wearing(u, "21041") { stop }
+        if p.ehr >= u.lc[3] * 100 { p.atk += u.white.atk * u.lc[4] }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21041") { stop }
+        stack(b, u, "戏法", u.lc[1], u.lc[2], "dmg", u.lc[0] * 100)
+      }
+    }
+
+    // 铭记于心的约定
+    system "cone/21042" {
+      equipped: ["21042"],
+      events: ["ultimate"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21042") { stop }
+        b.buff(u, "铭记于心的约定", u.lc[2], {cr: u.lc[1] * 100})
+      }
+    }
+
+    // 两个人的演唱会
+    system "cone/21043" {
+      equipped: ["21043"],
+      stats: fn(b, u, p, mark) {
+        if not wearing(u, "21043") { stop }
+        p.dmg += b.living().filter(fn(v) { return v.shield > 0 }).length * u.lc[1] * 100
+      }
+    }
+
+    // 无边曼舞
+    system "cone/21044" {
+      equipped: ["21044"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21044") { stop }
+        if x.e.buffs.some(fn(f) { return f.mods.defDown > 0 or f.mods.slow > 0 }) { x.s.cd += u.lc[1] * 100 }
+      }
+    }
+
+    // 谐乐静默之后
+    system "cone/21045" {
+      equipped: ["21045"],
+      events: ["ultimateEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21045") { stop }
+        b.buff(u, "谐乐静默之后", u.lc[2], {spd: u.white.spd * u.lc[1]})
+      }
+    }
+
+    // 芳华待灼
+    system "cone/21046" {
+      equipped: ["21046"],
+      events: ["boot"],
+      on: fn(b, event, x) {
+        let best = strongest(b, "21046", 1)
+        if best {
+          for v in b.party {
+            if pathMembers(b.party, v.role.path).length >= 2 { b.buff(v, "芳华待灼", 9999, {cd: best * 100}) }
+          }
+        }
+      }
+    }
+
+    // 黑夜如影随行
+    system "cone/21047" {
+      equipped: ["21047"],
+      events: ["boot", "damage"],
+      on: fn(b, event, x) {
+        for v in b.living() {
+          if not wearing(v, "21047") or v.state.shadowTurn == v.turn { continue }
+          if event == "boot" or x.unit == v and ["击破", "超击破"].includes(x.hit.type) {
+            v.state.shadowTurn = v.turn
+            b.buff(v, "黑夜如影随行", v.lc[2], {spd: v.white.spd * v.lc[1]})
+          }
+        }
+      }
+    }
+
+    // 梦的蒙太奇 · 按攻击结束检查击破状态，每次攻击最多回能一次。
+    system "cone/21048" {
+      equipped: ["21048"],
+      events: ["turnStart", "attackEnd"],
+      stats: fn(b, u, p, mark) {
+        if not wearing(u, "21048") { stop }
+        p.spd += u.white.spd * u.lc[0]
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21048") { stop }
+        if event == "turnStart" { u.state.montage = 0 }
+        else if (u.state.montage or 0) < u.lc[2] and [...x.enemies].some(fn(e) { return e.maxTough > 0 and e.tough <= 0 }) {
+          u.state.montage = (u.state.montage or 0) + 1
+          b.energy(u, u.lc[1], false, "梦的蒙太奇")
+        }
+      }
+    }
+
+    // 天才们的问候
+    system "cone/21051" {
+      equipped: ["21051"],
+      events: ["ultimateEnd"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21051") { stop }
+        if basicTag(x.tag) and hasEffectFrom(u, "天才们的问候", u) { x.s.dmg += u.lc[1] * 100 }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21051") { stop }
+        b.buff(u, "天才们的问候", u.lc[2], {})
+      }
+    }
+
+    // 多流汗，少流泪
+    system "cone/21052" {
+      equipped: ["21052"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21052") { stop }
+        if u.memosprite?.active { x.s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 愿旅途永远坦然
+    system "cone/21053" {
+      equipped: ["21053"],
+      stats: fn(b, u, p, mark) {
+        if not wearing(u, "21053") { stop }
+        p.shieldBonus += u.lc[0] * 100
+      },
+      hit: fn(b, x) {
+        if x.src.shield > 0 {
+          for v in b.living() { if wearing(v, "21053") { x.s.dmg += v.lc[1] * 100 } }
+        }
+      }
+    }
+
+    // 故事的下一页 · 持续时间跟随装备者，忆灵继承治疗量。
+    system "cone/21054" {
+      equipped: ["21054"],
+      events: ["attackEnd"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21054") { stop }
+        if x.attack and (x.o.memo or x.src.isMemo) { x.attack.memoAttack = true }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21054") { stop }
+        if x.tag == "忆灵技" or x.memo or x.memoAttack {
+          b.buff(u, "故事的下一页", u.lc[2], {healing: u.lc[1] * 100}).teamAura = true
+        }
+      }
+    }
+
+    // 直到明天的明天
+    system "cone/21055" {
+      equipped: ["21055"],
+      hit: fn(b, x) {
+        for v in b.living() {
+          if wearing(v, "21055") and x.src.hp >= x.s.hp * v.lc[1] { x.s.dmg += v.lc[2] * 100 }
+        }
+      }
+    }
+
+    // 追逐风的时候
+    system "cone/21056" {
+      equipped: ["21056"],
+      stats: fn(b, u, p, mark) {
+        p.breakBonus = (p.breakBonus or 0) + strongest(b, "21056", 0) * 100
+      }
+    }
+
+    // 花儿不会忘记
+    system "cone/21057" {
+      equipped: ["21057"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21057") { stop }
+        if x.o.memo or x.src.isMemo or x.tag == "忆灵技" { x.s.cd += u.lc[1] * 100 }
+      }
+    }
+
+    // 一行往日的血
+    system "cone/21058" {
+      equipped: ["21058"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21058") { stop }
+        if skillTag(x.tag) or x.tag == "终结技" { x.s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 氤氲麦香的梦
+    system "cone/21060" {
+      equipped: ["21060"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21060") { stop }
+        if x.tag == "终结技" or b.isFollow(x.tag) or x.attack?.follow { x.s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 假日浴场大冒险
+    system "cone/21061" {
+      equipped: ["21061"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "21061") { stop }
+        for e in x.enemies {
+          if not b.targetable(e) or not statusLands(b, u, e, u.lc[1], "假日浴场大冒险") { continue }
+          let old = effectFrom(e, "假日浴场大冒险")
+          let bonus = u.lc[2] * 100
+          if old and old.mods.vul > bonus { continue }
+          if old { e.buffs = e.buffs.filter(fn(f) { return f != old }) }
+          applyDebuff(b, u, e, "假日浴场大冒险", u.lc[3], {vul: bonus})
+        }
+      }
+    }
+
+    // 于那终点再见
+    system "cone/21062" {
+      equipped: ["21062"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "21062") { stop }
+        if skillTag(x.tag) or b.isFollow(x.tag) or x.attack?.follow { x.s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 嘿，我在这儿
+    system "cone/22001" {
+      equipped: ["22001"],
+      events: ["moveStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "22001") { stop }
+        if skillTag(x.move.kind) { b.buff(u, "嘿，我在这儿", u.lc[2], {healing: u.lc[1] * 100}) }
+      }
+    }
+
+    // 为了明日的旅途
+    system "cone/22002" {
+      equipped: ["22002"],
+      events: ["ultimateEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "22002") { stop }
+        b.buff(u, "为了明日的旅途", u.lc[2], {dmg: u.lc[1] * 100})
+      }
+    }
+
+    // 忍事录•音律狩猎
+    system "cone/22003" {
+      equipped: ["22003"],
+      events: ["hurt", "hpLoss", "sharedDamage", "healed"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "22003") { stop }
+        if u.state.musicTurn == u.turn or not (x.loss > 0 or x.amount > 0 and event == "healed") { stop }
+        u.state.musicTurn = u.turn
+        b.buff(u, "忍事录•音律狩猎", u.lc[2], {cd: u.lc[1] * 100})
+      }
+    }
+
+    // 宇宙大生意
+    system "cone/22004" {
+      equipped: ["22004"],
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "22004") { stop }
+        let types = []
+        for el in x.e.weak { if not types.includes(el) { types.push(el) } }
+        x.s.dmg += Math.min(7, types.length) * u.lc[1] * 100
+      }
+    }
+
+    // 永远的迷境饭
+    system "cone/22005" {
+      equipped: ["22005"],
+      events: ["moveEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "22005") { stop }
+        if skillTag(x.move.kind) { stack(b, u, "永远的迷境饭", u.lc[2], 9999, "atk", u.white.atk * u.lc[1]) }
+      }
+    }
+
+    // 飞向粉色的明天
+    system "cone/22006" {
+      equipped: ["22006"],
+      stats: fn(b, u, p, mark) {
+        for v in b.living() {
+          if wearing(v, "22006") and ["8007", "8008"].includes(roleKey(v)) { p.dmg += 100 * v.lc[1] }
+        }
+      },
+      hit: fn(b, x) {
+        let u = x.u
+        if not wearing(u, "22006") { stop }
+        if ["8007", "8008"].includes(roleKey(u)) and x.o.label == "明天，一同写下！" { x.s.dmg += u.lc[2] * 100 }
+      }
+    }
+
+    // 向着地平线的终点
+    system "cone/22008" {
+      equipped: ["22008"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wearing(u, "22008") { stop }
+        if b.isFollow(x.tag) or x.follow { stack(b, u, "向着地平线的终点", u.lc[3], u.lc[2], "cd", u.lc[1] * 100) }
+      }
+    }
+  }
+}

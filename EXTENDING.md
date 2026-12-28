@@ -1,5 +1,11 @@
 # 写一个可以进演算的角色
 
+请从 [0.7 创作手册](lab/sre/创作手册.md) 了解派生角色、技能介绍、引用跳转、检查与共享。[项目格式与命令行](lab/sre/项目文件.md) 说明如何把完整作品交给另一位作者或工具。
+
+[进阶战斗规则](lab/sre/战斗规则.md) 介绍如何直接在角色源码中添加追击、按联动身份寻找队友、编写可复用的战斗函数。完整示例可从 [角色目录](lab/sre/roster) 选取。
+
+想让多名角色、光锥和套装共用同一条规则，可按[潮汐示例](lab/sre/模块与装备.md)分成独立项目。用[装备声明](lab/sre/装备声明.md)登记白值、叠影及套装，触发条件放在库中的具名系统里。
+
 ## 从一次追击开始
 
 在 [星轨工坊](https://littleica.com/) 打开 IDE，在左侧项目列表选「回响 · 自定义命途」。这个示例可以直接修改和保存。同一编号会更新已有定义，想保留原角色请先改角色编号。
@@ -67,24 +73,34 @@ IDE 点「导出」，选择 PNG 角色卡。自动检查通过后，当前项�
 
 格式沿用 [Character Card V2](https://github.com/malfoyslastname/character-card-spec-v2/blob/main/spec_v2.md) 的扩展字段和 [SillyTavern 的 PNG 封装方式](https://github.com/SillyTavern/SillyTavern/blob/release/src/character-card-parser.js)。PNG 的 tEXt 块关键字为 chara，内容为 UTF-8 JSON 的 Base64。读取时也识别 ccv3。只读取 `data.extensions.littleica`，忽略聊天提示和其他应用字段。实际读写见 [card.js](webui/dist/studio/card.js)。
 
-项目扩展对象采用 `{"format":"littleica.project/1","files":{"角色.srz":"源码","命途.srz":"源码"}}`。每个文件最多 20 万字符，每张项目卡 1 至 78 个文件，PNG 不超过 16 MB。项目卡不包含本机仓库、队伍、遗器或历史行动轴。继承外部实现时接收方仍需相同依赖。需要一起分享多个已安装原生包，可在「脚本包」选择「导出全部为一张 PNG」。
+项目扩展对象采用 `{"format":"littleica.project/1","files":{"角色.srz":"源码","命途.srz":"源码"}}`。依赖外部共享模块时另有可选的 `shared` 文件分组，详见[项目文件](lab/sre/项目文件.md)。每个文件最多 20 万字符，每张项目卡 1 至 78 个文件，PNG 不超过 16 MB。项目卡只带相关源码，不包含本机仓库、队伍、遗器实例或历史行动轴。继承外部实现时接收方仍需相同依赖。需要一起分享多个已安装原生包，可在「脚本包」选择「导出全部为一张 PNG」。
 
 ## 开发新的伤害公式
 
-SRZ / SRE 的「伤害类型」控制标签。要引入新算法，在自己的源码版本中给 [lab/Effects](lab/Effects) 增加 JS 模块，注册独立的公式名。下面的例子只用来源生命值作基数。角色原生脚本在攻击体内调用 `b.deal(u, b.main(), 0.5, {type:'示例生命伤害', label:'演示', breakPower:10})` 即可应用。
+SRZ / SRE 的「伤害类型」控制标签。作者可直接用「自定义伤害」提供新的形式、基础值、倍率和增益因子。完整中英文对照及结算边界见[星蚀示例](lab/sre/formulas/README.md)。
 
-```js
-defineSystem({
-  init(b) {
-    b.formulas.set('示例生命伤害', (battle, ctx) => ({
-      base: ctx.s.hp,
-      bonus: 1
-    }))
+[共享规则](lab/sre/共享规则.md) 讲解如何在 `library` 中创建新命途、共享资源和独立时钟。需要按生命值设计一种伤害时，可以在角色或库的 `battle` 块里登记公式。
+
+~~~text
+system "sample/life" {
+  paths: ["试作"],
+  init: fn(b) {
+    b.registerDamage("示例生命伤害", fn(b, hit) {
+      return {base: hit.s.hp, bonus: 1}
+    }, "直伤")
   }
-})
-```
+}
+~~~
 
-[engine.js](lab/engine.js) 中的 `deal` 会继续应用技能倍率、暴击、防御、抗性、易伤和韧性等结算。不要在 base 中再乘一次技能倍率。用 `ctx.u` 查出手者，`ctx.src` 查属性来源。需要改动削韧顺序、恢复上限或调度时，请先检查引擎是否暴露对应事件。新增回调还需同步网页和命令行，并验证回放。语言层没有任意 JS 回调。
+让「试作」命途的角色在攻击里调用 `b.deal(u, b.main(), 0.5, {type: "示例生命伤害", label: "演示", breakPower: 10})`。引擎会继续处理技能倍率、防御、抗性、易伤、韧性和暴击。`hit.u` 是出伤归属者，`hit.src` 是面板来源。
+
+在 IDE 选「折光 · 溢出削韧与伤害转换」可以从完整项目开始。以下命令也能在 `lab` 目录独立执行。
+
+~~~sh
+node sre/cli.mjs run sre/resonance --input sre/resonance/单次折光.json --out lens.axis.json
+node sre/cli.mjs replay sre/resonance --input lens.axis.json
+node sre/cli.mjs api sre/resonance --json
+~~~
 
 ## 维护原生脚本包
 
@@ -95,7 +111,9 @@ defineSystem({
 | format、id、title、info | 固定格式 littleica.pack/1、唯一包编号、名称、说明 |
 | requires | 依赖包编号到显示名称的对象，无依赖写空对象。按依赖顺序装载，拒绝缺项和循环 |
 | files | 文件名到源码的对象。Effects 和 Enemies 目录下的 JS 会加入演算，其余只替换客户端已登记的文件。同名文件后载入者覆盖前者 |
-| scripts | 文件名到角色 JS 的对象，文件名通常用角色编号加 .js。各文件分开执行 |
+| libraries | 可选的 SRE / SRZ 共享规则库。文件名映射到源码，安装在角色之前，按名称校验冲突 |
+| gear | 可选的套装编号到名称和说明的映射，每项含 name 和 text，供工坊查询 |
+| scripts | 文件名到角色源码的对象。原生角色使用编号加 .sre 或 .srz。旧版可信 .js 扩展仍在独立作用域内执行 |
 | content | 与 [Content](lab/Content) 相同的配置数组。先注册光锥等基础数据，再注册角色和关卡 |
 | cards | 每项含 role、book、layer 和可选的 art。分别对应 [角色参数](lab/sre/host.mjs)、介绍、可编辑源码及 data URL 头像。与演算共用编号 |
 

@@ -1,0 +1,137 @@
+use Battle
+
+// 来自 Content/role-1207.json。Nanoka 4.7.55。
+role R1207 "1207" {
+  identity "1207"
+  name "驭空"
+  path "同谐"
+  element "虚数"
+  energy 130 start 65
+  technique "云鸢逐风"
+  coverage "鸣弦号令、气壮回能、满能逐人记次与六魂先叠层。WIP 襄尺仅对引擎控制事件生效。"
+  baseStats {hp: 917.28, atk: 599.76, def: 374.85, spd: 107}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "虚数属性伤害" imaginaryDamage 22.4
+  minor "生命百分比" hpPct 18
+  minor "攻击百分比" atkPct 10
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "天舶飞将，枕弧待战" {}
+  eidolon 2 "青霄驰骋，驱驭苍穹" {}
+  eidolon 3 "危弓未辍，执射不宁" { boost skill 2 boost basic 1 }
+  eidolon 4 "百里闻风，九曲响镝" {}
+  eidolon 5 "井仪贯侯，疾羽参连" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "弦栝如雷，铣珧激荡" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 1 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {2.28, 2.432, 2.584, 2.736, 2.888, 3.04, 3.23, 3.42, 3.61, 3.8, 3.952, 4.104, 4.256, 4.408, 4.56}
+  skillColumn "03" 1 {0.21, 0.217, 0.224, 0.231, 0.238, 0.245, 0.25375, 0.2625, 0.27125, 0.28, 0.287, 0.294, 0.301, 0.308, 0.315}
+  skillColumn "03" 2 {0.39, 0.416, 0.442, 0.468, 0.494, 0.52, 0.5525, 0.585, 0.6175, 0.65, 0.676, 0.702, 0.728, 0.754, 0.78}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "04" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {0.35}
+  skillColumn "07" 2 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["襄尺", "迟彝", "气壮"]
+    data state = {bow: 0, crit: 0, guard: 0, next: 0, skip: 0}
+    data fields = {bow: ["鸣弦号令", 2], crit: ["贯云饮羽", 1]}
+
+    hook setup(b, u) {
+      u.full = []
+      if u.tech { u.state.bow = 2 }
+      if u.rank >= 1 {
+        for v in teamTargets(b) { b.buff(v, "天舶飞将", 2, {spd: v.white.spd * 0.1}, u) }
+      }
+    }
+    hook modifiers(b, u, v, p) {
+      if traceEnabled(u, "迟彝") { p.虚数 = (p.虚数 or 0) + 12 }
+      if not u.state.bow { stop }
+      p.atk += v.white.atk * u.param("skill", "02", 1)
+      if u.rank >= 4 and v == u { p.dmg += 30 }
+      if u.state.crit {
+        p.cr += 100 * u.param("ultimate", "03", 1)
+        p.cd += 100 * u.param("ultimate", "03", 2)
+      }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      let v = x.unit
+      if event == "beforeControl" and v == u and not x.prevent and traceEnabled(u, "襄尺") and u.turn >= s.guard {
+        x.prevent = true
+        s.guard = u.turn + 2
+      }
+      if event == "energized" and u.rank >= 2 and v.maxEnergy and v.energy >= v.maxEnergy and not u.full.includes(v) {
+        u.full.push(v)
+        b.energy(u, 5)
+      }
+      if s.bow and traceEnabled(u, "气壮") and (["moveEnd", "ultimateEnd", "memoTurnEnd"].includes(event) or event == "attackEnd" and b.isFollow(x.tag)) { b.energy(u, 2) }
+      if s.bow and (event == "turnEnd" or event == "memoTurnEnd") {
+        if v == u and s.skip and event == "turnEnd" { s.skip = 0 }
+        else {
+          s.bow -= 1
+          if not s.bow { s.crit = 0 }
+        }
+      }
+    }
+
+    basic "流镝" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let extra = u.turn >= u.state.next
+        b.strike(u, "普攻", fn() {
+          let m = b.main()
+          // Skill01_Phase02 · 增强时天赋倍率合入普攻，三段共享削韧加成。
+          let rate = u.param("basic", "01") + (extra ? u.param("talent", "04") : 0)
+          let cut = 10 * (extra ? 1 + u.param("talent", "04", 1) : 1)
+          splitHits(b, [m], extra ? [2, 2, 6] : [1], fn(e, w) {
+            b.deal(u, e, rate * w, {breakPower: cut * w, label: extra ? "箭彻七札" : "流镝"})
+          })
+        })
+        if extra { u.state.next = u.turn + u.param("talent", "04", 2) + 1 }
+        b.sp(1)
+        b.energy(u, 20)
+      }
+    }
+
+    skill "天阙鸣弦" {
+      kind: "战技",
+      prefer: fn(b, u) { return not u.state.bow },
+      run: fn(b, u) {
+        b.pay(u)
+        u.state.bow = u.param("skill", "02", 0)
+        u.state.skip = 1
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "贯云饮羽" {
+      run: fn(b, u) {
+        u.full = []
+        if u.rank >= 6 { u.state.bow = Math.min(2, u.state.bow + 1) }
+        if u.state.bow { u.state.crit = 1 }
+        b.strike(u, "终结技", fn() { b.deal(u, b.main(), u.param("ultimate", "03", 0), {breakPower: 30}) })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

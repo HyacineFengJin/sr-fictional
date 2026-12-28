@@ -1,0 +1,276 @@
+use Battle
+
+// 行动标签、共享属性、队伍光环与战技点结算。常驻属性在配装时计入，叠影参数由 u.lc 提供。
+library GearCombat {
+  battle {
+    fn normal(tag) { return ["普攻", "强化普攻"].includes(tag) }
+
+    fn allyUlt(u) { return u.role.ultimate?.allies }
+
+    fn lucky(b, u) { b.buff(u, "上上签", u.lc[3], {err: 100 * u.lc[4]}) }
+
+    system "gear/Combat/wearer" {
+      order: -99,
+      wearer: ["103", "130", "20001", "20003", "20023", "20024", "21000", "21003", "21027", "21034", "23005"],
+      stats: fn(b, u, p, mark) {
+        let {cone: c, inner: i, outer: o} = u.gear
+        let a = u.lc
+        let kind = b.action?.uid == u.uid ? b.action.moveKind or b.action.kind : null
+        if c == "20001" and ["战技", "终结技"].includes(kind) { p.healing += 100 * a[0] }
+        if c == "21000" and kind == "终结技" { p.healing += 100 * a[1] }
+        if c == "20023" and (b.world.show != null and b.world.show != undefined) { p.el += 100 * a[0] }
+        if c == "20024" and b.world.joy >= a[0] { p.cd += 100 * a[1] }
+        if c == "21003" and b.targets().length <= 2 { p.cr += 100 * a[1] }
+        if c == "21027" { p.atk += (u.state.breakfast or 0) * a[1] * u.white.atk }
+        if c == "21034" { p.dmg += 100 * Math.min(u.maxEnergy, a[1]) * a[0] }
+        if c == "23005" {
+          p.aggro += a[0] * 100
+          if u.state.victory { p.def += a[2] * u.white.def }
+        }
+        if c { mark?.(cones[c]?.name) }
+        if o == "103" { p.shieldBonus += 20 }
+        if o == "130" { p.cr += u.base.spd >= 160 ? 18 : u.base.spd >= 120 ? 10 : 0 }
+        if o { mark?.(relics[o]) }
+      },
+      finishStats: fn(b, u, p, mark) {
+        if u.gear.cone == "20003" and u.hp < p.hp * u.lc[1] {
+          p.def += u.white.def * u.lc[2]
+          mark?.("琥珀", u)
+        }
+      }
+    }
+
+    system "gear/Combat/diviner" {
+      order: -99,
+      equipped: ["130"],
+      stats: fn(b, u, p, mark) {
+        if b.world.divinerSet { p.el += 10 }
+        mark?.(relics["130"], b.party.find(fn(v) { return v.gear.outer == "130" }))
+      }
+    }
+
+    system "gear/Combat/planar" {
+      order: -99,
+      wearer: ["301", "304", "307", "311", "313", "328"],
+      // 先汇总队伍与角色提供的速度和效果命中，再检查实时门槛。
+      finishStats: fn(b, u, p, mark) {
+        let i = u.gear.inner
+        if i == "304" and p.ehr >= 50 { p.def += u.white.def * 0.15 }
+        if i == "301" and p.spd >= 120 { p.atk += u.white.atk * 0.12 }
+        if i == "307" and p.spd >= 145 { p.be += 20 }
+        if i == "311" { p.dmg += p.spd >= 160 ? 18 : p.spd >= 135 ? 12 : 0 }
+        mark?.(relics[i])
+      },
+      stats: fn(b, u, p, mark) {
+        let i = u.gear.inner
+        if i == "313" { p.cd += (u.state.sigonia or 0) * 4 }
+        if i == "328" { p.dmg += Math.max(0, Math.min(32, (u.maxEnergy - 200) * 0.2)) }
+        if i { mark?.(relics[i]) }
+      }
+    }
+
+    system "gear/Combat/party" {
+      order: -99,
+      equipped: ["326", "330"],
+      stats: fn(b, u, p, mark) {
+        p.cd += b.world.arenaCrit or 0
+        mark?.(relics["326"], b.party.find(fn(v) { return v.gear.inner == "326" }))
+        p.be += b.world.teamBreak or 0
+        mark?.(relics["330"], b.party.find(fn(v) { return v.gear.inner == "330" }))
+      }
+    }
+
+    system "gear/Combat/conversions" {
+      order: -99,
+      equipped: ["302", "310", "312", "317", "20005", "23054"],
+      sharedStats: fn(b, u, p, mark, holders) {
+        let hymn = 0
+        for a in holders {
+          if a.hp <= 0 { continue }
+          let g = a.gear
+          if g.cone == "20005" { hymn = Math.max(hymn, a.lc[0]) }
+          if g.cone == "23054" and a.buffs.some(fn(z) { return z.name == "上上签" }) {
+            p.cr += a.lc[1] * 100
+            p.cd += a.lc[2] * 100
+          }
+          mark?.("上上签", a, a.buffs.find(fn(t) { return t.name == "上上签" })?.turns)
+          if g.inner == "302" and b.stat(a, true).spd >= 120 { p.atk += u.white.atk * 0.08 }
+          if g.inner == "310" and b.stat(a, true).effectRes >= 30 { p.cd += 10 }
+          if g.inner == "312" and a != u and a.element == u.element { p.dmg += 10 }
+          if g.inner == "317" and a.slot != 0 and u.slot == 0 { p.atk += u.white.atk * 0.12 }
+          if g.inner { mark?.(relics[g.inner], a) }
+        }
+        p.atk += hymn * u.white.atk
+        if hymn {
+          mark?.(cones["20005"].name, b.party.find(fn(a) { return a.hp > 0 and a.gear.cone == "20005" and a.lc[0] == hymn }))
+        }
+      }
+    }
+
+    system "gear/Combat/hit" {
+      order: -99,
+      wearer: ["102", "104", "108", "110", "122", "306", "309", "20006", "21006", "21008", "21013", "23001", "23018", "23037", "24001"],
+      hit: fn(b, {u, e, s, p, tag, family, element}) {
+        let {inner: i, outer: o, cone: c} = u.gear
+        let a = u.lc
+        if o == "108" { p.ignore += e.weak.includes("量子") ? 20 : 10 }
+        if c == "24001" and e.hp <= e.base.hp * a[1] { s.cr += a[2] * 100 }
+        if family != "直伤" { stop }
+        let ult = tag == "终结技"
+        let skill = tag == "战技" or tag == "强化战技"
+        let basic = normal(tag)
+        let f = b.isFollow(tag or "")
+        if o == "102" and basic { s.dmg += 10 }
+        for pair in u.gear.pairs or [o] {
+          if {"104": "冰", "108": "量子", "110": "风"}[pair] == element { s.dmg += 10 }
+        }
+        if c == "23037" and (skill or ult) and u.buffs.some(fn(z) { return z.name == cones[c].name }) {
+          s.dmg += 100 * a[3]
+        }
+        if o == "122" and (skill or ult) { s.dmg += 20 + (skill and u.state.study ? 25 : 0) }
+        if i == "306" and s.cr >= 50 and (ult or f) { s.dmg += 15 }
+        if i == "309" and s.cr >= 70 and (basic or skill) { s.dmg += 20 }
+        if c == "20006" and ult { s.dmg += 100 * a[0] }
+        if c == "21006" and f { s.dmg += 100 * (a[0] + (e.hp <= e.base.hp * a[1] ? a[2] : 0)) }
+        if c == "21013" and ult { s.dmg += 100 * a[0] }
+        if c == "21008" and tag == "持续伤害" { s.dmg += 100 * a[1] }
+        if c == "23018" and ult { s.dmg += 100 * a[1] * Math.min(u.maxEnergy, a[2]) }
+        if c == "23001" {
+          let n = cap(Math.floor((s.spd - 100) / a[1]), 0, a[4])
+          if ult { s.cd += 100 * n * a[3] }
+          if basic or skill { s.dmg += 100 * n * a[2] }
+        }
+      }
+    }
+
+    system "gear/Combat" {
+      order: -99,
+      events: ["beforeHurt", "kill", "showStart", "turnStart", "turnEnd", "hurt", "ultimate", "ultimateEnd", "targetAlly", "moveEnd", "damage", "attackStart", "attackEnd", "break"],
+      ready: fn(b) {
+        for u in b.party {
+          let {cone: c, inner, outer} = u.gear
+          let a = u.lc
+          if c == "20000" { b.buff(u, "锋镝", a[1], {cr: 100 * a[0]}) }
+          if c == "20004" { b.buff(u, "幽邃", a[1], {ehr: 100 * a[0]}) }
+          if c == "20008" {
+            for t in b.party {
+              b.energy(t, a[0])
+            }
+          }
+          if c == "21013" { b.energy(u, a[1]) }
+          if c == "23054" {
+            lucky(b, u)
+            b.energy(u, a[5], true, "当她决定看见")
+          }
+          if outer == "101" { b.sp(1) }
+          if inner == "314" and b.party.some(fn(t) { return t != u and u.role.path == t.role.path }) {
+            b.buff(u, "出云显世", 9999, {cr: 12})
+          }
+          if inner == "330" and b.stat(u).spd >= 145 { b.world.teamBreak = 18 }
+        }
+      },
+      on: fn(b, event, x) {
+        if event == "beforeHurt" {
+          let resist = Math.max(0, ...b.living().filter(fn(t) { return t.gear.cone == "21002" }).map(fn(t) { return t.lc[1] }))
+          x.amount *= 1 - resist
+        }
+        if event == "kill" {
+          for t in b.living() {
+            if t.gear.inner == "313" { t.state.sigonia = Math.min(10, (t.state.sigonia or 0) + 1) }
+            if t.gear.inner == "326" { b.world.arenaCrit = 12 }
+          }
+        }
+        let u = x.unit
+        if not u?.role { stop }
+        let {cone: c, outer: o, inner: i} = u.gear
+        let a = u.lc
+        let s = u.state
+        if event == "showStart" and o == "130" { b.world.divinerSet = true }
+        if event == "turnStart" {
+          for t in b.living() {
+            if t != u and t.state.nextAllyDamage {
+              b.buff(u, cones[t.gear.cone].name, 1, {dmg: t.state.nextAllyDamage}, t)
+              t.state.nextAllyDamage = 0
+            }
+          }
+        }
+        if event == "turnEnd" and c == "23005" and not x.extra { s.victory = false }
+        if event == "hurt" and c == "23005" { s.victory = true }
+        if event == "ultimate" {
+          if c == "23037" { b.buff(u, cones[c].name, a[4], {}) }
+          if o == "114" and allyUlt(u) {
+            // Ability51141.OnBeforeSkillUse · 在终结技读取速度前生效。
+            // AllLightTeam 未显式包含不可选中者。被抓期间的全体加速仍缺独立实测。
+            // 默认只作用在场成员。旧轴可显式选择被抓者也获得全队加速的假设。
+            for t in teamTargets(b, b.world.messengerToCaptured) {
+              t.buffs = t.buffs.filter(fn(f) { return f.name != "骇域漫游" })
+              b.buff(t, "骇域漫游", 1, {spd: t.white.spd * 0.12}, u)
+            }
+          }
+          if o == "104" { b.buff(u, "密林卧雪", 2, {cd: 25}) }
+          if allyUlt(u) and c == "23054" { lucky(b, u) }
+          if allyUlt(u) and c == "23003" {
+            s.battleRefund = not s.battleRefund
+            if s.battleRefund { b.sp(1) }
+          }
+        }
+        if event == "ultimateEnd" {
+          if o == "110" { b.advance(u, 25) }
+          if c == "23037" and u.energyPaid >= a[2] { b.sp(1) }
+          if o == "122" { s.study = true }
+          if c == "21018" { b.advanceGroup(actionClocks(b), 100 * a[0], u) }
+          if c == "22007" {
+            for t in b.living() {
+              b.buff(t, "未来，有我们一起", a[2], {el: 100 * a[1]}, u)
+            }
+          }
+        }
+        if event == "targetAlly" and not x.group {
+          let v = x.target
+          if c == "24006" { b.buff(v, "欢愉满溢祝福", a[2], {el: 100 * a[1]}, u) }
+          if o == "121" and ["战技", "强化战技", "终结技"].includes(x.kind) {
+            let old = v.buffs.find(fn(z) { return z.by == u.uid and z.name == "重循苦旅" })
+            let next = b.buff(v, "重循苦旅", 2, {cd: old ? 36 : 18}, u)
+            // 自己选中自己且施放回合计入持续时间时，本回合末结算第一次。
+            if u == v and x.countCurrentTurn { next.born = u.turn - 1 }
+          }
+        }
+        if event == "moveEnd" and ["战技", "强化战技"].includes(x.move.kind) {
+          if o == "122" { s.study = false }
+          if c == "20013" { b.energy(u, a[0]) }
+          if c == "21007" {
+            for t in b.living() {
+              b.energy(t, a[1])
+            }
+          }
+          if c == "21025" or c == "23003" { s.nextAllyDamage = 100 * (c == "21025" ? a[0] : a[1]) }
+        }
+        if event == "damage" and c == "21015" and x.hit.attack and x.hit.type != "真实" {
+          let t = x.enemy
+          if not t.buffs.some(fn(z) { return z.name == "攻陷" }) and statusLands(b, u, t, a[0], "决心 · 攻陷") {
+            applyDebuff(b, u, t, "攻陷", a[2], {defDown: a[1] * 100})
+          }
+        }
+        if event == "attackStart" and i == "326" and b.isFollow(x.tag) {
+          b.buff(u, "千星荟萃", 2, {atk: u.white.atk * 0.24})
+        }
+        if event == "attackEnd" {
+          if c == "20015" and normal(x.tag) { b.advance(u, 100 * a[0]) }
+          if c == "22000" and [...x.enemies].some(fn(t) { return t.buffs.some(fn(z) { return z.mods.defDown > 0 }) }) {
+            b.energy(u, a[1])
+          }
+        }
+        if c == "20012" and ["attackEnd", "hurt"].includes(event) and u.lastEnergy != b.turnIndex {
+          u.lastEnergy = b.turnIndex
+          b.energy(u, a[0])
+        }
+        if event == "break" and o == "111" { b.energy(u, 3) }
+        if event == "kill" {
+          if c == "21020" { b.buff(u, "天才们的休憩", a[2], {cd: a[1] * 100}) }
+          if c == "21027" { s.breakfast = Math.min(a[2], (s.breakfast or 0) + 1) }
+          if c == "24001" { b.buff(u, "星海巡航", a[4], {atk: u.white.atk * a[3]}) }
+        }
+      }
+    }
+  }
+}

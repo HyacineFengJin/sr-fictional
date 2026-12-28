@@ -7,6 +7,8 @@
   "engines": {"node": ">=22"},
   "scripts": {
     "build": "node scripts/build_site.mjs",
+    "build:app": "node scripts/build_site.mjs --app-only",
+    "build:content": "node scripts/build_site.mjs --content-only",
     "test": "node scripts/test_all.mjs",
     "sync": "node scripts/sync_site.mjs",
     "pages:check": "node scripts/check_pages.mjs",

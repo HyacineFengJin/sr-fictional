@@ -1,0 +1,116 @@
+use Battle
+
+// 来自 Content/role-8006.json。Nanoka 4.7.55。
+role R8006 "8006" {
+  identity "8006"
+  name "开拓者·同谐"
+  path "同谐"
+  element "虚数"
+  energy 140 start 70
+  technique "即刻！独奏团"
+  coverage "伴舞按攻击结束时合并结算超击破。战技首段与弹射分开削韧、回能。"
+  baseStats {hp: 1086.624, atk: 446.292, def: 679.14, spd: 105}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "击破特攻" be 37.3
+  minor "虚数属性伤害" imaginaryDamage 14.4
+  minor "效果抵抗" effectRes 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "您的最佳观众席" {}
+  eidolon 2 "越狱的跨洋彩虹" {}
+  eidolon 3 "休止符的疗养院" { boost skill 2 boost talent 2 }
+  eidolon 4 "袒护白鸽的冠冕" {}
+  eidolon 5 "包庇旧节拍的诗" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "明天，栖息聚光之下" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "02" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 2 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {5, 5.5, 6, 6.5, 7, 7.5, 8.125, 8.75, 9.375, 10, 10.5, 11, 11.5, 12, 12.5}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.3}
+  skillColumn "07" 1 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["卫我起舞", "随波逐流", "剧院之帽"]
+    data state = {dance: 0, first: 1}
+    data fields = {dance: ["伴舞", 3]}
+
+    hook setup(b, u) {
+      if u.rank >= 2 { b.buff(u, "二魂", 3, {err: 25}) }
+      if u.tech {
+        for v in teamTargets(b) { b.buff(v, "即刻！独奏团", 2, {be: 30}, u) }
+      }
+    }
+    hook on(b, u, event, x) {
+      if event == "turnStart" and x.unit == u and not x.extra and u.state.dance { u.state.dance -= 1 }
+      if event == "break" {
+        b.energy(u, talentParam(u))
+        if traceEnabled(u, "剧院之帽") { b.advance(x.enemy, -30, u) }
+      }
+    }
+    hook share(b, u, v, p) {
+      if v != u and u.rank >= 4 { p.be += 0.15 * b.stat(u, true).be }
+    }
+    hook modifiers(b, u, v, p) {
+      if not u.state.dance { stop }
+      let rate = u.param("ultimate", "03", 1) * 100
+      if traceEnabled(u, "卫我起舞") { rate *= 1.7 - 0.1 * Math.min(5, b.targets().length) }
+      p.be += 100 * u.param("ultimate", "03", 2)
+      p.superBreak = (p.superBreak or 0) + rate
+      p.afterAttackSuperBreak = (p.afterAttackSuperBreak or 0) + rate
+    }
+
+    basic "摇摆的礼仪" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01"), {label: "摇摆的礼仪", breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "中场馈赠的雨" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          repeat u.rank >= 6 ? 7 : 5 as i {
+            if not b.targets().length { break }
+            let e = i == 0 ? b.main() : b.pick(b.targets(), "中场馈赠的雨")
+            let cut = i == 0 ? (traceEnabled(u, "随波逐流") ? 20 : 10) : 5
+            b.deal(u, e, u.param("skill", "02"), {label: "中场馈赠的雨", breakPower: cut})
+            b.energy(u, 6)
+          }
+        })
+        if u.rank >= 1 and u.state.first { b.sp(1) }
+        u.state.first = 0
+      }
+    }
+
+    ultimate "喧嚣的舞灯巡游" {
+      allies: true,
+      run: fn(b, u) {
+        u.state.dance = u.param("ultimate", "03")
+        b.energy(u, 5)
+      }
+    }
+  }
+}

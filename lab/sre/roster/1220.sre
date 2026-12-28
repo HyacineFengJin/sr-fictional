@@ -1,0 +1,194 @@
+use Battle
+
+// 来自 Content/role-1220.json。Nanoka 4.7.55。
+role R1220 "1220" {
+  identity "1220"
+  name "飞霄"
+  path "巡猎"
+  element "风"
+  energy 0 start 0
+  technique "岚身"
+  coverage "飞黄独立资源，战技与队友追击独立，终结技可逐段选招，默认按当前韧性选强化倍率。解形使整次终结技同时视为一次追击。秘技牵引数填 0 时按首波敌人数估算。"
+  baseStats {hp: 1047.816, atk: 601.524, def: 388.08, spd: 112}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "暴击率" cr 12
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "镇绥天钧" {}
+  eidolon 2 "礼辰祷月" {}
+  eidolon 3 "景星出宿" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "驱飓听冰" {}
+  eidolon 5 "擢登霄汉" { boost skill 2 boost talent 2 }
+  eidolon 6 "惟首正丘" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 2 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  // 03.3 是全选正确时的合计，即 03.2 × (08.0 + 08.1) + 03.0，不能再次结算。
+  skillColumn "03" 3 {4.02, 4.318, 4.616, 4.914, 5.212, 5.51, 5.8825, 6.255, 6.6275, 7, 7.298, 7.596, 7.894, 8.192, 8.49}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.55, 0.605, 0.66, 0.715, 0.77, 0.825, 0.89375, 0.9625, 1.03125, 1.1, 1.155, 1.21, 1.265, 1.32, 1.375}
+  skillColumn "04" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 2 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  skillColumn "04" 3 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "04" 4 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "04" 5 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {0.5}
+  skillColumn "07" 2 {2}
+  skillColumn "07" 3 {1}
+  skillColumn "07" 4 {1}
+  skillColumn "07" 5 {10}
+
+  // kit.params["08"] · 角色 · 15 级
+  skillColumn "08" 0 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648, 0.672, 0.696, 0.72}
+  skillColumn "08" 1 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+
+  // kit.params["09"] · 角色 · 15 级
+  skillColumn "09" 0 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648, 0.672, 0.696, 0.72}
+  skillColumn "09" 1 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+
+  // kit.params["14"] · 角色 · 15 级
+  skillColumn "14" 0 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+  skillColumn "14" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "14" 2 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  skillColumn "14" 3 {4.02, 4.318, 4.616, 4.914, 5.212, 5.51, 5.8825, 6.255, 6.6275, 7, 7.298, 7.596, 7.894, 8.192, 8.49}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["天通", "解形", "电举"]
+    data state = {flying: 0, count: 0, used: 0, extra: 0, pulled: 0}
+    data fields = {flying: ["飞黄", 12], count: ["攻击计数", 2], used: ["雷狩已触发", 1], extra: ["礼辰祷月", 6], pulled: ["秘技牵引数", 9]}
+
+    fn count(b, u, follow) {
+      let s = u.state
+      if u.rank >= 2 and follow and s.extra < 6 {
+        s.extra += 1
+        s.flying = Math.min(u.param("talent", "04", 3), s.flying + 1)
+      } else {
+        s.count += 1
+        if s.count >= u.param("talent", "04", 1) {
+          s.count = 0
+          s.flying = Math.min(u.param("talent", "04", 3), s.flying + 1)
+        }
+      }
+    }
+    fn chase(b, u, target) {
+      b.enqueue(u, "追加攻击", "雷狩", fn() {
+        if not b.available().includes(u) or not b.targets().length { stop }
+        let m = target and b.targetable(target) ? target : b.pick(b.targets(), "雷狩")
+        b.buff(u, "雷狩", u.param("talent", "04", 5), {dmg: 100 * u.param("talent", "04", 4)})
+        if u.rank >= 4 { b.buff(u, "驱飓听冰", 2, {spd: u.white.spd * 0.08}) }
+        b.strike(u, "追加攻击", fn() {
+          b.deal(u, m, u.param("talent", "04", 0) + (u.rank >= 6 ? 1.4 : 0), {label: "雷狩", damageTag: u.rank >= 6 ? "终结技" : "追加攻击", breakPower: u.rank >= 4 ? 10 : 5})
+        }, {primary: m, follow: true})
+      }, 15)
+    }
+    fn wind(b, u) {
+      b.enqueue(u, "秘技", "岚身", fn() {
+        if not u.state.pulled { u.state.pulled = b.targets().length }
+        b.strike(u, "秘技", fn() {
+          let p = fn(i) { return tableParam(u, "07", 1, i) }
+          let n = Math.min(p(5), p(2) + Math.max(0, u.state.pulled - 1) * p(4))
+          for e in b.targets() { b.deal(u, e, n, {label: "岚身", cr: 100}) }
+        })
+      }, 0)
+    }
+    hook setup(b, u) {
+      if traceEnabled(u, "天通") { u.state.flying = Math.min(u.param("talent", "04", 3), u.state.flying + 3) }
+      if u.tech {
+        u.state.flying = Math.min(u.param("talent", "04", 3), u.state.flying + tableParam(u, "07", 1, 3))
+        wind(b, u)
+      }
+    }
+    hook modifyHit(b, u, x) {
+      if x.u != u { stop }
+      if traceEnabled(u, "解形") and ["追加攻击", "终结技"].includes(x.tag) { x.s.cd += 36 }
+      if u.rank >= 6 and ["追加攻击", "终结技"].includes(x.tag) { x.s.pen += 20 }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "waveStart" and u.tech and x.wave > 1 { wind(b, u) }
+      if event == "turnStart" and x.unit == u and not x.extra {
+        if not s.used and traceEnabled(u, "天通") { count(b, u, false) }
+        s.used = 0
+        s.extra = 0
+      }
+      if event != "attackEnd" or not x.enemies.size or x.tag == "秘技" or x.unit == u and x.tag == "终结技" { stop }
+      count(b, u, b.isFollow(x.tag))
+      if x.unit != u and not s.used and not u.buffs.some(fn(f) { return f.control }) {
+        s.used = 1
+        chase(b, u, x.primary or (x.enemies.size == 1 ? [...x.enemies][0] : null))
+      }
+    }
+
+    basic "闪裂" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [2, 2, 6], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        b.sp(1)
+      }
+    }
+
+    skill "钺贯" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let m = b.main()
+        if traceEnabled(u, "电举") { b.buff(u, "电举", 3, {atk: u.white.atk * 0.48}) }
+        b.strike(u, "战技", fn() {
+          splitHits(b, [m], [34, 33, 33], fn(e, w) {
+            b.deal(u, e, u.param("skill", "02", 0) * w, {breakPower: 20 * w})
+          })
+        }, {primary: m})
+        chase(b, u, m)
+      }
+    }
+
+    ultimate "凿破大荒" {
+      ready: fn(b, u) { return u.state.flying >= u.param("talent", "04", 2) },
+      run: fn(b, u) {
+        u.state.flying -= u.param("talent", "04", 2)
+        let m = b.main()
+        let n = u.param("ultimate", "03", 2)
+        b.strike(u, "终结技", fn() {
+          repeat n as i {
+            if not b.targetable(m) { break }
+            let tough = m.tough > 0 or not m.maxTough
+            let better = tough ? "09" : "08"
+            let code = b.command("move", "凿破大荒 · 第 " + (i + 1) + " 击", [
+              {id: "08", label: "闪裂刃舞", detail: "弱点击破时提高倍率"},
+              {id: "09", label: "钺贯天冲", detail: "未击破时提高倍率"}
+            ], better, tough ? "尚未击破" : "已击破", false)
+            let mult = u.param("ultimate", code, 0) + (code == better ? u.param("ultimate", code, 1) : 0)
+            b.hitFrame(i, fn() {
+              b.deal(u, m, mult * (1 + (u.rank >= 1 ? Math.min(i, 5) * 0.1 : 0)), {label: code == "09" ? "钺贯天冲" : "闪裂刃舞", ignoreWeakness: true, breakPower: 5, efficiency: tough ? u.param("ultimate", "03", 1) * 100 : 0})
+            })
+          }
+          b.deal(u, m, u.param("ultimate", "03", 0) * (u.rank >= 1 ? 1.5 : 1), {label: "凿破大荒"})
+        }, {primary: m, follow: traceEnabled(u, "解形")})
+      }
+    }
+  }
+}

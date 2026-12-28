@@ -1,0 +1,326 @@
+use Battle
+
+role R1507 "1507" {
+  identity "1507"
+  name "千冶•刃"
+  path "虚无"
+  element "火"
+  energy 160 start 0
+  technique "十方无赦"
+  coverage "结界内自动优先战技，可手选强化普攻。额外战技结算天赋与首段两笔回能，受控及濒死时保留充能。弹射按存活目标独立等权抽取。秘技按命中目标各削韧20处理。"
+  baseStats {hp: 1358.28, atk: 543.312, def: 485.1, spd: 107}
+  stats {hp: 6872, atk: 1478, def: 1048, spd: 135, cr: 69.2, cd: 142.6, dmg: 22.4, err: 119.4, be: 11.7}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "火属性伤害" fireDamage 22.4
+  minor "暴击率" cr 12
+  minor "生命百分比" hpPct 10
+
+  eidolon 1 "我殁之前，我仍未成形" {}
+  eidolon 2 "心若死灰，而炉火未熄" {}
+  eidolon 3 "身渡彼岸，现忿怒本相" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "锻打遗恨，后剑骨自成" {}
+  eidolon 5 "自断苦己，知死所由生" { boost skill 2 boost basic 1 }
+  eidolon 6 "神若当殒，自誓弑寿瘟" {}
+
+  // 普攻 · 残锋，掠尽
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // 战技 · 刃下，归葬
+  skillColumn "02" 0 {0.36, 0.396, 0.432, 0.468, 0.504, 0.54, 0.585, 0.63, 0.675, 0.72, 0.756, 0.792, 0.828, 0.864, 0.9}
+  skillColumn "02" 1 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+  skillColumn "02" 2 {0.12, 0.132, 0.144, 0.156, 0.168, 0.18, 0.195, 0.21, 0.225, 0.24, 0.252, 0.264, 0.276, 0.288, 0.3}
+  skillColumn "02" 3 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // 终结技 · 骸骨当炉，血肉即薪
+  skillColumn "03" 0 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 1 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 2 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "03" 3 {0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.425, 0.45, 0.475, 0.5, 0.52, 0.54, 0.56, 0.58, 0.6}
+  skillColumn "03" 4 {70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70}
+  skillColumn "03" 5 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "03" 6 {0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35}
+  skillColumn "03" 7 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 天赋 · 因果尽偿
+  skillColumn "04" 0 {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}
+  skillColumn "04" 1 {15, 16, 17, 18, 19, 20, 21.25, 22.5, 23.75, 25, 26, 27, 28, 29, 30}
+
+  // 秘技 · 十方无赦
+  skillColumn "07" 0 {0.9}
+  skillColumn "07" 1 {2}
+
+  // 普攻 · 淬锋，断魄
+  skillColumn "08" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 天赋触发的额外战技 · 生命消耗
+  skillColumn "09" 0 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // 终结技 · 千冶铸一，万劫烬灭
+  skillColumn "14" 0 {2.1, 2.24, 2.38, 2.52, 2.66, 2.8, 2.975, 3.15, 3.325, 3.5, 3.64, 3.78, 3.92, 4.06, 4.2}
+
+  battle {
+    fn ult(u, i) { return u.param("ultimate", "03", i) }
+
+    fn mark(b, u, e) {
+      if e?.hp > 0 and b.foes.includes(e) {
+        let mods = {defDown: 100 * ult(u, 6), vul: 100 * ult(u, 3)}
+        applyDebuff(b, u, e, "煞火缠身", ult(u, 7), mods).undispellable = true
+      }
+    }
+
+    fn taunt(b, u, e) {
+      if e?.hp > 0 { applyDebuff(b, u, e, "嘲讽", 1, {taunt: u.uid}).control = true }
+    }
+
+    // 一魂减抗随结界存在，转波或新敌入场即生效。煞火缠身只在攻击后刷新。
+    fn lowerRes(b, u) {
+      if u.rank < 1 { stop }
+      let mods = {}
+      for element in ["物理", "火", "冰", "雷", "风", "量子", "虚数"] {
+        mods[element + "ResDown"] = 20
+      }
+      for e in b.foes {
+        if e.hp <= 0 or hasEffectFrom(e, "我殁之前，我仍未成形", u) { continue }
+        applyDebuff(b, u, e, "我殁之前，我仍未成形", 9999, mods).undispellable = true
+      }
+    }
+
+    fn restoreEnergy(b, u) {
+      let floor = 0.75 * u.maxEnergy
+      if traceEnabled(u, "百炼骨") and u.energy < floor { b.energy(u, floor - u.energy, true, "百炼骨") }
+    }
+
+    fn closeField(b, u) {
+      u.state.field = 0
+      u.countdown.paused = true
+      u.rank6Spent = false
+      if u.rank >= 1 {
+        for e in b.foes {
+          e.buffs = e.buffs.filter(fn(f) { return f.by != u.uid or f.name != "我殁之前，我仍未成形" })
+        }
+      }
+      if u.hp > 0 { restoreEnergy(b, u) }
+      b.note("无量忿怒解除")
+    }
+
+    fn cap(u) { return u.rank >= 2 ? 7 : u.param("talent", "04") }
+
+    fn canFollow(b, u) {
+      return u.state.field and u.hp > 1 and b.available().includes(u) and b.targets().length and
+        not u.buffs.some(fn(f) { return f.control and f.skip })
+    }
+
+    // G_EnergyCount 的触发线由星魂决定。受控、生命仅剩 1 时继续累计，恢复后可连发。
+    fn charge(b, u, n = 1) {
+      let s = u.state
+      s.charge += n
+      if s.charge < cap(u) or s.pending or not canFollow(b, u) { stop }
+      s.pending = true
+      b.enqueue(u, "追加攻击", "因果尽偿", fn() {
+        if canFollow(b, u) and s.charge >= cap(u) {
+          skill(b, u, true)
+          if u.rank >= 1 and s.field { b.advance(u.countdown, -15) }
+        }
+        s.pending = false
+        charge(b, u, 0)
+      })
+    }
+
+    fn hit(b, u, e, n, label, breakPower) {
+      if e { b.deal(u, e, n, {base: b.stat(u).hp, label: label, breakPower: breakPower}) }
+    }
+
+    fn skill(b, u, extra = false) {
+      // Skill21 先扣生命再扣充能。EnergyCountListen 的天赋回能与技能首段回能分别结算。
+      let cost = extra ? u.param("skill", "09") : u.param("skill", "02", 3)
+      b.drain(u, b.stat(u).hp * cost, u)
+      if extra {
+        u.state.charge -= cap(u)
+        b.energy(u, u.param("talent", "04", 1), false, "因果尽偿 · 消耗充能")
+      }
+      b.strike(u, extra ? "追加攻击" : "战技", fn() {
+        for e in b.targets() {
+          hit(b, u, e, u.param("skill", "02"), "刃下，归葬", 10)
+        }
+        b.energy(u, 30, false, "刃下，归葬")
+        repeat u.param("skill", "02", 1) as i {
+          if not (b.targets().length) { break }
+          hit(b, u, b.pick(b.targets(), "刃下，归葬 · 弹射"), u.param("skill", "02", 2), "刃下，归葬 · 弹射", 5)
+        }
+      }, {skill: true})
+    }
+
+    fn basicHit(b, u, enhanced) {
+      let e = b.main()
+      b.strike(u, enhanced ? "强化普攻" : "普攻", fn() {
+        if enhanced {
+          splitHits(b, [e], [1, 1, 1, 1, 1], fn(t, w) {
+            hit(b, u, t, w * u.param("basic", "08"), "淬锋，断魄", 10 * w)
+          })
+        } else {
+          hit(b, u, e, u.param("basic", "01"), "残锋，掠尽", 10)
+        }
+        taunt(b, u, e)
+      }, {primary: e})
+      b.energy(u, 20)
+      b.sp(1)
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["百炼骨", "千锻魂", "万淬心"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    hook energyCap(b, u) { return u.maxEnergy + (traceEnabled(u, "百炼骨") ? 80 : 0) }
+    hook ultCost(b, u) { return u.maxEnergy }
+    data state = {field: 0, charge: 0}
+    data fields = {field: ["无量忿怒", 1], charge: ["因果尽偿", 9]}
+
+    hook setup(b, u) {
+      u.countdown = {name: "无量忿怒", uid: u.uid + "timer", hp: 1, speed: ult(u, 4), gauge: 10000, paused: true, buffs: []}
+      b.addClock(
+        u.countdown,
+        fn() { return {unit: u.countdown, kind: "倒计时", label: "无量忿怒解除", fn: fn() { return closeField(b, u) }} }
+      )
+    }
+
+    hook onDefeat(b, u) {
+      if u.state.field { closeField(b, u) }
+      if u.rank >= 2 { b.world.ultFollow = false }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "boot" {
+        restoreEnergy(b, u)
+        if s.field {
+          u.countdown.paused = false
+          lowerRes(b, u)
+          charge(b, u, 0)
+        }
+        if u.tech {
+          b.enqueue(u, "秘技", "十方无赦", fn() {
+            b.buff(u, "十方无赦", tableParam(u, "07", 1, 1))
+            for e in b.targets() {
+              taunt(b, u, e)
+              b.deal(u, e, 0, {label: "十方无赦", crit: false, breakPower: 20})
+            }
+          }, 0)
+        }
+      }
+      // Rank02_ToMember 仅在施放终结技的期间赋予追击分类。
+      if u.rank >= 2 {
+        if event == "ultimate" { b.world.ultFollow = true }
+        if event == "ultimateEnd" { b.world.ultFollow = false }
+      }
+      if event == "energized" and x.unit == u and traceEnabled(u, "百炼骨") and u.energy >= u.maxEnergy and u.energy - x.actual < u.maxEnergy {
+        cleanseDebuffs(b, u)
+      }
+      if event == "beforeHurt" and x.unit == u {
+        if hasEffectFrom(u, "十方无赦") { x.amount *= 1 - tableParam(u, "07", 1) }
+        if s.field and traceEnabled(u, "千锻魂") { x.amount *= 0.5 }
+      }
+      if not s.field { stop }
+      if event == "waveStart" or event == "phaseStart" or event == "enemyEnter" or event == "pollutionRefill" {
+        lowerRes(b, u)
+      }
+      if event == "turnEnd" or event == "memoTurnEnd" or event == "actionResolved" and b.foes.includes(x.unit) {
+        u.rank6Spent = false
+      }
+      if event == "attackEnd" and x.enemies.size {
+        for e in x.enemies { mark(b, u, e) }
+        charge(b, u)
+      }
+      if event == "actionResolved" or event == "turnStart" { charge(b, u, 0) }
+      if x.unit != u { stop }
+      if event == "lethal" {
+        x.prevent = true
+        x.restore = b.stat(u).hp * ult(u, 5)
+        x.source = u
+        closeField(b, u)
+        cleanseDebuffs(b, u)
+      }
+      if event == "hurt" and traceEnabled(u, "千锻魂") {
+        mark(b, u, x.from)
+        charge(b, u)
+      }
+      if event == "healed" or event == "energized" { charge(b, u, 0) }
+      if u.rank >= 6 and (event == "hurt" or event == "hpLoss") and x.loss > 0 and not u.rank6Spent {
+        u.rank6Spent = true
+        charge(b, u)
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if not u.state.field { stop }
+      if traceEnabled(u, "万淬心") { p.dmg += 50 + (u.rank >= 4 ? 50 : 0) }
+      if v == u {
+        p.cr += 100 * ult(u, 1)
+        p.cd += 100 * ult(u, 2)
+        if traceEnabled(u, "千锻魂") {
+          p.aggro += 1000
+          p.incomingHeal = (p.incomingHeal or 0) + 50
+        }
+        if traceEnabled(u, "万淬心") and not b.party.some(fn(a) { return a != u and a.role.path == "虚无" }) { p.dmg += 75 }
+      }
+    }
+
+    hook modifyHit(b, u, c) {
+      if u.rank >= 2 and b.isFollow(c.tag ?? "") and (c.tag != "终结技" or c.attack?.tag == "终结技") { c.s.dmg += 75 }
+      if u.state.field and traceEnabled(u, "万淬心") and c.tag == "终结技" and b.party.some(fn(a) { return a != u and a.role.path == "虚无" }) {
+        c.s.dmg += 75
+      }
+    }
+
+    hook actions(b, u) {
+      if not u.state.field { return ["basic"] }
+      return u.hp > 1 ? ["enhanced", "skill"] : ["enhanced"]
+    }
+
+    hook choose(b, u) {
+      if not u.state.field { return u.role.basic }
+      return u.hp > 1 ? u.role.skill : u.role.enhanced
+    }
+
+    basic "残锋，掠尽" {
+      kind: "普攻",
+      run: fn(b, u) { basicHit(b, u, u.state.field) }
+    }
+
+    enhanced "淬锋，断魄" {
+      kind: "强化普攻",
+      alternate: "basic",
+      ready: fn(b, u) { return u.state.field },
+      run: fn(b, u) { basicHit(b, u, true) }
+    }
+
+    skill "刃下，归葬" {
+      kind: "战技",
+      ready: fn(b, u) { return u.state.field and u.hp > 1 },
+      run: fn(b, u) { skill(b, u) }
+    }
+
+    ultimate "骸骨当炉，血肉即薪" {
+      run: fn(b, u) {
+        if u.state.field {
+          b.action.label = "千冶铸一，万劫烬灭"
+          b.strike(u, "终结技", fn() {
+            for e in b.targets() {
+              hit(b, u, e, u.param("ultimate", "14") * (u.rank >= 6 ? 1.5 : 1), b.action.label, 20)
+            }
+          })
+        } else {
+          for e in b.targets() {
+            mark(b, u, e)
+          }
+          b.drain(u, b.stat(u).hp * ult(u, 0), u)
+          u.state.field = 1
+          lowerRes(b, u)
+          charge(b, u, 0)
+          Object.assign(u.countdown, {paused: false, gauge: 10000})
+        }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

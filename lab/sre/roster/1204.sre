@@ -1,0 +1,159 @@
+use Battle
+
+// 来自 Content/role-1204.json。Nanoka 4.7.55。
+role R1204 "1204" {
+  identity "1204"
+  name "景元"
+  path "智识"
+  element "雷"
+  energy 130 start 65
+  technique "摄召威灵"
+  coverage "独立神君时钟，可受星期日拉条、逐段随机与易伤、可选奇缘。WIP 控制期间采用暂停时钟。"
+  baseStats {hp: 1164.24, atk: 698.544, def: 485.1, spd: 99}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "暴击率" cr 12
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "星流霆击碎昆冈" {}
+  eidolon 2 "戎戈动地开天阵" {}
+  eidolon 3 "移锋惊电冲霄汉" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "刃卷横云落玉沙" {}
+  eidolon 5 "百战弃躯轻死生" { boost skill 2 boost talent 2 }
+  eidolon 6 "威灵有应破敌雠" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "02" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16, 2.24, 2.32, 2.4}
+  skillColumn "03" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
+  skillColumn "04" 1 {0.33, 0.363, 0.396, 0.429, 0.462, 0.495, 0.53625, 0.5775, 0.61875, 0.66, 0.693, 0.726, 0.759, 0.792, 0.825}
+  skillColumn "04" 2 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "04" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 4 {0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25}
+  skillColumn "04" 5 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {3}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["破阵", "绸缪", "遣将"]
+    data state = {affinity: 0, hits: 3, empowered: 0, queued: 0}
+    data fields = {affinity: ["奇缘星魂", 1], hits: ["神君段数", 30], empowered: ["神君强化", 4]}
+
+    fn lord(b, u) {
+      let s = u.state
+      s.queued = 0
+      u.summonClock.gauge = 10000
+      if u.buffs.some(fn(f) { return f.control }) { stop }
+      b.strike(u, "追加攻击", fn() {
+        repeat s.hits as i {
+          if not b.targets().length { break }
+          let e = b.pick(b.targets(), "神君 · " + (i + 1))
+          b.hitFrame(i, fn() {
+            for t in aroundTarget(b.targets(), e) {
+              b.deal(u, t, u.param("talent", "04", 1) * (e == t ? 1 : u.param("talent", "04", 4) + (u.rank >= 1 ? 0.25 : 0)), {label: "神君", breakPower: e == t ? 5 : 0})
+            }
+          })
+          if u.rank >= 4 { b.energy(u, 2) }
+          if u.rank >= 6 {
+            let old = effectFrom(e, "威灵有应破敌雠", u)
+            b.buff(e, "威灵有应破敌雠", 1, {vul: Math.min(36, (old?.mods.vul or 0) + 12)}, u)
+          }
+        }
+        for e in b.foes { e.buffs = e.buffs.filter(fn(f) { return f.name != "威灵有应破敌雠" or f.by != u.uid }) }
+      }, {summon: true})
+      s.hits = u.param("talent", "04", 3)
+      if s.affinity { s.empowered = 4 }
+      if u.rank >= 2 { b.buff(u, "戎戈动地开天阵", 2, {}) }
+    }
+    fn charge(b, u, n) {
+      let s = u.state
+      let cap = u.param("talent", "04", 5) + (s.affinity ? 20 : 0)
+      s.hits = Math.min(cap, s.hits + n)
+      if s.affinity and s.hits == cap and not s.queued {
+        s.queued = 1
+        b.enqueue(u, "追加攻击", "神君", fn() { lord(b, u) }, 10)
+      }
+    }
+    hook setup(b, u) {
+      let s = u.state
+      if s.affinity { s.empowered = 4 }
+      if u.tech { charge(b, u, 3) }
+      if traceEnabled(u, "绸缪") { b.energy(u, 15) }
+      u.summonClock = {
+        name: "神君", gauge: 10000, remainingKey: "lightningLordAV",
+        get hp() { return u.hp },
+        get paused() { return u.buffs.some(fn(f) { return f.control }) },
+        speed: fn() { return u.param("talent", "04", 0) + (s.hits - u.param("talent", "04", 3)) * u.param("talent", "04", 2) }
+      }
+      b.addClock(u.summonClock, fn() {
+        return {unit: u, kind: "追加攻击", label: "神君", fn: fn() { lord(b, u) }}
+      })
+      u.summonActive = true
+      b.emit("summon", {unit: u})
+    }
+    hook modifiers(b, u, v, p) { if v == u and u.state.empowered { p.dmg += 240 } }
+    hook modifyHit(b, u, x) {
+      if x.u != u { stop }
+      if x.o.label == "神君" and u.state.hits >= 6 and traceEnabled(u, "破阵") { x.s.cd += 25 }
+      if ["普攻", "战技", "终结技"].includes(x.tag) and hasEffectFrom(u, "戎戈动地开天阵") { x.s.dmg += 20 }
+    }
+    hook on(b, u, event, x) {
+      if event == "turnEnd" and x.unit == u and u.state.empowered { u.state.empowered -= 1 }
+    }
+
+    basic "石火流光" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [45, 55], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "紫霄震曜" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          splitHits(b, b.targets(), [4, 3, 3], fn(e, w) {
+            b.deal(u, e, u.param("skill", "02", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        charge(b, u, u.param("skill", "02", 1) + (u.state.empowered ? 6 : 0))
+        if traceEnabled(u, "遣将") { b.buff(u, "遣将", 2, {cr: 10}) }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "吾身光明" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() { b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20}) }
+        })
+        charge(b, u, u.param("ultimate", "03", 1) + (u.state.empowered ? 12 : 0))
+        b.energy(u, 5)
+      }
+    }
+  }
+}

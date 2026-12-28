@@ -1,0 +1,315 @@
+use Battle
+
+role R1513 "1513" {
+  identity "1513"
+  name "砂金·戏浪"
+  path "欢愉"
+  element "量子"
+  energy 130 start 65
+  technique "于静水掀起风浪"
+  coverage "欢愉技首段群攻后弹射再结算余段。强化欢愉技的热意弹射不削韧。旧梦淘金分别监听队友施放技能与追加攻击命中。六魂在时刻外保留热意。秘技群攻本身不削韧。"
+  baseStats {hp: 1164.24, atk: 485.1, def: 606.375, spd: 107}
+  stats {hp: 3331, atk: 1856, def: 1218, spd: 160.2, cr: 92, cd: 124, dmg: 38.8, el: 10, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "速度" spd 9
+  minor "欢愉度" el 10
+
+  eidolon 1 "抵作筹码的假日" {}
+  eidolon 2 "闲情如海潮涨落" {}
+  eidolon 3 "冰镇的午后邀约" { boost skill 2 boost talent 2 boost show 1 }
+  eidolon 4 "无需同阳光交易" {}
+  eidolon 5 "掷身于满贯风暴" { boost ultimate 2 boost basic 1 boost show 1 }
+  eidolon 6 "将往日兑作一场狂飙" {}
+
+  // 普攻 · 激流，正中红心
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 绝杀，热砂沸腾
+  skillColumn "02" 0 {1.2, 1.32, 1.44, 1.56, 1.68, 1.8, 1.95, 2.1, 2.25, 2.4, 2.52, 2.64, 2.76, 2.88, 3}
+  skillColumn "02" 1 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+  skillColumn "02" 2 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // 终结技 · 胜局，凌越飓浪之上
+  skillColumn "03" 0 {2.4, 2.56, 2.72, 2.88, 3.04, 3.2, 3.4, 3.6, 3.8, 4, 4.16, 4.32, 4.48, 4.64, 4.8}
+  skillColumn "03" 1 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "03" 2 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  skillColumn "03" 3 {0.12, 0.138, 0.156, 0.174, 0.192, 0.21, 0.2325, 0.255, 0.2775, 0.3, 0.318, 0.336, 0.354, 0.372, 0.39}
+  skillColumn "03" 4 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // 天赋 · 抛注，听深渊回响
+  skillColumn "04" 0 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "04" 1 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  skillColumn "04" 2 {0.36, 0.396, 0.432, 0.468, 0.504, 0.54, 0.585, 0.63, 0.675, 0.72, 0.756, 0.792, 0.828, 0.864, 0.9}
+  skillColumn "04" 3 {30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}
+  skillColumn "04" 4 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "04" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 6 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 秘技 · 于静水掀起风浪
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {20}
+
+  // 欢愉技 · 举杯！敬炽烈一夏
+  skillColumn "20" 0 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "20" 1 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "20" 2 {0.09, 0.099, 0.108, 0.117, 0.126, 0.135, 0.14625, 0.1575, 0.16875, 0.18, 0.189, 0.198, 0.207, 0.216, 0.225}
+
+  // 欢愉技 · All in！敬炽烈一夏
+  skillColumn "21" 0 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "21" 1 {0.105, 0.1155, 0.126, 0.1365, 0.147, 0.1575, 0.170625, 0.18375, 0.196875, 0.21, 0.2205, 0.231, 0.2415, 0.252, 0.2625}
+  skillColumn "21" 2 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "21" 3 {0.09, 0.099, 0.108, 0.117, 0.126, 0.135, 0.14625, 0.1575, 0.16875, 0.18, 0.189, 0.198, 0.207, 0.216, 0.225}
+
+  // 固有行迹 · 欢愉万相★三赌牌局
+  skillColumn "29" 0 {0, 0}
+  skillColumn "29" 1 {0.15, 0.25}
+  skillColumn "29" 2 {1, 2}
+  skillColumn "29" 3 {1, 2}
+
+  battle {
+    let cheers = "举杯！敬炽烈一夏"
+
+    let allIn = "All in！敬炽烈一夏"
+
+    let extraName = "旧梦淘金"
+
+    fn ascTrace(b, u, i) {
+      return tableParam(u, "29", b.world.ascTier >= 2 ? 2 : 1, i)
+    }
+
+    fn ascSolo(b, u) { return traceEnabled(u, "纵享惊涛") and b.world.asc and u.wave.partners.length == 1 and matchesRole(u.wave.partners[0], "1511") }
+
+    fn followMode(b, u) { return traceEnabled(u, "纵享惊涛") and (u.wave.partners.length == 0 or ascSolo(b, u)) }
+
+    fn alwaysEnhanced(u) { return u.rank >= 6 and u.state.shows >= 2 }
+
+    fn basicTriggered(tag) { return ["普攻", "强化普攻", "战技", "强化战技", "终结技"].includes(tag) }
+
+    fn able(b, u) {
+      return b.available().includes(u) and not u.buffs.some(fn(f) { return f.control and f.skip })
+    }
+
+    // Passive_Energy 监听整档变化。受控时可以积攒热意，但不能插队施放。
+    fn gainHeat(b, u, n) {
+      let s = u.state
+      let before = s.heat
+      let max = u.rank >= 2 ? 50 : talentParam(u, 3)
+      s.heat = Math.min(max, s.heat + n)
+      if s.heat > before { b.note("热意 +" + (s.heat - before)) }
+      let band = Math.floor(s.heat / talentParam(u))
+      if u.rank < 1 { band = Math.min(band, 1) }
+      if band <= u.wave.band or not able(b, u) { stop }
+      u.wave.band = band
+      let title = alwaysEnhanced(u) ? allIn : cheers
+      b.enqueue(u, "欢愉技", title, fn() {
+        if able(b, u) {
+          waveShow(b, u, talentParam(u, 4), true)
+        } else {
+          u.wave.band = Math.max(0, u.wave.band - 1)
+        }
+      }, 4)
+    }
+
+    // @skill 20 21
+    fn scatter(b, u, n, enhanced, heat, label) {
+      let times = enhanced ? u.param("show", "21", 2) : u.param("show", "20", 1)
+      let power = enhanced ? u.param("show", "21", 3) : u.param("show", "20", 2)
+      repeat times as i {
+        if not b.targets().length { break }
+        let target = b.pick(b.targets(), "欢愉技弹射")
+        elHit(b, u, target, power, label + " · 弹射", {points: n, breakPower: enhanced ? 5 : 10 / 3})
+      }
+      // Skill41 的第 11 发起取热意倍率，AttackProperty 未指定 StanceValue。
+      repeat heat as i {
+        if not b.targets().length { break }
+        let target = b.pick(b.targets(), "热意弹射")
+        elHit(b, u, target, u.param("show", "21", 1), label + " · 热意", {points: n})
+      }
+    }
+
+    // @skill 20 21
+    fn waveShow(b, u, n, extra = false) {
+      let s = u.state
+      let enhanced = alwaysEnhanced(u) or not extra and s.upgrade > 0
+      let label = enhanced ? allIn : cheers
+      let area = enhanced ? u.param("show", "21") : u.param("show", "20")
+      let heat = enhanced ? s.heat : 0
+      if enhanced and not extra {
+        s.upgrade = 0
+        s.heat = 0
+        u.wave.band = 0
+      }
+      b.action.label = label
+      if extra { b.emit("showStart", {unit: u, n: n}) }
+      b.emit("waveShow", {unit: u, enhanced: enhanced})
+      b.strike(u, followMode(b, u) ? "欢愉追击" : "欢愉技", fn() {
+        // ElationSkill_Phase02 / Phase12 在首段群攻后弹射，随后结算其余群攻段。
+        let targets = b.targets()
+        let firstHits = 0
+        let weights = enhanced ? [1, 1, 1, 1, 1] : [1, 1]
+        splitHits(b, targets, weights, fn(e, w, i) {
+          elHit(b, u, e, area * w, label, {points: n, breakPower: (enhanced ? 20 : 10) * w})
+          if i == 0 {
+            firstHits += 1
+            if firstHits == targets.length { scatter(b, u, n, enhanced, heat, label) }
+          }
+        })
+      })
+      b.energy(u, 5)
+      if extra { s.upgrade = 1 }
+      if u.rank >= 6 { s.shows = Math.min(2, s.shows + 1) }
+      if u.rank >= 2 { gainHeat(b, u, 4) }
+    }
+
+    fn gold(b, u) {
+      if not traceEnabled(u, "旧梦淘金") or u.state.gold >= 6 { stop }
+      u.state.gold += 1
+      for v in b.living() { b.buff(v, extraName, 3, {cd: 48}, u).teamAura = true }
+      gainHeat(b, u, 2)
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["极乐派对", "纵享惊涛", "旧梦淘金"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data order = 156
+    data extraGoodTurns = 1
+    data fields = {heat: ["热意", 50], upgrade: ["强化欢愉技待用", 1], gold: ["旧梦淘金触发次数", 6], shows: ["六魂预热次数", 2]}
+    data state = {heat: 0, upgrade: 0, gold: 0, shows: 0}
+
+    hook setup(b, u) {
+      let band = Math.floor(u.state.heat / talentParam(u))
+      u.wave = {band: u.rank >= 1 ? band : Math.min(1, band), partners: b.party.filter(fn(v) { return v != u and v.role.path == "欢愉" })}
+    }
+
+    hook modifiers(b, u, v, p) {
+      if traceEnabled(u, "纵享惊涛") and u.wave?.partners.length { p.el += 20 }
+      if u.wave and ascSolo(b, u) { p.spd += v.white.spd * ascTrace(b, u, 1) }
+      if v == u {
+        if traceEnabled(u, "纵享惊涛") and u.wave?.partners.length { p.el += 80 }
+        if traceEnabled(u, "旧梦淘金") { p.cd += 48 }
+        if u.rank >= 1 { p.pen += 24 }
+        if u.rank >= 6 { p.amplify += 25 }
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if v != u or not traceEnabled(u, "极乐派对") or p.spd < 140 { stop }
+      // ElationConvert 先用总速度判断门槛，额外档位再扣除 SpeedConvert。
+      let over = Math.max(0, Math.floor(b.stat(u, true).spd - 140))
+      p.el += 30 + Math.min(200, over)
+      mark?.("极乐派对", u)
+    }
+
+    hook onDefeat(b, u) { b.world.ahaExtraSpeed = 0 }
+
+    hook on(b, u, event, x) {
+      if event == "boot" and u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, tableParam(u, "07", 1), {label: u.role.techName})
+            }
+          })
+          b.charge(b, u, tableParam(u, "07", 1, 2))
+          gainHeat(b, u, tableParam(u, "07", 1, 1))
+        }, 0)
+      }
+      if event == "showEnd" { b.world.ahaExtraSpeed = 0 }
+      if x.unit == u or not b.party.includes(x.unit) { stop }
+      // ListenCharacterAfterCastSkill 在 OnAfterSkillUse 与追加攻击 OnAfterHit 上分别计次。
+      // 同一施放中的多次攻击只计一次技能，非攻击型战技或终结技同样能触发。
+      if event == "moveStart" or event == "ultimate" {
+        u.wave.casting = x.unit.uid
+        stop
+      }
+      if event == "moveEnd" or event == "ultimateEnd" {
+        u.wave.casting = null
+        if event == "ultimateEnd" or basicTriggered(x.move.kind) { gold(b, u) }
+        stop
+      }
+      if event != "attackEnd" or not x.enemies.size { stop }
+      let solo = followMode(b, u)
+      gainHeat(b, u, talentParam(u, 6))
+      b.joy(talentParam(u, 5))
+      if ascSolo(b, u) {
+        gainHeat(b, u, ascTrace(b, u, 2))
+        b.joy(ascTrace(b, u, 3))
+      }
+      if solo {
+        b.charge(b, u, 2)
+        b.joy(1)
+        b.world.ahaExtraSpeed = (b.world.ahaExtraSpeed or 0) + 25
+      }
+      if b.isFollow(x.tag) { gold(b, u) }
+      if basicTriggered(x.tag) and u.wave.casting != x.unit.uid and not x.copy { gold(b, u) }
+    }
+
+    basic "激流，正中红心" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let target = b.main()
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [target], [1, 1, 1, 1], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01") * w, {label: "激流，正中红心", breakPower: 10 * w})
+          })
+        }, {primary: target})
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "绝杀，热砂沸腾" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        u.state.gold = 0
+        if u.rank >= 4 {
+          for v in b.living() {
+            b.buff(v, "四魂 · 无视防御", 3, {ignore: 18}, u).teamAura = true
+          }
+        }
+        b.strike(u, "战技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("skill", "02"), {label: "绝杀，热砂沸腾", breakPower: 10})
+          }
+          if u.state.good > 0 {
+            for e in b.targets() {
+              elHit(b, u, e, talentParam(u, 1), "抛注，听深渊回响")
+            }
+          }
+        })
+        b.joy(u.param("skill", "02", 1))
+        gainHeat(b, u, u.param("skill", "02", 2))
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "胜局，凌越飓浪之上" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("ultimate", "03"), {label: "胜局，凌越飓浪之上", breakPower: 20})
+          }
+          if u.state.good > 0 {
+            for e in b.targets() {
+              elHit(b, u, e, talentParam(u, 2), "抛注，听深渊回响")
+            }
+          }
+        })
+        // Skill03 的加速在当次直伤与额外欢愉伤害都完成后生效。
+        b.buff(u, "凌越飓浪", u.param("ultimate", "03", 4), {spd: u.white.spd * u.param("ultimate", "03", 3)})
+        b.joy(u.param("ultimate", "03", 2))
+        gainHeat(b, u, u.param("ultimate", "03", 1))
+        b.energy(u, 5)
+      }
+    }
+    data show = {
+      name: fn(b, u) { return alwaysEnhanced(u) or u.state.upgrade ? allIn : cheers },
+      run: fn(b, u, n) { return waveShow(b, u, n) }
+    }
+  }
+}

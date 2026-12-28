@@ -1,0 +1,316 @@
+use Battle
+
+role R1413 "1413" {
+  identity "1413"
+  name "长夜月"
+  path "记忆"
+  element "冰"
+  energy 240 start 120
+  technique "愿有冷雨落下"
+  coverage "长夜独立行动和承伤。优先攻击上次主目标，目标离场后重新选敌。按每个技能事件结算忆质，终结技的长夜攻击并入本体行动，爆炸时锁定施放前忆质。"
+  baseStats {hp: 1319.472, atk: 543.312, def: 582.12, spd: 99}
+  stats {hp: 7450, atk: 1430, def: 1150, spd: 135, cr: 53, cd: 161}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "生命百分比" hpPct 18
+  minor "暴击伤害" cd 13.3
+
+  eidolon 1 "睡吧，长夜有所梦" {}
+  eidolon 2 "听，沉眠中的呓语" {}
+  eidolon 3 "别怕，噩梦已成过去" { boost skill 2 boost basic 1 boost memoTalent 1 }
+  eidolon 4 "醒来，便是你的明天" {}
+  eidolon 5 "忘却，记忆中的「我」" { boost ultimate 2 boost talent 2 boost memoSkill 1 }
+  eidolon 6 "就这样，一直" {}
+
+  // 普攻 · 从此岁月朦胧
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // 战技 · 白昼悄然离去
+  skillColumn "02" 0 {0.12, 0.132, 0.144, 0.156, 0.168, 0.18, 0.195, 0.21, 0.225, 0.24, 0.252, 0.264, 0.276, 0.288, 0.3}
+  skillColumn "02" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "02" 4 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "02" 5 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // 终结技 · 晚安，全世界无眠
+  skillColumn "03" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "03" 3 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+
+  // 天赋 · 今夜与我同行
+  skillColumn "04" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 1 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "04" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 3 {160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160}
+  skillColumn "04" 4 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "04" 5 {16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16}
+  skillColumn "04" 6 {0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05}
+
+  // 秘技 · 愿有冷雨落下
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {1}
+
+  // 参数表 09
+  skillColumn "09" 0 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  skillColumn "09" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "09" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "09" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "09" 4 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "09" 5 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // 忆灵技 · 追忆，蹁跹，如雨
+  skillColumn "m01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+  skillColumn "m01" 1 {0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14}
+  skillColumn "m01" 2 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+  skillColumn "m01" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 忆灵天赋 · 孤独，浮游，漆黑
+  skillColumn "m03" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+  skillColumn "m03" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 忆灵天赋 · 与你，再见，无期
+  skillColumn "m06" 0 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+  skillColumn "m06" 1 {0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01}
+  skillColumn "m06" 2 {40, 40, 40, 40, 40, 40, 40, 40, 40, 40}
+
+  // 忆灵技 · 迷梦，流失，如露
+  skillColumn "m07" 0 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+  skillColumn "m07" 1 {0.03, 0.036, 0.042, 0.048, 0.054, 0.06, 0.066, 0.072, 0.078, 0.084}
+  skillColumn "m07" 2 {16, 16, 16, 16, 16, 16, 16, 16, 16, 16}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["天黑黑，月寂寂", "烛火起，烛火熄", "天亮了，雨落了"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, memoSkill: 6, memoTalent: 6}
+    data state = {night: 0, dark: 0, charge: 0, essence: 0, veil: 0, haste: 0}
+
+    hook setup(b, u) {
+      let s = u.state
+      u.nightClock = linkSprite(u, "长夜", "night", talentParam(u, 3), fn(b, master, local) {
+        let panel = b.spritePanel(master, local)
+        panel.hp *= talentParam(master, 4)
+        panel.aggro += 100 * master.param("memoTalent", "m03", 1)
+        return panel
+      })
+      b.addClock(
+        u.nightClock,
+        fn() { return {unit: u, kind: "忆灵技", label: "追忆，蹁跹，如雨", fn: fn() { return u.role.act(b, u) }} }
+      )
+      b.enqueue(u, "天赋", "今夜与我同行", fn() {
+        if traceEnabled(u, "烛火起，烛火熄") {
+          b.energy(u, 70, false, "长夜月 · 开场")
+          u.role.gain(b, u, 1)
+        }
+        if u.tech {
+          s.veil = 2
+          u.role.gain(b, u, 1)
+        }
+        u.role.call(b, u)
+      }, 0)
+    }
+
+    // 施加时只找已在场的长夜，两个目标按自己的回合倒计时。
+    fn nightPair(b, u, name, cd) {
+      b.buff(u, name, 2, {cd: cd}, u)
+      if u.state.night > 0 { b.buff(u.nightClock, name, 2, {cd: cd}, u) }
+    }
+
+    hook call(b, u) {
+      if u.state.night { stop }
+      resetSprite(u.nightClock, b.stat(u.nightClock).hp)
+      b.emit("summon", {unit: u, memo: u.nightClock})
+      u.role.queue(b, u)
+    }
+
+    hook queue(b, u) {
+      if u.scheduled or u.acting or not u.state.night { stop }
+      u.scheduled = true
+      b.enqueue(u, "忆灵技", u.state.essence >= 16 ? "迷梦，流失，如露" : "长夜立即行动", fn() {
+        u.scheduled = false
+        if u.state.night { b.memoTurn(u.nightClock, fn() { u.role.act(b, u) }) }
+      }, 5)
+    }
+
+    hook gain(b, u, n) {
+      u.state.essence += n + (u.rank >= 2 ? 2 : 0)
+      if u.state.essence >= talentParam(u, 5) {
+        cleanseDebuffs(b, u, true)
+        u.role.queue(b, u)
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if u == v and u.yearsVerse {
+        mark?.("献予「岁月」之诗", u, 999, "迷梦增伤 " + (u.yearsVerse[0] * 100).toFixed(1) + "%，战技与终结技后获得 " + u.yearsVerse[1] + " 点忆质，战技暴伤转化额外 +" + (u.yearsVerse[2] * 100).toFixed(1) + "%。")
+      }
+      let s = u.state
+      if u.rank >= 6 { p.pen += 20 }
+      mark?.(u.name + " · 六魂", u)
+      if s.dark { p.vul += u.param("ultimate", "03", 3) * 100 }
+      mark?.("暗夜", u, s.dark)
+      if u == v or v.owner == u {
+        if traceEnabled(u, "天黑黑，月寂寂") { p.cr += 35 }
+        if v == u { p.spd += s.haste * u.white.spd }
+        if u.rank >= 2 { p.cd += 40 }
+        if s.dark { p.dmg += 100 * u.param("ultimate", "03", 2) }
+        if s.night { p.dmg += 100 * u.param("memoTalent", "m03") }
+      }
+    }
+
+    hook modifyHit(b, u, c) {
+      if c.type != "直伤" or not (c.tag == "忆灵技" or c.o.memo) { stop }
+      if u.state.veil {
+        let count = b.party.filter(fn(v) { return v.role.path == "记忆" }).length
+        c.s.cd += convertibleStat(b, u, "cd") * (u.param("skill", "02") + (u.yearsVerse?.[2] ?? 0))
+        if traceEnabled(u, "天亮了，雨落了") { c.s.cd += [0, 5, 15, 50, 65][Math.min(4, count)] }
+      }
+      if u.rank >= 1 {
+        c.o.mult = (c.o.mult ?? 1) * [1, 1.5, 1.3, 1.25, 1.2][Math.min(4, b.targets().length)]
+      }
+      if u.rank >= 4 { c.o.efficiency = (c.o.efficiency or 0) + (u == c.u ? 50 : 25) }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "beforeControl" and (x.unit == u.nightClock or x.unit == u and (s.dark or s.essence >= talentParam(u, 5))) {
+        x.prevent = true
+      }
+      if x.unit == u {
+        if event == "memoDefeat" and x.memo == u.nightClock {
+          s.haste = u.param("memoTalent", "m06")
+          b.emit("dismiss", {unit: u, memo: u.nightClock})
+        }
+        // @receives 1415 m24
+        if event == "verse" and x.code == "m24" {
+          bindEffect(x, "poem", fn() {
+            delete u.yearsVerse
+            s.years = false
+          })
+          u.yearsVerse = x.values
+          s.years = true
+          x.handled = true
+        }
+        if u.yearsVerse and (event == "ultimateEnd" or event == "moveEnd" and x.move.kind == "战技") {
+          u.role.gain(b, u, u.yearsVerse[1])
+        }
+        if event == "turnStart" and not x.extra {
+          if s.veil { s.veil -= 1 }
+          if not s.charge { s.dark = 0 }
+          s.haste = 0
+        }
+        if ["hurt", "hpLoss", "memoLoss"].includes(event) and x.loss > 0 {
+          nightPair(b, u, "今夜与我同行", 100 * u.param("talent", "04", 1))
+          u.role.gain(b, u, u.param("talent", "04"))
+        }
+        if event == "moveStart" or event == "ultimate" {
+          if traceEnabled(u, "天黑黑，月寂寂") {
+            b.drain(u, u.hp * 0.05, u)
+            nightPair(b, u, "岁夜", 15)
+          }
+          if traceEnabled(u, "烛火起，烛火熄") {
+            b.energy(u, 5)
+            u.role.gain(b, u, 1)
+          }
+        }
+      }
+      if traceEnabled(u, "烛火起，烛火熄") and (event == "memoAction" or event == "attackStart" and x.tag == "忆灵技") {
+        b.energy(u, 5)
+        u.role.gain(b, u, 1)
+      }
+    }
+
+    hook act(b, u) {
+      let s = u.state
+      let n = s.essence
+      let boom = n >= 16
+      let p = fn(i) { return u.param("memoSkill", boom ? "m07" : "m01", i) }
+      u.acting = true
+      u.nightClock.gauge = 10000
+      if traceEnabled(u, "天黑黑，月寂寂") {
+        b.drain(u.nightClock, s.night * 0.05, u)
+        nightPair(b, u, "岁夜", 15)
+      }
+      let base = b.stat(u.nightClock).hp
+      let t = keepTarget(b, u.nightTarget)
+      b.strike(u, "忆灵技", fn() {
+        if boom {
+          for e in b.targets() {
+            b.deal(u, e, n * p(e == t ? 0 : 1), {source: u.nightClock, base: base, label: "迷梦，流失，如露", dmg: (u.yearsVerse?.[0] ?? 0) * 100, breakPower: 20})
+          }
+        } else {
+          b.deal(u, t, p(0) + Math.floor(n / p(2)) * p(1), {source: u.nightClock, base: base, label: "追忆，蹁跹，如雨", breakPower: 10})
+        }
+      })
+      if boom {
+        s.essence = 0
+        let left = s.night
+        s.night = 0
+        b.emit("memoLoss", {unit: u, memo: u.nightClock, from: u, loss: left})
+        b.emit("dismiss", {unit: u, memo: u.nightClock})
+        s.haste = u.param("memoTalent", "m06") + u.param("memoTalent", "m06", 1) * Math.min(u.param("memoTalent", "m06", 2), n)
+        if s.charge { s.charge -= 1 }
+        if u.rank >= 6 { u.role.gain(b, u, Math.floor(n * 0.3)) }
+        if traceEnabled(u, "天黑黑，月寂寂") { b.sp(1) }
+        b.energy(u, 10)
+      } else {
+        u.role.gain(b, u, p(3))
+        b.energy(u, 20)
+      }
+      u.acting = false
+      if s.essence >= 16 { u.role.queue(b, u) }
+    }
+
+    basic "从此岁月朦胧" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          u.nightTarget = b.main()
+          return b.deal(u, u.nightTarget, u.param("basic", "01"), {base: b.stat(u).hp, label: "从此岁月朦胧", breakPower: 10})
+        })
+        b.sp(1)
+        b.energy(u, 20)
+      }
+    }
+
+    skill "白昼悄然离去" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let s = u.state
+        let p = fn(i) { return u.param("skill", "02", i) }
+        b.drain(u, u.hp * p(5), u)
+        if not s.night {
+          u.role.call(b, u)
+        } else {
+          b.heal(u.nightClock, b.stat(u.nightClock).hp * p(3), u)
+        }
+        s.veil = p(1)
+        u.role.gain(b, u, p(2) + (s.dark ? p(4) : 0))
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "晚安，全世界无眠" {
+      run: fn(b, u) {
+        u.role.call(b, u)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(
+              u,
+              e,
+              u.param("ultimate", "03"),
+              {source: u.nightClock, base: b.stat(u.nightClock).hp, memo: true, label: "晚安，全世界无眠", breakPower: 20}
+            )
+          }
+        })
+        u.state.dark = 1
+        u.state.charge = u.param("ultimate", "03", 1) + (u.rank >= 2 ? 2 : 0)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

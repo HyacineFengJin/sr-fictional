@@ -1,0 +1,183 @@
+use Battle
+
+// 来自 Content/role-1218.json。Nanoka 4.7.55。
+role R1218 "1218" {
+  identity "1218"
+  name "椒丘"
+  path "虚无"
+  element "火"
+  energy 100 start 50
+  technique "旺火却乱"
+  coverage "烬煨作为灼烧结算，层数只增加易伤和六魂减抗。敌方出招前才施加结界层数，冻结跳过不触发。WIP 炙香按期间峰值。"
+  baseStats {hp: 1358.28, atk: 601.524, def: 509.355, spd: 98}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "效果命中" ehr 28
+  minor "火属性伤害" fireDamage 14.4
+  minor "速度" spd 5
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "五味五走，生熟有定" {}
+  eidolon 2 "爽口作疾，厚味措毒" {}
+  eidolon 3 "和合之妙，敌不及拒" { boost skill 2 boost basic 1 }
+  eidolon 4 "藏腑和平，血气资荣" {}
+  eidolon 5 "明争天地，暗斗变击" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "九沸九变，火为之纪" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "02" 1 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99, 1.035, 1.08, 1.125}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95, 1, 1.04, 1.08, 1.12, 1.16, 1.2}
+  skillColumn "03" 1 {0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.5625, 0.575, 0.5875, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65}
+  skillColumn "03" 2 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "03" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 4 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.121875, 0.13125, 0.140625, 0.15, 0.1575, 0.165, 0.1725, 0.18, 0.1875}
+  skillColumn "04" 2 {0.025, 0.0275, 0.03, 0.0325, 0.035, 0.0375, 0.040625, 0.04375, 0.046875, 0.05, 0.0525, 0.055, 0.0575, 0.06, 0.0625}
+  skillColumn "04" 3 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "04" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 5 {0.9, 0.99, 1.08, 1.17, 1.26, 1.35, 1.4625, 1.575, 1.6875, 1.8, 1.89, 1.98, 2.07, 2.16, 2.25}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {15}
+  skillColumn "07" 2 {1}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["爟火", "举炊", "炙香"]
+    data state = {zone: 0, quota: 0, peak: 0}
+    data fields = {zone: ["结界", 3], quota: ["剩余施加次数", 6], peak: ["烬煨峰值", 9]}
+
+    fn stacks(e, u) { return effectFrom(e, "烬煨", u)?.count or 0 }
+    fn setAsh(b, u, e, n) {
+      if not b.targetable(e) or not n { stop }
+      n = Math.min(n, u.rank >= 6 ? 9 : u.param("talent", "04", 3))
+      let f = applyDot(b, u, e, "烬煨", u.param("talent", "04", 4), {kind: "灼烧", element: "火", phase1End: true, multiplier: u.param("talent", "04", 5) + (u.rank >= 2 ? 3 : 0)})
+      f.count = n
+      f.mods.vul = 100 * (u.param("talent", "04", 1) + (n - 1) * u.param("talent", "04", 2))
+      if u.rank >= 6 {
+        for element in ["物理", "火", "冰", "雷", "风", "量子", "虚数"] { f.mods[element + "ResDown"] = 3 * n }
+      }
+      if u.state.zone { u.state.peak = Math.max(n, u.state.peak) }
+    }
+    fn ash(b, u, e, chance, talent = false) {
+      if statusLands(b, u, e, chance, "烬煨") {
+        setAsh(b, u, e, stacks(e, u) + (talent and u.rank >= 1 ? 2 : 1))
+        return true
+      }
+      return false
+    }
+    fn zone(b, u, e) {
+      if u.rank >= 4 { applyDebuff(b, u, e, "藏腑和平", 9999, {atkDown: 15}) }
+    }
+    fn expire(b, u) {
+      for e in b.foes { e.buffs = e.buffs.filter(fn(f) { return f.name != "藏腑和平" or f.by != u.uid }) }
+    }
+    hook onDefeat(b, u) { expire(b, u) }
+    hook setup(b, u) {
+      if traceEnabled(u, "爟火") { b.energy(u, 15) }
+      if u.tech {
+        b.enqueue(u, "秘技", "旺火却乱", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, 1, {breakPower: 0})
+              ash(b, u, e, 1)
+            }
+          })
+        }, 0)
+      }
+    }
+    hook share(b, u, v, p) {
+      if v == u and traceEnabled(u, "举炊") { p.atk += u.white.atk * 0.6 * Math.min(4, Math.max(0, Math.floor((p.ehr - 80) / 15))) }
+    }
+    hook modifyHit(b, u, x) {
+      if x.tag == "终结技" and u.state.zone { x.o.vul = (x.o.vul or 0) + u.param("ultimate", "03", 2) * 100 }
+      if u.rank >= 1 and stacks(x.e, u) { x.s.dmg += 40 }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "kill" and u.rank >= 6 and stacks(x.enemy, u) {
+        let e = b.targets().filter(fn(t) { return t != x.enemy }).sort(fn(a, d) { return stacks(a, u) - stacks(d, u) })[0]
+        if e { setAsh(b, u, e, stacks(x.enemy, u) + stacks(e, u)) }
+      }
+      if not s.zone { stop }
+      if event == "turnStart" and x.unit == u and not x.extra {
+        s.zone -= 1
+        if not s.zone { expire(b, u) }
+      }
+      if event == "enemySkillStart" and s.quota and x.unit.ashTurn != x.unit.turn {
+        x.unit.ashTurn = x.unit.turn
+        if ash(b, u, x.unit, u.param("ultimate", "03", 1)) { s.quota -= 1 }
+      }
+      if event == "enemyEnter" or event == "phaseStart" {
+        for e in x.enemies {
+          zone(b, u, e)
+          if traceEnabled(u, "炙香") { setAsh(b, u, e, Math.max(1, s.peak)) }
+        }
+      }
+    }
+
+    basic "仁火攻心" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          let e = b.main()
+          b.deal(u, e, u.param("basic", "01", 0), {breakPower: 10})
+          ash(b, u, e, u.param("talent", "04", 0), true)
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "燔燎急袭" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let m = b.main()
+        b.strike(u, "战技", fn() {
+          for e in aroundTarget(b.targets(), m) {
+            b.deal(u, e, e == m ? u.param("skill", "02", 0) : u.param("skill", "02", 1), {breakPower: e == m ? 20 : 10})
+            ash(b, u, e, u.param("talent", "04", 0), true)
+            if e == m { ash(b, u, e, u.param("skill", "02", 2)) }
+          }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "鼎阵妙法，奇正相生" {
+      run: fn(b, u) {
+        let n = b.targets().reduce(fn(top, e) { return Math.max(top, stacks(e, u)) }, 0)
+        u.state.zone = u.param("ultimate", "03", 3)
+        u.state.peak = n
+        u.state.quota = u.param("ultimate", "03", 4)
+        for e in b.targets() {
+          if stacks(e, u) < n { setAsh(b, u, e, n) }
+          zone(b, u, e)
+        }
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20})
+            ash(b, u, e, u.param("talent", "04", 0), true)
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

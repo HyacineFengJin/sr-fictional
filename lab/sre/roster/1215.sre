@@ -1,0 +1,126 @@
+use Battle
+
+// 来自 Content/role-1215.json。Nanoka 4.7.55。
+role R1215 "1215" {
+  identity "1215"
+  name "寒鸦"
+  path "同谐"
+  element "物理"
+  energy 140 start 70
+  technique "判冥"
+  coverage "承负唯一标记，普攻战技终结技按攻击计次。WIP 重施承负按重新计数，增伤在首个命中时施加。"
+  baseStats {hp: 917.28, atk: 564.48, def: 352.8, spd: 110}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "速度" spd 9
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "一心" {}
+  eidolon 2 "二观" {}
+  eidolon 3 "三尘" { boost skill 2 boost basic 1 }
+  eidolon 4 "四谛" {}
+  eidolon 5 "五阴" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "六正" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {1.2, 1.32, 1.44, 1.56, 1.68, 1.8, 1.95, 2.1, 2.25, 2.4, 2.52, 2.64, 2.76, 2.88, 3}
+  skillColumn "02" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648, 0.672, 0.696, 0.72}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.15, 0.155, 0.16, 0.165, 0.17, 0.175, 0.18125, 0.1875, 0.19375, 0.2, 0.205, 0.21, 0.215, 0.22, 0.225}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "04" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["录事", "幽府", "还阳"]
+    data state = {hits: 0, refunds: 0, advanced: 0}
+    data fields = {hits: ["承负计数", 2], refunds: ["承负回点", 2]}
+
+    fn mark(b, u, e) {
+      for v in b.foes { v.buffs = v.buffs.filter(fn(f) { return f.name != "承负" or f.by != u.uid }) }
+      u.state.hits = 0
+      u.state.refunds = 0
+      b.buff(e, "承负", 9999, {}, u)
+    }
+    hook setup(b, u) {
+      if u.tech { b.enqueue(u, "秘技", "判冥", fn() { mark(b, u, b.pick(b.targets(), "判冥")) }, 0) }
+    }
+    hook modifyHit(b, u, x) {
+      if not x.direct or not x.attack or x.attack.burden or not hasEffectFrom(x.e, "承负", u) { stop }
+      if not ["普攻", "强化普攻", "战技", "强化战技", "终结技"].includes(x.attack.tag) { stop }
+      let dmg = 100 * u.param("talent", "04", 0) + (u.rank >= 6 ? 10 : 0)
+      if not hasEffectFrom(x.u, "罚恶", u) { x.s.dmg += dmg }
+      b.buff(x.u, "罚恶", u.param("talent", "04", 1), {dmg: dmg}, u)
+      x.attack.burden = x.e
+    }
+    hook on(b, u, event, x) {
+      let v = x.unit
+      let s = u.state
+      if event == "turnStart" and v == u { s.advanced = 0 }
+      if event == "kill" {
+        if hasEffectFrom(x.enemy, "承负", u) and s.refunds <= 1 and traceEnabled(u, "幽府") { b.sp(1) }
+        if v and u.rank >= 1 and not s.advanced and hasEffectFrom(v, "十王敕令", u) {
+          b.advance(u, 15)
+          s.advanced = 1
+        }
+      }
+      if event == "attackEnd" and x.burden {
+        s.hits += 1
+        if s.hits < 2 { stop }
+        s.hits = 0
+        s.refunds += 1
+        b.sp(1)
+        if traceEnabled(u, "还阳") { b.energy(u, 2) }
+        if traceEnabled(u, "录事") { b.buff(v, "录事", 1, {atk: v.white.atk * 0.1}, u) }
+        if s.refunds >= u.param("skill", "02", 1) { x.burden.buffs = x.burden.buffs.filter(fn(f) { return f.name != "承负" or f.by != u.uid }) }
+      }
+    }
+
+    basic "冥谶天笔" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01", 0), {breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "生灭系缚" {
+      kind: "战技",
+      prefer: fn(b, u) { return not b.targets().some(fn(e) { return hasEffectFrom(e, "承负", u) }) },
+      run: fn(b, u) {
+        b.pay(u)
+        let e = b.main()
+        mark(b, u, e)
+        b.strike(u, "战技", fn() { b.deal(u, e, u.param("skill", "02", 0), {breakPower: 20}) })
+        if u.rank >= 2 { b.buff(u, "二观", 1, {spd: u.white.spd * 0.2}) }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "十王敕令，遍土遵行" {
+      allies: true,
+      run: fn(b, u) {
+        let list = fieldTargets(b)
+        let v = b.chooseAlly(list, list.slice().sort(fn(a, d) { return b.stat(d).atk - b.stat(a).atk })[0])
+        b.emit("targetAlly", {unit: u, target: v, kind: "终结技"})
+        b.buff(v, "十王敕令", u.param("ultimate", "03", 1) + (u.rank >= 4 ? 1 : 0), {atk: u.param("ultimate", "03", 0) * v.white.atk, spd: u.param("ultimate", "03", 2) * b.stat(u).spd}, u, ["spd"])
+        b.energy(u, 5)
+      }
+    }
+  }
+}

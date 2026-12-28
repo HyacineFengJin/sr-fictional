@@ -16,12 +16,12 @@ const srVault=(()=>{
  }
  function pack(record){
    const all=read(),old=all.find(x=>x.key===record.key)
-   if(old?.version!==record.version)throw Error('该角色已在另一页面更新，请先重新打开')
+   if(old?.version!==record.version)throw Error('该项目已在另一页面更新，请先重新打开')
    const clash=all.find(it=>it.key!==record.key&&it.ids.some(id=>record.ids.includes(id)))
    if(clash)throw Error('编号已由「'+clash.title+'」使用。请打开该角色修改，或为新角色另取编号')
    if(old&&old.ids.some(id=>!record.ids.includes(id)))throw Error('编辑已有角色时请保留原编号。新编号请另存为新角色')
    const duplicate=all.find(x=>x.key!==record.key&&x.paths?.some(p=>record.paths?.includes(p)))
-   if(duplicate)throw Error('与「'+duplicate.title+'」重复定义了同一命途，请合成一个项目')
+   if(duplicate)throw Error('与「'+duplicate.title+'」重复定义了同一命途。请只在一个独立项目里声明，用「引用模块」复用')
    const next={...record,key:record.key||rev(),version:rev()}
    return {all,next,after:old?all.map(it=>it===old?next:it):[...all,next]}
  }

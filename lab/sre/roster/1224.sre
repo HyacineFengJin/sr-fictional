@@ -1,0 +1,208 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.8.51/zh/character/1224.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Mar_7th_10_Ability.json
+// 普攻和二魂追击按 4/6 分段，师父附加伤害在分段之后结算一次。
+
+role R1224 "1224" {
+  identity "1224"
+  name "三月七"
+  path "巡猎"
+  element "虚数"
+  energy 110 start 55
+  technique "一气化三餐"
+  coverage "巡猎。师父按席位绑定，攻击型终结技计一次。秘技按勾选队友数计。二魂优先追击主目标，充能达到门槛立即行动。忆灵、助战攻击的师父归属待核。"
+  baseStats {hp: 1058.4, atk: 564.48, def: 441, spd: 102}
+  stats {}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "攻击百分比" atkPct 28
+  minor "暴击伤害" cd 24
+  minor "防御百分比" defPct 12.5
+
+  eidolon 1 "初花学剑动星芒" {}
+  eidolon 2 "白刃耀雪舞骇浪" {}
+  eidolon 3 "头脑机灵本领强" { boost skill 2 boost basic 1 }
+  eidolon 4 "龙飞凤舞不窝囊" {}
+  eidolon 5 "多练武术少吃糖" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "天下第一本姑娘" {}
+
+  // 普攻 · 荡涤妖邪琉璃剑
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+  skillColumn "01" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 战技 · 师父，请喝茶！
+  skillColumn "02" 0 {0.06, 0.064, 0.068, 0.072, 0.076, 0.08, 0.085, 0.09, 0.095, 0.1, 0.104, 0.108, 0.112, 0.116, 0.12}
+  skillColumn "02" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 终结技 · 盖世女侠三月七
+  skillColumn "03" 0 {1.44, 1.536, 1.632, 1.728, 1.824, 1.92, 2.04, 2.16, 2.28, 2.4, 2.496, 2.592, 2.688, 2.784, 2.88}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+
+  // 天赋 · 师父，我悟了！
+  skillColumn "04" 0 {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}
+  skillColumn "04" 1 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "04" 2 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+
+  // 秘技 · 一气化三餐
+  skillColumn "07" 0 {3}
+  skillColumn "07" 1 {30}
+
+  // 普攻 · 一扎眉攒，二扎心
+  skillColumn "08" 0 {0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12}
+  skillColumn "08" 1 {0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6}
+  skillColumn "08" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "08" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  battle {
+    fn master(b, u) { return b.living().find(fn(v) { return v.slot == u.state.master - 1 }) }
+
+    fn charge(b, u, amount = 1) {
+      let s = u.state
+      let threshold = u.param("talent", "04")
+      let prior = s.charge
+      s.charge = Math.min(u.param("talent", "04", 2), prior + amount)
+      if prior < threshold and s.charge >= threshold and b.choosing != u { b.actNow(u) }
+    }
+
+    fn cut(b, u, e, n, power, label, split = false, follow = false) {
+      let m = master(b, u)
+      let support = m and ["同谐", "虚无", "存护", "丰饶"].includes(m.role.path)
+      let base = power * (support ? 1 + u.param("skill", "02", 2) : 1)
+      let pierce = traceEnabled(u, "玲珑") and m and e.weak.includes(m.element)
+      if split {
+        splitHits(b, [e], [4, 6], fn(t, ratio) {
+          b.deal(u, t, n * ratio, {label: label, breakPower: base * ratio, ignoreWeakness: pierce})
+          if follow { b.energy(u, 5 * ratio, false, "白刃耀雪舞骇浪") }
+        })
+      } else {
+        b.deal(u, e, n, {label: label, breakPower: base, ignoreWeakness: pierce})
+      }
+      if m and ["智识", "毁灭", "巡猎", "记忆", "欢愉"].includes(m.role.path) {
+        b.deal(u, e, u.param("skill", "02", 1), {label: "师父，请喝茶！", element: m.element, additional: true})
+      }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["惊鸿", "玲珑", "斡波"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {master: 0, charge: 0, boost: 0, follow: 0}
+    data fields = {master: ["师父席位", 4], charge: ["充能", 10], boost: ["强化增幅", 1], follow: ["追击已用", 1]}
+
+    hook modifiers(b, u, v, p) {
+      let m = master(b, u)
+      if v == m { p.spd += v.white.spd * u.param("skill", "02") }
+      if u == v and m and u.rank >= 1 { p.spd += 0.1 * u.white.spd }
+      if v == u and u.state.charge >= u.param("talent", "04") { p.dmg += u.param("talent", "04", 1) * 100 }
+    }
+
+    hook modifyHit(b, u, {u: v, s, tag}) {
+      if u == v and tag == "强化普攻" and u.rank >= 6 and u.state.boost { s.cd += 50 }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "boot" {
+        if traceEnabled(u, "惊鸿") { b.advance(u, 25, u) }
+        let start = Math.min(tableParam(u, "07", 1), b.party.filter(fn(t) { return t != u and t.tech }).length)
+        charge(b, u, start)
+        if u.tech { b.energy(u, tableParam(u, "07", 1, 1), false, "一气化三餐") }
+      }
+      if event == "turnStart" and x.unit == u and not x.extra {
+        s.follow = 0
+        if u.rank >= 4 { b.energy(u, 5, false, "龙飞凤舞不窝囊") }
+      }
+      let m = master(b, u)
+      if not m or x.unit != m { stop }
+      if event == "ultimate" { u.masterUltimate = true }
+      if event == "ultimateEnd" {
+        if u.masterUltimate { charge(b, u) }
+        u.masterUltimate = false
+      }
+      if event != "attackEnd" or not x.enemies.size { stop }
+      if x.tag == "终结技" { u.masterUltimate = false }
+      charge(b, u)
+      if u.rank < 2 or s.follow or u.pendingFollow or not ["普攻", "强化普攻", "战技", "强化战技"].includes(x.tag) { stop }
+      if not b.available().includes(u) or u.buffs.some(fn(z) { return z.control }) { stop }
+      let target = x.primary or (x.enemies.size == 1 ? [...x.enemies][0] : null)
+      u.pendingFollow = true
+      b.enqueue(u, "追加攻击", "白刃耀雪舞骇浪", fn() {
+        u.pendingFollow = false
+        if u.buffs.some(fn(z) { return z.control }) { stop }
+        let e = target and b.targetable(target) ? target : b.pick(b.targets(), "三月七 · 追击")
+        if not e { stop }
+        s.follow = 1
+        b.strike(u, "追加攻击", fn() { cut(b, u, e, 0.6, 5, "白刃耀雪舞骇浪", true, true) }, {primary: e})
+        charge(b, u)
+      })
+    }
+
+    basic "荡涤妖邪琉璃剑" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let t = b.main()
+        b.strike(u, "普攻", fn() { cut(b, u, t, u.param("basic", "01"), 10, "荡涤妖邪琉璃剑", true) }, {primary: t})
+        charge(b, u, u.param("basic", "01", 1))
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "师父，请喝茶！" {
+      kind: "战技",
+      ready: fn(b, u) { return b.world.sp >= 1 and b.available().some(fn(v) { return v != u }) },
+      prefer: fn(b, u) { return not master(b, u) },
+      run: fn(b, u) {
+        let list = b.available().filter(fn(v) { return v != u })
+        b.pay(u)
+        let v = b.chooseAlly(list, list[0])
+        u.state.master = v.slot + 1
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        b.energy(u, 30)
+      }
+    }
+
+    enhanced "一扎眉攒，二扎心" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.charge >= u.param("talent", "04") },
+      run: fn(b, u) {
+        let n = fn(i) { return u.param("basic", "08", i) }
+        let s = u.state
+        b.strike(u, "强化普攻", fn() {
+          let e = b.main()
+          repeat n(3) + (s.boost ? u.param("ultimate", "03", 1) : 0) as i {
+            cut(b, u, e, n(0), 5, "一扎眉攒，二扎心")
+          }
+          repeat n(2) as i {
+            if not (b.random("一扎眉攒，二扎心") < n(1) + (s.boost ? u.param("ultimate", "03", 2) : 0)) { break }
+            cut(b, u, e, n(0), 5, "一扎眉攒，二扎心")
+          }
+        })
+        s.charge -= u.param("talent", "04")
+        s.boost = 0
+        b.energy(u, 30)
+        let m = master(b, u)
+        if m and traceEnabled(u, "斡波") { b.buff(m, "师父，我悟了！", 2, {cd: 60, be: 36}, u) }
+      }
+    }
+
+    ultimate "盖世女侠三月七" {
+      run: fn(b, u) {
+        let e = b.main()
+        b.strike(u, "终结技", fn() {
+          return b.deal(
+            u,
+            e,
+            u.param("ultimate", "03"),
+            {label: "盖世女侠三月七", breakPower: 30, ignoreWeakness: traceEnabled(u, "玲珑") and e.weak.includes(master(b, u)?.element)}
+          )
+        })
+        u.state.boost = 1
+        b.energy(u, 5)
+      }
+    }
+  }
+}

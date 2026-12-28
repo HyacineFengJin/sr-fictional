@@ -1,0 +1,174 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1106.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Pela_00_Ability.json
+// https://news.17173.com/z/xqtd/content/11182024/180029577.shtml　秘技命中已有负面状态的敌人时也可以触发天赋。
+// 普攻为 HitSplitRatio 各半的两击。战技先按 LastAdded 驱散，再施加四魂减抗和造成伤害。攻击结算后触发追歼和二魂。
+
+role R1106 "1106" {
+  identity "1106"
+  name "佩拉"
+  path "虚无"
+  element "冰"
+  energy 110 start 55
+  technique "先发制人"
+  coverage "敌方负面效果按冻结与减益状态判定。战技只驱散脚本显式标记为可驱散的敌方增益，内置训练敌人没有该类增益。秘技在首个正常行动前结算。"
+  baseStats {hp: 987.84, atk: 546.84, def: 463.05, spd: 105}
+  stats {hp: 3400, atk: 1900, def: 1000, spd: 143, cr: 12, cd: 70, dmg: 22.4, ehr: 57, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "冰属性伤害" iceDamage 22.4
+  minor "攻击百分比" atkPct 18
+  minor "效果命中" ehr 10
+
+  eidolon 1 "胜利反馈" {}
+  eidolon 2 "疾进不止" {}
+  eidolon 3 "压制升级" { boost skill 2 boost basic 1 }
+  eidolon 4 "完全剖析" {}
+  eidolon 5 "零度妨害" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "疲弱追击" {}
+
+  // 普攻 · 冰点射击
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+
+  // 战技 · 低温妨害
+  skillColumn "02" 0 {1.05, 1.155, 1.26, 1.365, 1.47, 1.575, 1.70625, 1.8375, 1.96875, 2.1, 2.205, 2.31}
+  skillColumn "02" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 终结技 · 领域压制
+  skillColumn "03" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 1 {0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.3625, 0.375, 0.3875, 0.4, 0.41, 0.42}
+  skillColumn "03" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 3 {0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95, 1, 1.04, 1.08}
+
+  // 天赋 · 数据采集
+  skillColumn "04" 0 {5, 5.5, 6, 6.5, 7, 7.5, 8.125, 8.75, 9.375, 10, 10.5, 11}
+
+  // 秘技 · 先发制人
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {0.2}
+  skillColumn "07" 2 {2}
+  skillColumn "07" 3 {0.8}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["痛击", "秘策", "追歼"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+
+    hook debuffed(e) {
+      return e and (e.frozen or e.buffs.some(fn(t) {
+        if t.beneficial { return false }
+        return t.debuff or t.control or t.dot or t.mods.defDown or t.mods.vul or t.mods.slow or t.mods.atkDown
+      }))
+    }
+
+    hook damage(b, u, e, mult, label, breakPower, additional = false) {
+      b.deal(u, e, mult, {
+        label: label,
+        breakPower: breakPower,
+        additional: additional,
+        dmg: (u.state.pursuit ? 20 : 0) + (traceEnabled(u, "痛击") and u.role.debuffed(e) ? 20 : 0)
+      })
+    }
+
+    hook setup(b, u) {
+      if u.tech {
+        b.enqueue(u, "秘技", "先发制人", fn() {
+          let enemies = b.targets()
+          let e = b.pick(enemies, "先发制人目标")
+          let p = fn(i) { return tableParam(u, "07", 1, i) }
+          b.strike(u, "秘技", fn() { u.role.damage(b, u, e, p(3), "先发制人", 20) })
+          for v in enemies {
+            if v.hp > 0 and statusLands(b, u, v, p(0), "先发制人减防") {
+              applyDebuff(b, u, v, "先发制人", p(2), {defDown: p(1) * 100})
+            }
+          }
+        })
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if traceEnabled(u, "秘策") {
+        p.ehr = (p.ehr or 0) + 10
+        mark?.("秘策", u)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "kill" and u.rank >= 1 and x.unit and b.party.includes(x.unit.owner or x.unit) {
+        b.energy(u, 5, false, "胜利反馈")
+      }
+      if event == "attackEnd" and x.unit == u {
+        let targets = [...x.enemies].filter(fn(e) { return u.role.debuffed(e) })
+        if targets.length { b.energy(u, u.param("talent", "04"), false, "数据采集") }
+        if u.rank >= 6 {
+          for e in targets {
+            u.role.damage(b, u, e, 0.4, "疲弱追击", 0, true)
+          }
+        }
+        u.state.pursuit = false
+        if x.tag == "战技" and u.strippedBuff {
+          u.strippedBuff = false
+          if traceEnabled(u, "追歼") { u.state.pursuit = true }
+          if u.rank >= 2 { b.buff(u, "疾进不止", 2, {spd: u.white.spd * 0.1}) }
+        }
+      }
+    }
+
+    basic "冰点射击" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let e = b.main()
+        b.strike(u, "普攻", fn() {
+          repeat 2 { u.role.damage(b, u, e, u.param("basic", "01") * 0.5, "冰点射击", 5) }
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "低温妨害" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let e = b.main()
+        b.strike(u, "战技", fn() {
+          let removed = []
+          let n = e.buffs.length
+          repeat n as i {
+            let effect = e.buffs[n - 1 - i]
+            if not effect.beneficial or effect.undispellable or effect.dispellable == false { continue }
+            removed.push(effect)
+            b.note(e.name + " · 解除" + effect.name)
+            if removed.length >= u.param("skill", "02", 1) { break }
+          }
+          e.buffs = e.buffs.filter(fn(t) { return not removed.includes(t) })
+          if u.rank >= 4 and statusLands(b, u, e, 1, "完全剖析") {
+            applyDebuff(b, u, e, "完全剖析", 2, {冰ResDown: 12})
+          }
+          u.strippedBuff = removed.length > 0
+          u.role.damage(b, u, e, u.param("skill", "02"), "低温妨害", 20)
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "领域压制" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          let enemies = b.targets()
+          for e in enemies {
+            if statusLands(b, u, e, u.param("ultimate", "03"), "通解") {
+              applyDebuff(b, u, e, "通解", u.param("ultimate", "03", 2), {defDown: u.param("ultimate", "03", 1) * 100})
+            }
+          }
+          for e in enemies {
+            u.role.damage(b, u, e, u.param("ultimate", "03", 3), "领域压制", 20)
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

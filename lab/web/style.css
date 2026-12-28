@@ -78,3 +78,5 @@ dialog form{max-height:89dvh;display:flex;flex-direction:column}.modalhead,.moda
 .tacticOptions{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 10px}
 .tacticOptions span{background:#2b2c3e;padding:4px 7px;border-radius:5px;font-size:12px;color:#b7bbcd}
 .tacticOptions span.chosen{background:#3b3157;color:#ddcdff}
+
+.gridrow.colTitle .resHeading{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}

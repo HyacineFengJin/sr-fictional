@@ -1,0 +1,294 @@
+use Battle
+
+// 来自 Content/role-1410.json。Nanoka 4.7.55。
+role R1410 "1410" {
+  identity "1410"
+  name "海瑟音"
+  path "虚无"
+  element "物理"
+  energy 110 start 55
+  technique "于海的栖息地"
+  coverage "四种持续伤害分来源保存。结界对单次攻击内同一目标的多次引爆合并计数，敌方回合开始另行结算。秘技与天赋先选种类，再分别判定原效果和一魂副本。海洋之诗生效时，昔涟本体的直接命中也计入结界。WIP · 来世的乐土转换真伤是否额外计数待核。"
+  baseStats {hp: 1203.048, atk: 601.524, def: 485.1, spd: 102}
+  stats {hp: 3539.341622, atk: 2482.160203, def: 1237.823015, cr: 10.508, cd: 72.032, spd: 147.632, err: 119.4394, be: 11.016, ehr: 127.328, effectRes: 3.456, physicalDamage: 38.8803}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "速度" spd 14
+  minor "攻击百分比" atkPct 18
+  minor "效果命中" ehr 10
+
+  // 等级加成在此声明，其他效果见战斗规则中的 u.rank。
+  eidolon 1 "你问我心为何悲伤" {}
+  eidolon 2 "你说浪花为何喧响" {}
+  eidolon 3 "可知灯火为何遗忘" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "看呀，时间为何流淌" {}
+  eidolon 5 "于梳洗中，我轻吟浅唱" { boost skill 2 boost talent 2 }
+  eidolon 6 "沉没的你，何日返乡" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // 01 · 小调，止水中回响 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+  skillColumn "01" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "01" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 02 · 泛音，暗流后齐鸣 · 15 级
+  skillColumn "02" 0 {0.7, 0.77, 0.84, 0.91, 0.98, 1.05, 1.1375, 1.225, 1.3125, 1.4, 1.47, 1.54, 1.61, 1.68, 1.75}
+  skillColumn "02" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 2 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+  skillColumn "02" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 03 · 绝海回涛，噬魂舞曲 · 15 级
+  skillColumn "03" 0 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16, 2.24, 2.32, 2.4}
+  skillColumn "03" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 2 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "03" 3 {0.32, 0.3728, 0.4256, 0.4784, 0.5312, 0.584, 0.632, 0.68, 0.74, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "03" 4 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "03" 5 {0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15}
+
+  // 04 · 海妖在欢唱 · 15 级
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {0.1, 0.1165, 0.133, 0.1495, 0.166, 0.1825, 0.1975, 0.2125, 0.23125, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.3125}
+  skillColumn "04" 2 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "04" 3 {0.1, 0.1165, 0.133, 0.1495, 0.166, 0.1825, 0.1975, 0.2125, 0.23125, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.3125}
+  skillColumn "04" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 07 · 于海的栖息地 · 1 级
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {1}
+  skillColumn "07" 2 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["征服的剑旗", "盛会的泡沫", "珍珠的琴弦"]
+    data state = {zone: 0, current: 0, poem: 0}
+    data fields = {zone: ["绝海结界", 3], current: ["暖流", 1], poem: ["海洋之诗", 1]}
+    data auto = {
+      move: fn(b, u, ctx) {
+        if b.targets().some(fn(e) { return (effectFrom(e, "泛音，暗流后齐鸣", u)?.turns ?? 0) <= 1 }) {
+          return {move: "skill", reason: "为敌方全体施加或刷新易伤"}
+        }
+        if b.world.sp >= 3 and u.oceanVerse {
+          return {move: "skill", reason: "利用海洋之诗引爆全体敌人的持续伤害"}
+        }
+        return {move: "basic", reason: "易伤仍在，普攻补点"}
+      }
+    }
+
+    // @skill 03
+    fn clearZone(b, u) {
+      u.state.zone = 0
+      for e in b.targets() {
+        e.buffs = e.buffs.filter(fn(f) { return f.by != u.uid or f.name != "绝海回涛，噬魂舞曲" })
+      }
+    }
+
+    // @skill 03
+    fn applyZone(b, u, renew = false) {
+      if u.state.zone <= 0 { stop }
+      let atkDown = u.param("ultimate", "03", 5) * 100
+      let defDown = u.param("ultimate", "03", 2) * 100
+      for e in b.targets() {
+        if not renew and effectFrom(e, "绝海回涛，噬魂舞曲", u) { continue }
+        let mods = {atkDown: atkDown, defDown: defDown}
+        if u.rank >= 4 {
+          for element in ["物理", "火", "冰", "雷", "风", "量子", "虚数"] { mods[element + "ResDown"] = 20 }
+        }
+        let zone = applyDebuff(b, u, e, "绝海回涛，噬魂舞曲", 9999, mods)
+        zone.undispellable = true
+      }
+    }
+
+    // @skill 03
+    fn openZone(b, u) {
+      u.state.zone = u.param("ultimate", "03", 1)
+      applyZone(b, u, true)
+      if traceEnabled(u, "征服的剑旗") { b.sp(1) }
+    }
+
+    // 同种风化叠层并刷新倒计时，一魂的同名效果用另一组来源位单独计时。
+    // @skill 04
+    fn addAilment(b, u, e, kind, copy) {
+      let element = kind == "风化" ? "风" : kind == "触电" ? "雷" : "火"
+      let spec = {kind: kind, element: element, multiplier: u.param("talent", "04", 1), maxStacks: kind == "风化" ? 5 : 1}
+      if kind == "裂伤" {
+        spec = {kind: kind, element: "物理", hpRatio: u.param("talent", "04", 2), cap: u.param("talent", "04", 3)}
+      }
+      let name = (copy ? "海妖在欢唱 · 一魂 · " : "海妖在欢唱 · ") + kind
+      spec.phase1End = true
+      applyDot(b, u, e, name, u.param("talent", "04", 4), spec)
+    }
+
+    // @skill 04 07
+    fn sing(b, u, e, technique = false) {
+      let chance = technique ? tableParam(u, "07", 1, 1) : talentParam(u)
+      // RandomDOT_Maze 和 PassiveRandomDOT 共用 DOT_MaskCheck，只检查原状态。
+      let kinds = ["裂伤", "触电", "灼烧", "风化"]
+      let missing = kinds.filter(fn(k) { return not effectFrom(e, "海妖在欢唱 · " + k, u) })
+      let choices = missing.length ? missing : kinds
+      let index = choices.length == 1 ? 0 : Math.floor(b.random("海妖在欢唱 · " + e.name) * choices.length)
+      let kind = choices[index]
+      // 一魂的两次 AddModifier 在同一分支依次执行，主状态被抵抗不会阻止副本。
+      if statusLands(b, u, e, chance, "海妖在欢唱 · 原状态") { addAilment(b, u, e, kind, false) }
+      if u.rank >= 1 and statusLands(b, u, e, 1, "海妖在欢唱 · 一魂") {
+        addAilment(b, u, e, kind, true)
+      }
+    }
+
+    // @skill 03 07
+    hook setup(b, u) {
+      u.tides = []
+      if traceEnabled(u, "征服的剑旗") { openZone(b, u) }
+      if u.tech {
+        repeat tableParam(u, "07", 1, 2) as i {
+          for e in b.targets() { sing(b, u, e, true) }
+        }
+      }
+    }
+
+    hook onDefeat(b, u) { clearZone(b, u) }
+
+    hook modifiers(b, u, v, p, mark) {
+      if v == u and u.oceanVerse {
+        p.dmg += u.oceanVerse[0] * 100
+        mark?.("献予「海洋」之诗", u)
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if not traceEnabled(u, "珍珠的琴弦") { stop }
+      if v != u and (u.rank < 2 or u.state.zone <= 0) { stop }
+      let points = Math.max(0, b.stat(u, true).ehr - 60)
+      p.dmg += Math.min(90, 15 * Math.floor((points + 0.000001) / 10))
+      mark?.("珍珠的琴弦", u)
+    }
+
+    // 同一攻击多段只在首次直接命中时判定一次，不把引爆或回响当作下一次攻击。
+    // @skill 04
+    hook modifyHit(b, u, x) {
+      if x.tag == "持续伤害" {
+        if u.rank >= 1 { x.o.mult = (x.o.mult ?? 1) * 1.16 }
+        stop
+      }
+      if x.attack and not x.o.additional and not x.attack.enemies.has(x.e) {
+        sing(b, u, x.e)
+      }
+    }
+
+    // @skill 03
+    fn echo(b, u, e, count) {
+      let damage = u.param("ultimate", "03", 3) + (u.rank >= 6 ? 0.2 : 0)
+      let n = Math.min(count, u.rank >= 6 ? 12 : u.param("ultimate", "03", 4))
+      repeat n as i {
+        if not b.targetable(e) { break }
+        b.deal(u, e, damage, {
+          label: "绝海回涛，噬魂舞曲 · 结界", damageTag: "持续伤害",
+          additional: true, crit: false, dotEcho: true
+        })
+      }
+    }
+
+    // 海洋之诗的增伤和主动引爆整场有效。只有暖流在下一次攻击后消耗。
+    // @skill 01 02
+    fn oceanSong(b, u, attack) {
+      if not u.oceanVerse { stop }
+      if u.state.current > 0 {
+        u.state.current = 0
+        b.energy(u, u.oceanVerse[3], false, "暖流")
+      }
+      if attack.tag == "普攻" or attack.tag == "战技" {
+        let ratio = attack.tag == "普攻" ? u.oceanVerse[1] : u.oceanVerse[2]
+        for e in attack.enemies { detonate(b, e, ratio) }
+      }
+    }
+
+    // @skill 03
+    hook on(b, u, event, x) {
+      // @receives 1415 m22
+      if event == "verse" and x.unit == u and x.code == "m22" {
+        bindEffect(x, "poem", fn() {
+          delete u.oceanVerse
+          u.state.current = 0
+          u.state.poem = 0
+        })
+        u.oceanVerse = x.values
+        u.state.current = 1
+        u.state.poem = 1
+        x.handled = true
+      }
+      // 按攻击划分结界计数，多次引爆共用单个敌人的触发上限。嵌套攻击另开一份。
+      if event == "attackStart" { u.tides.push(dict()) }
+      if event == "damage" and x.attack and not x.hit.dotEcho and u.state.zone > 0 {
+        // PassiveDot_Trigger 的 ByAny 同时接受 DOT 和持诗期间 1415 本体的命中。
+        let poet = u.oceanVerse and matchesRole(x.unit, "1415") and not x.hit.memo and x.hit.tag != "附加伤害"
+        if x.hit.tag != "持续伤害" and not poet { stop }
+        let counts = u.tides.at(-1)
+        if counts { counts.set(x.enemy, (counts.get(x.enemy) or 0) + 1) }
+      }
+      if event == "attackEnd" {
+        if x.unit == u { oceanSong(b, u, x) }
+        let counts = u.tides.pop()
+        if counts and u.state.zone > 0 {
+          for [e, n] in counts { echo(b, u, e, n) }
+        }
+      }
+      if u.state.zone <= 0 { stop }
+      if event == "turnStart" and x.unit == u {
+        u.state.zone -= 1
+        if not u.state.zone { clearZone(b, u) }
+      }
+      if ["enemyEnter", "waveStart", "phaseStart", "pollutionRefill"].includes(event) {
+        applyZone(b, u)
+      }
+      if event == "dotEnd" and not u.tides.length { echo(b, u, x.enemy, x.count) }
+    }
+
+    basic "小调，止水中回响" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          let main = b.main()
+          repeat 2 as i {
+            b.deal(u, main, u.param("basic", "01") * 0.5, {label: "小调，止水中回响", breakPower: 5})
+          }
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "泛音，暗流后齐鸣" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let p = skillValues(u, "skill", "02")
+        b.strike(u, "战技", fn() {
+          for e in b.targets() {
+            if statusLands(b, u, e, p[1], "泛音，暗流后齐鸣") {
+              applyDebuff(b, u, e, "泛音，暗流后齐鸣", p[3], {vul: p[2] * 100})
+            }
+            b.deal(u, e, p[0], {label: "泛音，暗流后齐鸣", breakPower: 10})
+          }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "绝海回涛，噬魂舞曲" {
+      run: fn(b, u) {
+        openZone(b, u)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("ultimate", "03"), {label: "绝海回涛，噬魂舞曲", breakPower: 20})
+          }
+          if traceEnabled(u, "盛会的泡沫") {
+            for e in b.targets() { detonate(b, e, 1.5) }
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

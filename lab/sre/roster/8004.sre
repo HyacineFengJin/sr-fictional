@@ -1,0 +1,166 @@
+use Battle
+
+// 来自 Content/role-8004.json。Nanoka 4.7.55。
+role R8004 "8004" {
+  identity "8004"
+  name "开拓者·存护"
+  path "存护"
+  element "火"
+  energy 120 start 60
+  technique "守护者召令"
+  coverage "灼热意志与终结技免耗分开计算。WIP · 与其他护盾共享吸收池。"
+  baseStats {hp: 1241.856, atk: 601.524, def: 606.375, spd: 95}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "防御百分比" defPct 35
+  minor "攻击百分比" atkPct 18
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "大地芯髓的鸣动" {}
+  eidolon 2 "古老寒铁的坚守" {}
+  eidolon 3 "砌造未来的蓝图" { boost skill 2 boost talent 2 }
+  eidolon 4 "驻留文明的誓言" {}
+  eidolon 5 "点燃光焰的勇气" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "永屹城垣的壁垒" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.4625, 0.475, 0.4875, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55}
+  skillColumn "02" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "03" 1 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.04, 0.0425, 0.045, 0.0475, 0.05, 0.052, 0.054, 0.056, 0.058, 0.06, 0.062, 0.064, 0.066, 0.068, 0.07}
+  skillColumn "04" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 2 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "04" 3 {20, 32, 41, 50, 56, 62, 66.5, 71, 75.5, 80, 84.5, 89, 93.5, 98, 102.5}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.3}
+  skillColumn "07" 1 {384}
+  skillColumn "07" 2 {1}
+
+  // kit.params["08"] · 角色 · 10 级
+  skillColumn "08" 0 {0.9, 0.99, 1.08, 1.17, 1.26, 1.35, 1.4625, 1.575, 1.6875, 1.8}
+  skillColumn "08" 1 {0.36, 0.396, 0.432, 0.468, 0.504, 0.54, 0.585, 0.63, 0.675, 0.72}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["强援弱", "生先死", "行胜思"]
+    data state = {will: 0, free: 0, fort: 0, guard: 0, power: 0}
+    data fields = {will: ["灼热意志", 8], free: ["免耗", 1], fort: ["六魂", 3]}
+
+    fn shield(b, u, tech = false) {
+      let p = b.stat(u)
+      let n = p.def * talentParam(u) + talentParam(u, 3) + (u.rank >= 2 ? p.def * 0.02 + 27 : 0)
+      let list = tech ? [u] : fieldTargets(b)
+      for v in list {
+        let old = v.shield
+        v.shield = Math.max(old, (tech ? p.def * 0.3 + 384 : n) * (1 + p.shieldBonus / 100))
+        let effect = b.buff(v, "筑城者遗宝", tech ? 1 : talentParam(u, 1), {}, u)
+        effect.srShield = true
+        b.emit("shield", {unit: v, from: u, effect: effect, amount: v.shield - old})
+      }
+    }
+    fn add(u) { u.state.will = Math.min(talentParam(u, 2), u.state.will + 1) }
+    fn fort(u) { if u.rank >= 6 { u.state.fort = Math.min(3, u.state.fort + 1) } }
+    hook setup(b, u) {
+      if u.rank >= 4 { u.state.will = 4 }
+      if u.tech { shield(b, u, true) }
+    }
+    hook modifiers(b, u, v, p) {
+      if v == u {
+        p.def += 0.1 * u.white.def * u.state.fort
+        if u.state.power { p.atk += u.white.atk * 0.15 }
+      }
+    }
+    hook on(b, u, event, x) {
+      if event == "enemyAttackStepEnd" and x.victims.includes(u) { add(u) }
+      if event == "turnStart" and x.unit == u {
+        u.state.guard = 0
+        if u.shield and traceEnabled(u, "行胜思") {
+          b.energy(u, 5)
+          u.state.power = 1
+        }
+      }
+      if event == "turnEnd" and x.unit == u { u.state.power = 0 }
+      if u.state.guard and ["beforeHurt", "beforeMemoHurt"].includes(event) {
+        if x.unit == u { x.amount *= 1 - u.param("skill", "02") }
+        if traceEnabled(u, "强援弱") { x.amount *= 0.85 }
+      }
+    }
+
+    enhanced "穿彻坚冰的烈芒" {
+      kind: "强化普攻",
+      alternate: "basic",
+      ready: fn(b, u) { return Boolean(u.state.free or u.state.will >= 4) },
+      run: fn(b, u) { u.role.basic.run(b, u) }
+    }
+
+    basic "穿彻坚冰的烈芒" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let m = b.main()
+        let plus = u.state.free or u.state.will >= 4
+        let list = plus ? aroundTarget(b.targets(), m) : [m]
+        b.strike(u, "普攻", fn() {
+          for e in list {
+            let n = u.param("basic", plus ? "08" : "01", e == m ? 0 : 1)
+            let p = b.stat(u)
+            b.deal(u, e, 1, {base: n * p.atk + (u.rank >= 1 ? p.def * (plus ? 0.5 : 0.25) : 0), label: plus ? "强化普攻" : "穿彻坚冰的烈芒", breakPower: plus and e == m ? 20 : 10})
+          }
+        })
+        if plus {
+          if not u.state.free { u.state.will -= 4 }
+          u.state.free = 0
+          fort(u)
+          if traceEnabled(u, "生先死") { b.heal(u, b.stat(u).hp * 0.05, u) }
+        } else { add(u) }
+        shield(b, u)
+        b.energy(u, plus ? 30 : 20)
+        b.sp(1)
+      }
+    }
+
+    skill "炽燃不灭的琥珀" {
+      kind: "战技",
+      prefer: fn(b, u) { return not u.state.free and u.state.will < 4 and b.world.sp >= 3 },
+      run: fn(b, u) {
+        b.pay(u)
+        add(u)
+        u.state.guard = 1
+        for e in b.targets() {
+          if statusLands(b, u, e, u.param("skill", "02", 1), "嘲讽") { applyDebuff(b, u, e, "嘲讽", 1, {taunt: u.uid}) }
+        }
+        shield(b, u)
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "陷阵无回的炎枪" {
+      run: fn(b, u) {
+        let p = b.stat(u)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, 1, {base: p.atk * u.param("ultimate", "03") + p.def * u.param("ultimate", "03", 1), label: "陷阵无回的炎枪", breakPower: 20})
+          }
+        })
+        u.state.free = 1
+        fort(u)
+        shield(b, u)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

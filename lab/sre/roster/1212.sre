@@ -1,0 +1,199 @@
+use Battle
+
+// 来自 Content/role-1212.json。Nanoka 4.7.55。
+role R1212 "1212" {
+  identity "1212"
+  name "镜流"
+  path "毁灭"
+  element "冰"
+  energy 140 start 70
+  technique "古镜照神"
+  coverage "强化版。朔望与月色独立累计，转魄攻击先扣血再结算。同一攻击内单个目标的分摊与直接受击合并计次。"
+  baseStats {hp: 1435.896, atk: 679.14, def: 485.1, spd: 96}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "暴击伤害" cd 37.3
+  minor "速度" spd 9
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "月犯天关" {}
+  eidolon 2 "朔晕七星" {}
+  eidolon 3 "半璧迫望" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "持秉玄烛" {}
+  eidolon 5 "晦入三台" { boost skill 2 boost basic 1 }
+  eidolon 6 "蚀变于娄" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "02" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.9, 0.99, 1.08, 1.17, 1.26, 1.35, 1.4625, 1.575, 1.6875, 1.8, 1.89, 1.98, 2.07, 2.16, 2.25}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 2 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99, 1.035, 1.08, 1.125}
+  skillColumn "03" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3}
+  skillColumn "04" 1 {0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05}
+  skillColumn "04" 2 {0.22, 0.242, 0.264, 0.286, 0.308, 0.33, 0.3575, 0.385, 0.4125, 0.44, 0.462, 0.484, 0.506, 0.528, 0.55}
+  skillColumn "04" 3 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "04" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 6 {0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.4625, 0.475, 0.4875, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55}
+  skillColumn "04" 7 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {1}
+  skillColumn "07" 2 {20}
+  skillColumn "07" 3 {1}
+  skillColumn "07" 4 {0.8}
+  skillColumn "07" 5 {15}
+
+  // kit.params["09"] · 角色 · 15 级
+  skillColumn "09" 0 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "09" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "09" 2 {0.375, 0.4125, 0.45, 0.4875, 0.525, 0.5625, 0.609375, 0.65625, 0.703125, 0.75, 0.7875, 0.825, 0.8625, 0.9, 0.9375}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["死境", "剑首", "霜魄"]
+    data state = {moon: 0, phase: 0, light: 0, losses: 0, pierce: 0, boost: 0}
+    data fields = {moon: ["朔望", 5], light: ["月色", 5], losses: ["生命损失次数", 20], phase: ["转魄", 1]}
+
+    fn gain(b, u, n) {
+      let s = u.state
+      let cap = u.rank >= 6 and s.phase ? 5 : 4
+      if s.moon >= cap and traceEnabled(u, "霜魄") { s.pierce = 1 }
+      s.moon = Math.min(cap, s.moon + n)
+      if not s.phase and s.moon >= u.param("talent", "04", 4) {
+        s.phase = 1
+        s.moon += u.rank >= 6 ? 3 : 1
+        b.advance(u, u.param("talent", "04", 5) * 100)
+      }
+    }
+    fn moonStrike(b, u, ult) {
+      let s = u.state
+      let m = b.main()
+      let tag = ult ? "终结技" : "强化战技"
+      if u.rank >= 1 { b.buff(u, "月犯天关", 1, {cd: 36}) }
+      b.strike(u, tag, fn() {
+        if s.phase {
+          for v in fieldTargets(b) { if v != u { b.drain(v, b.stat(v).hp * u.param("talent", "04", 1), u) } }
+        }
+        let hp = b.stat(u).hp
+        let bonus = ult ? (s.phase and traceEnabled(u, "死境") ? 20 : 0) : (s.boost ? 80 : 0)
+        let weights = ult ? [1] : [1, 1, 1, 2, 5]
+        splitHits(b, aroundTarget(b.targets(), m), weights, fn(e, w) {
+          let n = ult ? (e == m ? u.param("ultimate", "03", 0) : u.param("ultimate", "03", 2)) : (e == m ? u.param("skill", "09", 0) : u.param("skill", "09", 2))
+          b.deal(u, e, n * w, {base: hp, breakPower: (ult or e == m ? 20 : 10) * w, dmg: bonus})
+          if u.rank >= 1 and e == m { b.deal(u, m, 0.8 * w, {base: hp, label: "月犯天关", dmg: bonus}) }
+        })
+      })
+      s.pierce = 0
+      if ult {
+        gain(b, u, u.param("ultimate", "03", 1))
+        if u.rank >= 2 { s.boost = 1 }
+      } else {
+        s.boost = 0
+        s.moon -= u.param("skill", "09", 1)
+        if not s.moon {
+          s.phase = 0
+          s.light = 0
+        }
+      }
+    }
+    hook setup(b, u) {
+      if u.tech {
+        b.energy(u, 15)
+        gain(b, u, 1)
+        for e in b.targets() {
+          if statusLands(b, u, e, 1, "古镜照神") {
+            e.frozen = true
+            e.freezeHit = {unit: u, n: 0.8}
+          }
+        }
+      }
+    }
+    hook modifyHit(b, u, x) {
+      if x.u != u { stop }
+      if x.o.label == "冻结附加伤害" { x.o.base = x.s.hp }
+      if u.state.pierce and x.direct { x.p.ignore += 25 }
+    }
+    hook modifiers(b, u, v, p) {
+      if v != u or not u.state.phase { stop }
+      p.cr += u.param("talent", "04", 6) * 100
+      p.cd += u.state.light * (u.param("talent", "04", 2) * 100 + (u.rank >= 4 ? 20 : 0))
+      if u.rank >= 6 { p.pen += 30 }
+      if traceEnabled(u, "死境") { p.effectRes += 35 }
+    }
+    hook on(b, u, event, x) {
+      if event == "enemyAttackStepEnd" { u.hitTargets = [] }
+      if ["hurt", "hpLoss", "memoLoss", "sharedDamage"].includes(event) and x.loss > 0 {
+        // 分摊逐段返回，普通攻击按目标返回，忆灵自身消耗没有 packet。
+        if x.packet {
+          let target = x.memo or x.unit
+          if u.hitAction != b.action or not u.hitTargets { u.hitTargets = [] }
+          u.hitAction = b.action
+          if u.hitTargets.includes(target) { stop }
+          u.hitTargets.push(target)
+        }
+        let s = u.state
+        if s.phase { s.light = Math.min(u.param("talent", "04", 3), s.light + 1) }
+        s.losses += 1
+        if s.losses >= u.param("talent", "04", 7) {
+          s.losses = 0
+          gain(b, u, 1)
+        }
+      }
+    }
+
+    basic "流影方晖" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [3, 7], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {base: b.stat(u).hp, breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "无罅飞光" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() { b.deal(u, b.main(), u.param("skill", "02", 0), {base: b.stat(u).hp, breakPower: 20}) })
+        gain(b, u, u.param("skill", "02", 1))
+        b.energy(u, traceEnabled(u, "剑首") ? 35 : 20)
+      }
+    }
+
+    enhanced "寒川映月" {
+      kind: "强化战技",
+      ready: fn(b, u) { return u.state.phase > 0 },
+      run: fn(b, u) {
+        moonStrike(b, u, false)
+        b.energy(u, traceEnabled(u, "剑首") ? 38 : 30)
+      }
+    }
+
+    ultimate "昙华生灭，天河泻梦" {
+      run: fn(b, u) {
+        moonStrike(b, u, true)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

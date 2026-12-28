@@ -1,0 +1,237 @@
+use Battle
+
+// https://hsr.keqingmains.com/lingsha/ 原版浮元额外单体等同群攻削韧，一魂持续到敌人离场。
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Lingsha_00_Ability.json
+role R1222 "1222" {
+  identity "1222"
+  name "灵砂"
+  path "丰饶"
+  element "火"
+  energy 110 start 55
+  technique "流翠散云"
+  coverage "浮元每次行动消耗一次次数。遗爇立即触发的追加攻击不消耗次数。浮元的群攻和优先单体各削韧10，六魂额外四段各削韧5。原版一魂在弱点击破前生效，恢复韧性后仍保留。"
+  baseStats {hp: 1358.28, atk: 679.14, def: 436.59, spd: 98}
+  stats {hp: 3840, atk: 2280, def: 1190, spd: 151, cr: 12, cd: 62, be: 167, healing: 34.56, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "击破特攻" be 37.3
+  minor "生命百分比" hpPct 18
+  minor "攻击百分比" atkPct 10
+
+  eidolon 1 "馨气当盛，除邪避讳" {}
+  eidolon 2 "欹枕垂云，烟奁红雪" {}
+  eidolon 3 "含芽细炷，浪蕊浓焚" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "横垂宝幄，半拂琼筵" {}
+  eidolon 5 "纵横圆转，内常不倾" { boost skill 2 boost basic 1 }
+  eidolon 6 "晓兰深藏，宿香暗贮" {}
+
+  // 普攻 · 肃香
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 识烟飞彩
+  skillColumn "02" 0 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "02" 1 {0.1, 0.105, 0.11, 0.115, 0.12, 0.124, 0.128, 0.132, 0.136, 0.14, 0.144, 0.148, 0.152, 0.156, 0.16}
+  skillColumn "02" 2 {105, 168, 215.25, 262.5, 294, 325.5, 349.125, 372.75, 396.375, 420, 443.625, 467.25, 490.875, 514.5, 538.125}
+  skillColumn "02" 3 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+
+  // 终结技 · 幔亭缭霞
+  skillColumn "03" 0 {0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.275, 1.35, 1.425, 1.5, 1.56, 1.62, 1.68, 1.74, 1.8}
+  skillColumn "03" 1 {0.08, 0.085, 0.09, 0.095, 0.1, 0.104, 0.108, 0.112, 0.116, 0.12, 0.124, 0.128, 0.132, 0.136, 0.14}
+  skillColumn "03" 2 {90, 144, 184.5, 225, 252, 279, 299.25, 319.5, 339.75, 360, 380.25, 400.5, 420.75, 441, 461.25}
+  skillColumn "03" 3 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "03" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 天赋 · 烟斜雾横，氛氲化生
+  skillColumn "04" 0 {90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90}
+  skillColumn "04" 1 {0.375, 0.4125, 0.45, 0.4875, 0.525, 0.5625, 0.609375, 0.65625, 0.703125, 0.75, 0.7875, 0.825, 0.8625, 0.9, 0.9375}
+  skillColumn "04" 2 {0.08, 0.085, 0.09, 0.095, 0.1, 0.104, 0.108, 0.112, 0.116, 0.12, 0.124, 0.128, 0.132, 0.136, 0.14}
+  skillColumn "04" 3 {90, 144, 184.5, 225, 252, 279, 299.25, 319.5, 339.75, 360, 380.25, 400.5, 420.75, 441, 461.25}
+  skillColumn "04" 4 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "04" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 6 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 7 {0.375, 0.4125, 0.45, 0.4875, 0.525, 0.5625, 0.609375, 0.65625, 0.703125, 0.75, 0.7875, 0.825, 0.8625, 0.9, 0.9375}
+
+  // 秘技 · 流翠散云
+  skillColumn "07" 0 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["朱燎", "兰烟", "遗爇"]
+    data state = {rabbit: 0, cool: 0}
+
+    hook setup(b, u) {
+      let s = u.state
+      u.rabbitClock = {
+        name: "浮元",
+        gauge: 10000,
+        get hp() { return u.hp },
+        get paused() { return not s.rabbit },
+        speed: fn() { return u.param("talent", "04") }
+      }
+      b.addClock(u.rabbitClock, fn() {
+        return {
+          unit: u,
+          kind: "追加攻击",
+          label: "浮元",
+          fn: fn() {
+            u.rabbitClock.gauge = 10000
+            u.role.rabbit(b, u)
+            if not --s.rabbit { b.emit("dismiss", {unit: u}) }
+          }
+        }
+      })
+      if u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          u.role.call(b, u)
+          u.role.drunk(b, u, tableParam(u, "07", 1))
+        }, 0)
+      }
+    }
+
+    hook onDefeat(b, u) {
+      if u.state.rabbit {
+        u.state.rabbit = 0
+        b.emit("dismiss", {unit: u})
+      }
+    }
+
+    hook call(b, u) {
+      let s = u.state
+      if not s.rabbit {
+        u.rabbitClock.gauge = 10000
+        b.emit("summon", {unit: u})
+      }
+      s.rabbit = Math.min(u.param("talent", "04", 4), s.rabbit + u.param("talent", "04", 6))
+    }
+
+    hook drunk(b, u, turns = u.param("ultimate", "03", 4)) {
+      let n = 100 * u.param("ultimate", "03", 3)
+      for e in b.targets() {
+        applyDebuff(b, u, e, "醇醉", turns, {击破易伤: n, 超击破易伤: n})
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u.rank >= 6 and u.state.rabbit { p.pen += 20 }
+      if u == v and u.rank >= 1 { p.efficiency = (p.efficiency or 0) + 50 }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if u != v or not traceEnabled(u, "朱燎") { stop }
+      let be = Math.min(200, convertibleStat(b, u, "be"))
+      p.atk += u.white.atk * be * 0.0025
+      p.healing += be * 0.1
+      mark?.("朱燎", u)
+    }
+
+    hook on(b, u, event, x) {
+      // 原版一魂在 OnBeforeBeingBreak 添加，恢复韧性不移除。
+      if event == "beforeBreak" and u.rank >= 1 and not x.exo {
+        applyDebuff(b, u, x.enemy, "灵砂 · 防御降低", 999, {defDown: 20})
+      }
+      if event == "turnStart" and x.unit == u and not x.extra and u.state.cool { u.state.cool -= 1 }
+      if not ["hurt", "hpLoss", "memoLoss"].includes(event) or not (x.loss > 0) { stop }
+      if not traceEnabled(u, "遗爇") or not u.state.rabbit or u.state.cool or u.rescuePending { stop }
+      let low = lowestRatio(teamTargets(b), b)
+      if low and low.hp <= b.stat(low).hp * 0.6 {
+        u.rescuePending = true
+        b.enqueue(u, "追加攻击", "遗爇", fn() {
+          u.rescuePending = false
+          if u.hp > 0 and u.state.rabbit {
+            u.state.cool = 2
+            u.role.rabbit(b, u)
+          }
+        }, 4)
+      }
+    }
+
+    hook heal(b, u, k, flat) {
+      let p = b.stat(u)
+      for v in teamTargets(b) {
+        b.heal(v, (p.atk * k + flat) * (1 + p.healing / 100), u)
+      }
+    }
+
+    hook rabbit(b, u) {
+      let p = fn(i) { return u.param("talent", "04", i) }
+      b.strike(u, "追加攻击", fn() {
+        for e in b.targets() {
+          b.deal(u, e, p(1), {label: "浮元", breakPower: 10})
+        }
+        repeat u.rank >= 6 ? 5 : 1 as i {
+          if not (b.targets().length) { break }
+          let list = b.targets().filter(fn(e) { return e.tough > 0 and e.weak.includes("火") })
+          let t = b.pick(list.length ? list : b.targets(), "浮元额外攻击")
+          if i {
+            b.deal(u, t, 0.5, {label: "浮元 · 六魂", breakPower: 5})
+          } else {
+            b.deal(u, t, p(7), {label: "浮元 · 额外攻击", breakPower: 10})
+          }
+        }
+      })
+      for v in teamTargets(b) {
+        cleanseDebuffs(b, v, false, p(5), true)
+      }
+      u.role.heal(b, u, p(2), p(3))
+      if u.rank >= 4 {
+        let v = teamTargets(b).sort(fn(a, c) { return a.hp - c.hp })[0]
+        if not v { stop }
+        let z = b.stat(u)
+        b.heal(v, z.atk * 0.4 * (1 + z.healing / 100), u)
+      }
+    }
+
+    basic "肃香" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "肃香", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1, u)
+        if traceEnabled(u, "兰烟") { b.energy(u, 10) }
+      }
+    }
+
+    skill "识烟飞彩" {
+      kind: "战技",
+      prefer: fn(b, u) { return u.state.rabbit <= 2 or b.world.sp >= 4 },
+      run: fn(b, u) {
+        b.pay(u)
+        let p = fn(i) { return u.param("skill", "02", i) }
+        b.strike(u, "战技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, p(0), {label: "识烟飞彩", breakPower: 10})
+          }
+        })
+        u.role.call(b, u)
+        u.role.heal(b, u, p(1), p(2))
+        b.advance(u.rabbitClock, 100 * p(3))
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "幔亭缭霞" {
+      run: fn(b, u) {
+        u.role.drunk(b, u)
+        if u.rank >= 2 {
+          for v in teamTargets(b) {
+            b.buff(v, "灵砂 · 击破特攻", 3, {be: 40}, u)
+          }
+        }
+        let p = fn(i) { return u.param("ultimate", "03", i) }
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, p(0), {label: "幔亭缭霞", breakPower: 20})
+          }
+        })
+        u.role.heal(b, u, p(1), p(2))
+        if u.state.rabbit { b.advance(u.rabbitClock, 100 * p(5)) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

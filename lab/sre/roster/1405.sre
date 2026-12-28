@@ -1,0 +1,287 @@
+use Battle
+
+// 来自 Content/role-1405.json。Nanoka 4.7.55。
+role R1405 "1405" {
+  identity "1405"
+  name "那刻夏"
+  path "智识"
+  element "风"
+  energy 140 start 70
+  technique "瞳扉之彩"
+  coverage "战技出手前检查主目标的质性揭露，首段削韧 10、后续各 5。昔涟额外弹射保留削韧与植入，只有原有段数回能。秘技可用 shared.anaxaOpener 指定开战属性。升华将在敌方回合开始解除，特殊部件的控制时点待复核。"
+  baseStats {hp: 970.2, atk: 756.756, def: 557.865, spd: 97}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "风属性伤害" windDamage 22.4
+  minor "暴击率" cr 12
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "月掩星夜的魔术师" {}
+  eidolon 2 "真实历史的自然人" {}
+  eidolon 3 "镌刻进深空的瞳孔" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "坠落在山谷的炽热" {}
+  eidolon 5 "离心漩涡外的胚种" { boost skill 2 boost talent 2 }
+  eidolon 6 "万物皆在万物之中" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // 楚痛，酿造实识 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 分形，驱逐虚知 · 15 级
+  skillColumn "02" 0 {0.35, 0.385, 0.42, 0.455, 0.49, 0.525, 0.56875, 0.6125, 0.65625, 0.7, 0.735, 0.77, 0.805, 0.84, 0.875}
+  skillColumn "02" 1 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+  skillColumn "02" 2 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+
+  // 生息破土，世界塑造 · 15 级
+  skillColumn "03" 0 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76, 1.84, 1.92, 2}
+
+  // 四分明哲，三重至高 · 15 级
+  skillColumn "04" 0 {0.18, 0.192, 0.204, 0.216, 0.228, 0.24, 0.255, 0.27, 0.285, 0.3, 0.312, 0.324, 0.336, 0.348, 0.36}
+  skillColumn "04" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 2 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // 瞳扉之彩 · 1 级
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {3}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+
+    data traceNodes = ["流浪的能指", "必要的留白", "质性的嬗变"]
+    data state = {firstSkill: true, reason: false, insight: false}
+    data fields = {reason: ["理性", 1], insight: ["真知", 1]}
+
+    // TAvatar_Anaxa_00_AddWeakness 的随机分支按此顺序排列。
+    let elements = ["物理", "风", "火", "雷", "冰", "量子", "虚数"]
+
+    fn exposed(u, e) {
+      return e.weak.length >= u.param("talent", "04", 2)
+    }
+
+    // 质性揭露随弱点数量即时变化，供其他角色和遗器查询负面状态。
+    fn reveal(b, u, e) {
+      let active = exposed(u, e)
+      let effect = e.buffs.find(fn(f) { return f.by == u.uid and f.name == "质性揭露" })
+      if active and not effect {
+        applyDebuff(b, u, e, "质性揭露", 9999, {}).undispellable = true
+      } else if not active and effect {
+        e.buffs = e.buffs.filter(fn(f) { return f != effect })
+      }
+    }
+
+    fn implantDebuff(b, u, e, element, turns, label) {
+      if not e or e.hp <= 0 { stop }
+      b.implant(u, e, element, turns, label)
+      let effect = effectFrom(e, label + " · " + element, u)
+      if effect {
+        effect.debuff = true
+        b.emit("debuffApplied", {unit: u, enemy: e, effect: effect})
+      }
+    }
+
+    // 先补缺少的属性。七种齐备时，原生弱点的权重为零，优先续入非原生弱点。
+    // 七种全为天然弱点的训练目标仍沿用全池选取。
+    fn addWeakness(b, u, e) {
+      if not e or e.hp <= 0 { stop }
+      let missing = elements.filter(fn(k) { return not e.weak.includes(k) })
+      let pool = missing.length ? missing : elements.filter(fn(k) { return not e.natural.includes(k) })
+      let k = b.pick(pool.length ? pool : elements, "四分明哲 · 随机弱点")
+      implantDebuff(b, u, e, k, u.param("talent", "04", 1), "四分明哲")
+    }
+
+    fn enter(b, u, enemies) {
+      if u.rank < 2 { stop }
+      for e in enemies {
+        addWeakness(b, u, e)
+        let res = {}
+        for k in elements { res[k + "ResDown"] = 20 }
+        // AvatarStatusConfig · Rank02_Property 为不可驱散的全属性减抗。
+        applyDebuff(b, u, e, "真实历史的自然人", 9999, res).undispellable = true
+      }
+    }
+
+    fn sublimate(b, u, e) {
+      for k in elements { b.implant(u, e, k, 1, "升华") }
+      let resists = e.controlRes or e.controlImmune or e.immuneControl
+      applyDebuff(b, u, e, "升华", 1, {blockExtra: resists ? 0 : 1}).control = not resists
+    }
+
+    fn release(e, u) {
+      let marked = e.buffs.filter(fn(f) { return f.by == u.uid and (f.name == "升华" or f.name == "升华 · " + f.mods.weakness) })
+      if not marked.length { stop }
+      e.buffs = e.buffs.filter(fn(f) { return not marked.includes(f) })
+      e.weak = e.weak.filter(fn(k) { return e.natural.includes(k) or e.buffs.some(fn(f) { return f.mods.weakness == k }) })
+    }
+
+    fn shot(b, u, e, skill, dmg, cut) {
+      if skill and u.rank >= 1 {
+        applyDebuff(b, u, e, "月掩星夜的魔术师", 2, {defDown: 16})
+      }
+      let power = skill ? u.param("skill", "02") : u.param("basic", "01")
+      b.deal(u, e, power, {label: skill ? "分形，驱逐虚知" : "楚痛，酿造实识", dmg: dmg, breakPower: cut})
+      addWeakness(b, u, e)
+    }
+
+    // 指定目标在出手前检查一次。弹射中途达到五弱点不会追溯触发。
+    fn cast(b, u, target, bonus, copied = false) {
+      let start = b.targets()
+      if not start.length { stop }
+      let main = start.includes(target) ? target : b.pick(start, "原目标退场 · 重选")
+      let again = not bonus and exposed(u, main)
+      let dmg = 100 * start.length * u.param("skill", "02", 2)
+      let original = 1 + u.param("skill", "02", 1)
+      let hits = original + (u.state.insight ? u.reason[0] : 0)
+      b.strike(u, "战技", fn() {
+        if u.rank >= 4 {
+          let buff = u.buffs.find(fn(f) { return f.name == "坠落在山谷的炽热" and f.by == u.uid })
+          let stacks = Math.min(2, (buff?.count or 0) + 1)
+          b.buff(u, "坠落在山谷的炽热", 2, {atk: u.white.atk * 0.3 * stacks}, u).count = stacks
+        }
+        let seen = bag()
+        repeat hits as i {
+          let alive = b.targets()
+          if not alive.length { break }
+          let fresh = alive.filter(fn(e) { return not seen.has(e) })
+          let e = i == 0 and alive.includes(main) ? main : b.pick(fresh.length ? fresh : alive, "分形 · 弹射")
+          shot(b, u, e, true, dmg, i == 0 ? 10 : 5)
+          seen.add(e)
+          // Anaxa_00_Skill02_SingleHit · SPHitRatio 只给原战技弹射段回能。
+          if i < original { b.energy(u, 6) }
+        }
+      }, {primary: main, anaxaTarget: again ? main : null, copy: copied, anaxaExtra: bonus, anaxaSkill: true})
+    }
+
+    fn insight(b, u) {
+      if not u.state.reason { stop }
+      u.state.reason = false
+      u.state.insight = true
+      b.note("真知 · 智识攻击力与战技伤害提高")
+    }
+
+    hook setup(b, u) {
+      u.erudition = b.party.filter(fn(v) { return v.role.path == "智识" }).length
+      enter(b, u, b.targets())
+      if u.tech {
+        let first = b.world.anaxaOpener
+        let element = elements.includes(first) ? first : b.party[0].element
+        for e in b.targets() {
+          implantDebuff(b, u, e, element, u.param("tech", "07", 1), u.role.techName)
+        }
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if traceEnabled(u, "必要的留白") {
+        if v == u and (u.erudition == 1 or u.rank >= 6) { p.cd += 140 }
+        if u.erudition >= 2 or u.rank >= 6 { p.dmg += 50 }
+        mark?.("必要的留白", u)
+      }
+      if u.state.insight and v.role.path == "智识" {
+        p.atk += v.white.atk * u.reason[2]
+        mark?.("真知", u, 1, "战技伤害提高 " + Number((100 * u.reason[1]).toFixed(3)) + "%")
+      }
+    }
+
+    hook modifyHit(b, u, {u: v, e, tag, s, o, type}) {
+      if u.state.insight and v.role.path == "智识" and ["战技", "强化战技"].includes(tag) {
+        s.dmg += 100 * u.reason[1]
+      }
+      if v != u or type == "真实" { stop }
+      if exposed(u, e) { s.dmg += 100 * u.param("talent", "04") }
+      if traceEnabled(u, "质性的嬗变") { o.ignore = (o.ignore or 0) + 4 * Math.min(7, e.weak.length) }
+      if u.rank >= 6 { o.mult = (o.mult ?? 1) * 1.3 }
+    }
+
+    hook onDefeat(b, u) {
+      for e in b.targets() {
+        e.buffs = e.buffs.filter(fn(f) { return f.by != u.uid or f.name != "质性揭露" })
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "enemyTurnStart" {
+        release(x.unit, u)
+        reveal(b, u, x.unit)
+      }
+      if event == "weakness" { reveal(b, u, x.enemy) }
+      // 敌人回合结束先递减植入效果，随后同步揭露状态，不能滞留到下一次行动。
+      if event == "actionResolved" and x.unit?.weak { reveal(b, u, x.unit) }
+      if event == "enemyEnter" or event == "waveStart" { enter(b, u, x.enemies) }
+      if ["boot", "enemyEnter", "waveStart", "phaseStart", "attackStart", "clockStart"].includes(event) {
+        for e in b.targets() { reveal(b, u, e) }
+      }
+      if x.unit != u { stop }
+      // @receives 1415 m18
+      if event == "verse" and x.code == "m18" {
+        x.handled = true
+        // AmazingBuff_Anaxa、HaloMain 和 Sub 均监听昔涟阵亡，已给出的战技点保留。
+        bindEffect(x, "poem", fn() {
+          u.state.reason = false
+          u.state.insight = false
+          delete u.reason
+        })
+        u.reason = x.values
+        u.state.reason = true
+        b.sp(x.values[3], x.source)
+        b.actNow(u)
+      }
+      if event == "turnStart" {
+        u.state.insight = false
+        if traceEnabled(u, "流浪的能指") and not b.targets().some(fn(e) { return exposed(u, e) }) {
+          b.energy(u, 30, false, "流浪的能指")
+        }
+      }
+      if event == "attackEnd" and x.anaxaSkill and u.state.firstSkill {
+        u.state.firstSkill = false
+        if u.rank >= 1 { b.sp(1, u) }
+      }
+      if event == "attackEnd" and x.anaxaTarget {
+        let target = x.anaxaTarget
+        // 奇袭的额外战技也属于复制分支，不能再次消耗军功。
+        if x.copy {
+          cast(b, u, target, true, true)
+        } else {
+          b.enqueue(u, "战技", "质性揭露 · 额外战技", fn() { cast(b, u, target, true) }, 5)
+        }
+      }
+    }
+
+    basic "楚痛，酿造实识" {
+      kind: "普攻",
+      run: fn(b, u) {
+        insight(b, u)
+        let e = b.main()
+        let again = exposed(u, e)
+        b.strike(u, "普攻", fn() { shot(b, u, e, false, 0, 10) }, {primary: e, anaxaTarget: again ? e : null})
+        b.sp(1)
+        b.energy(u, 20 + (traceEnabled(u, "流浪的能指") ? 10 : 0))
+      }
+    }
+
+    skill "分形，驱逐虚知" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        insight(b, u)
+        cast(b, u, b.main(), false)
+      }
+    }
+
+    ultimate "生息破土，世界塑造" {
+      run: fn(b, u) {
+        for e in b.targets() { sublimate(b, u, e) }
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("ultimate", "03"), {label: "生息破土，世界塑造", breakPower: 20})
+            addWeakness(b, u, e)
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+// 纯 SRE 演示，未改动命途宿主。用单独的系统名、计数器名和伤害名防止跨库碰撞。
+library Pulse {
+  battle {
+    fn pulseTeam(b) { return b.available().filter(fn(v) { return v.role.path == "脉冲" }) }
+
+    fn addPulse(b, amount) {
+      let g = b.world
+      let old = g.pulse
+      g.pulse = cap(old + amount, 0, 10)
+      if old != g.pulse { b.emit("pulseChange", {old: old, value: g.pulse}) }
+    }
+
+    fn pulseWave(b) {
+      let participants = pulseTeam(b)
+      let count = b.world.pulse
+      if not count or not participants.length { stop }
+      addPulse(b, -count)
+      b.note("同步脉冲 · 消耗 " + count + " 层")
+      for ally in participants { b.emit("pulseWave", {unit: ally, count: count}) }
+    }
+
+    system "example/pulse" {
+      paths: ["脉冲"],
+      init: fn(b) {
+        b.world.pulse = 0
+        b.trackResource("pulse")
+        b.registerDamage("脉冲伤害", fn(b, hit) {
+          return {base: hit.s.atk, bonus: 1 + 0.1 * hit.o.stacks, extra: {pulseCount: hit.o.stacks}}
+        })
+        let clock = {
+          uid: "example.pulse", name: "同步脉冲", hp: 1, gauge: 10000, remainingKey: "pulseRemaining",
+          environment: true, speed: fn() { return 120 }
+        }
+        b.addClock(clock, fn() {
+          if not pulseTeam(b).length or not b.world.pulse {
+            clock.gauge = 10000
+            return null
+          }
+          return {unit: clock, kind: "命途行动", label: "同步脉冲", fn: fn() {
+            clock.gauge = 10000
+            pulseWave(b)
+          }}
+        })
+      },
+      events: ["attackEnd"],
+      on: fn(b, event, action) {
+        if b.world.pulse == undefined or action.pulseWave { stop }
+        if b.party.includes(action.unit) and action.enemies.size { addPulse(b, 1) }
+      }
+    }
+  }
+}

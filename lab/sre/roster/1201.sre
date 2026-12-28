@@ -1,0 +1,189 @@
+use Battle
+
+// 来自 Content/role-1201.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1201 "1201" {
+  identity "1201"
+  name "青雀"
+  path "智识"
+  element "量子"
+  energy 140 start 70
+  technique "独弈之乐"
+  coverage "三色独立抽牌，战技沿用当前回合。WIP · 满手换牌按弃最少花色，同数随机。二魂每次抽牌动作回能一次，四魂追击保留本次强化。"
+  baseStats {hp: 1023.12, atk: 652.68, def: 441, spd: 98}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "量子属性伤害" quantumDamage 14.4
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "散勇化骁摸幺鱼" {}
+  eidolon 2 "棋枰作枕好入眠" {}
+  eidolon 3 "观琼视茕门前清" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "帝垣翔鳞和绝张" {}
+  eidolon 5 "七星流离全不靠" { boost skill 2 boost basic 1 }
+  eidolon 6 "虚心平意候枭卢" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 1 {0.14, 0.154, 0.168, 0.182, 0.196, 0.21, 0.2275, 0.245, 0.2625, 0.28, 0.294, 0.308, 0.322, 0.336, 0.35}
+  skillColumn "02" 2 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16, 2.24, 2.32, 2.4}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.36, 0.396, 0.432, 0.468, 0.504, 0.54, 0.585, 0.63, 0.675, 0.72, 0.756, 0.792, 0.828, 0.864, 0.9}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {2}
+
+  // kit.params["08"] · 角色 · 10 级
+  skillColumn "08" 0 {1.2, 1.44, 1.68, 1.92, 2.16, 2.4, 2.64, 2.88, 3.12, 3.36}
+  skillColumn "08" 1 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["争番", "听牌", "抢杠"]
+    data state = {a: 0, b: 0, c: 0, stacks: 0, kong: false, chase: false, refunded: false}
+    data fields = {a: ["万", 4], b: ["筒", 4], c: ["条", 4], kong: ["暗杠", 1], stacks: ["战技增伤", 4], chase: ["不求人", 1]}
+
+    fn full(s) { return Math.max(s.a, s.b, s.c) >= 4 }
+
+    fn discard(b, s) {
+      let keys = ["a", "b", "c"].filter(fn(k) { return s[k] > 0 })
+      if not keys.length { stop }
+      let n = Math.min(...keys.map(fn(k) { return s[k] }))
+      let k = b.pick(keys.filter(fn(key) { return s[key] == n }), "弃牌")
+      s[k] -= 1
+    }
+
+    fn draw(b, u, n) {
+      let s = u.state
+      if s.kong or full(s) { stop }
+      repeat n as i {
+        let k = b.pick(["a", "b", "c"], "抽牌")
+        s[k] += 1
+        if s.a + s.b + s.c > 4 { discard(b, s) }
+        if full(s) { break }
+      }
+      if u.rank >= 2 { b.energy(u, 1) }
+    }
+
+    fn check(s) {
+      if full(s) {
+        s.a = 0
+        s.b = 0
+        s.c = 0
+        s.kong = true
+      }
+    }
+
+    fn throwTiles(b, u, e, boost) {
+      let targets = aroundTarget(b.targets(), e)
+      b.deal(u, e, boost ? u.param("basic", "08") : u.param("basic", "01", 0), {label: boost ? "杠上开花！" : "门前清", breakPower: boost ? 20 : 10})
+      if boost {
+        for v in targets {
+          if v != e { b.deal(u, v, u.param("basic", "08", 1), {label: "杠上开花！", breakPower: 10}) }
+        }
+      }
+    }
+
+    fn play(b, u, boost) {
+      let m = b.main()
+      if not boost { discard(b, u.state) }
+      b.strike(u, boost ? "强化普攻" : "普攻", fn() { throwTiles(b, u, m, boost) })
+      if u.state.chase {
+        u.state.chase = false
+        followUp(b, u, "不求人", m, fn(b, u, e) {
+          u.echo = boost
+          throwTiles(b, u, e, boost)
+          u.echo = false
+        })
+      }
+      if boost {
+        u.state.kong = false
+        if traceEnabled(u, "抢杠") { b.buff(u, "抢杠", 1, {spd: u.white.spd * 0.1}, u) }
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u != v { stop }
+      if u.state.kong or u.echo { p.atk += u.white.atk * u.param("talent", "04", 0) }
+      p.dmg += u.state.stacks * (u.param("skill", "02", 1) * 100 + (traceEnabled(u, "听牌") ? 10 : 0))
+    }
+
+    hook setup(b, u) { if u.tech { draw(b, u, 2) } }
+
+    hook on(b, u, event, x) {
+      if event == "turnStart" or event == "memoTurnStart" {
+        draw(b, u, 1)
+        if event == "turnStart" and x.unit == u { check(u.state) }
+      }
+      if event == "moveEnd" and x.unit == u and x.move == u.role.skill { x.continueTurn = true }
+    }
+
+    hook afterTurn(b, u) {
+      u.state.stacks = 0
+      u.state.chase = false
+    }
+
+    enhanced "杠上开花！" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.kong },
+      run: fn(b, u) {
+        play(b, u, true)
+        b.energy(u, 20)
+        if u.rank >= 6 { b.sp(1) }
+      }
+    }
+
+    basic "门前清" {
+      kind: "普攻",
+      run: fn(b, u) {
+        play(b, u, false)
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "海底捞月" {
+      kind: "战技",
+      ready: fn(b, u) { return not u.state.kong and b.world.sp >= 1 },
+      run: fn(b, u) {
+        b.pay(u)
+        // 每次海底捞月只选中自己一次，摸牌数量不影响司铎层数。
+        b.emit("targetAlly", {unit: u, target: u, kind: "战技"})
+        let s = u.state
+        draw(b, u, u.param("skill", "02", 0))
+        s.stacks = Math.min(u.param("skill", "02", 2), s.stacks + 1)
+        if not s.refunded and traceEnabled(u, "争番") {
+          b.sp(1)
+          s.refunded = true
+        }
+        if u.rank >= 4 and b.random("不求人") < 0.24 { s.chase = true }
+        check(s)
+      }
+    }
+
+    ultimate "四幺暗刻？和！" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() { b.deal(u, e, u.param("ultimate", "03", 0), {label: "四幺暗刻？和！", breakPower: 20, dmg: u.rank >= 1 ? 10 : 0}) }
+        })
+        u.state.a = 4
+        u.state.b = 0
+        u.state.c = 0
+        if b.choosing == u or u.state.stacks { check(u.state) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

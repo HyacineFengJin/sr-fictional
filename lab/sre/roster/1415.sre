@@ -1,0 +1,551 @@
+use Battle
+
+role R1415 "1415" {
+  identity "1415"
+  name "昔涟"
+  path "记忆"
+  element "冰"
+  energy 0 start 0
+  technique "西风尽头，宁谧永恒"
+  coverage "首大 24 点解锁、消耗 12 点。德谬歌可以选舞曲或点名赋诗，随故事自动弹射。14 首按当场行迹结算，联动由接收者处理。追击消耗未来、同帧先选技后自动舞曲、首次自动舞曲开始即减防按当前模型。结界不补计已离场目标的溢出伤害。未模拟秘技领域冲突。"
+  baseStats {hp: 1397.088, atk: 446.292, def: 582.12, spd: 101}
+  stats {hp: 6710, atk: 1480, def: 1170, spd: 181, cr: 49, cd: 147}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击伤害" cd 37.3
+  minor "速度" spd 9
+  minor "生命百分比" hpPct 10
+
+  eidolon 1 "空白，在诗篇的起点" {}
+  eidolon 2 "十三种光彩，倒映明天" {}
+  eidolon 3 "因你而在，如我所书" { boost ultimate 2 boost talent 2 boost memoSkill 1 }
+  eidolon 4 "请笑着，写就下一页" {}
+  eidolon 5 "目光，流溢昨日的花圃" { boost skill 2 boost basic 1 boost memoTalent 1 }
+  eidolon 6 "记忆，化作涟漪片片♪" {}
+
+  // 普攻 · 看，希望的起始！
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+  skillColumn "01" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 战技 · 盛放吧，来世的乐土
+  skillColumn "02" 0 {0.12, 0.132, 0.144, 0.156, 0.168, 0.18, 0.195, 0.21, 0.225, 0.24, 0.252, 0.264, 0.276, 0.288, 0.3}
+  skillColumn "02" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 终结技 · 诗的「◦」誓约的「∞」
+  skillColumn "03" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 1 {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24}
+  skillColumn "03" 2 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "03" 3 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+
+  // 天赋 · 众愿啊，汇流如歌
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+  skillColumn "04" 2 {27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27}
+  skillColumn "04" 3 {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24}
+  skillColumn "04" 4 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+
+  // 秘技 · 西风尽头，宁谧永恒
+  skillColumn "07" 0 {30}
+  skillColumn "07" 1 {0.5}
+
+  // 普攻 · 向着爱与明天♪
+  skillColumn "08" 0 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42}
+  skillColumn "08" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "08" 2 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42}
+
+  // 终结技 · 一如初见的重逢
+  skillColumn "14" 0 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+
+  // 忆灵技 · 花与箭的舞曲
+  skillColumn "m01" 0 {0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84}
+  skillColumn "m01" 1 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+
+  // 忆灵技 · 此诗，献予一切生命
+  skillColumn "m02" 0 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "m02" 1 {0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56}
+  skillColumn "m02" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 忆灵天赋 · 等待，在所有的过去
+  skillColumn "m03" 0 {0.12, 0.144, 0.168, 0.192, 0.216, 0.24, 0.264, 0.288, 0.312, 0.336}
+  skillColumn "m03" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+  // 忆灵技 · 献予「创世」之诗
+  skillColumn "m13" 0 {0.08, 0.096, 0.112, 0.128, 0.144, 0.16, 0.176, 0.192, 0.208, 0.224}
+  skillColumn "m13" 1 {0.36, 0.432, 0.504, 0.576, 0.648, 0.72, 0.792, 0.864, 0.936, 1.008}
+  skillColumn "m13" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 忆灵技 · 献予「浪漫」之诗
+  skillColumn "m14" 0 {70, 70, 70, 70, 70, 70, 70, 70, 70, 70}
+  skillColumn "m14" 1 {0.36, 0.432, 0.504, 0.576, 0.648, 0.72, 0.792, 0.864, 0.936, 1.008}
+  skillColumn "m14" 2 {0.18, 0.216, 0.252, 0.288, 0.324, 0.36, 0.396, 0.432, 0.468, 0.504}
+
+  // 忆灵技 · 献予「门径」之诗
+  skillColumn "m15" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "m15" 1 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+  skillColumn "m15" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 忆灵技 · 献予「纷争」之诗
+  skillColumn "m16" 0 {1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8}
+  skillColumn "m16" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 忆灵技 · 献予「生死」之诗
+  skillColumn "m17" 0 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "m17" 1 {0.0012, 0.00144, 0.00168, 0.00192, 0.00216, 0.0024, 0.00264, 0.00288, 0.00312, 0.00336}
+  skillColumn "m17" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "m17" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "m17" 4 {0.0024, 0.00288, 0.00336, 0.00384, 0.00432, 0.0048, 0.00528, 0.00576, 0.00624, 0.00672}
+  skillColumn "m17" 5 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 忆灵技 · 献予「理性」之诗
+  skillColumn "m18" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "m18" 1 {0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56}
+  skillColumn "m18" 2 {0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84}
+  skillColumn "m18" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 忆灵技 · 献予「天空」之诗
+  skillColumn "m19" 0 {0.36, 0.432, 0.504, 0.576, 0.648, 0.72, 0.792, 0.864, 0.936, 1.008}
+  skillColumn "m19" 1 {12, 14.4, 16.8, 19.2, 21.6, 24, 26.4, 28.8, 31.2, 33.6}
+
+  // 忆灵技 · 献予「诡计」之诗
+  skillColumn "m20" 0 {0.18, 0.216, 0.252, 0.288, 0.324, 0.36, 0.396, 0.432, 0.468, 0.504}
+  skillColumn "m20" 1 {0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28}
+  skillColumn "m20" 2 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+
+  // 忆灵技 · 献予「负世」之诗
+  skillColumn "m21" 0 {0.08, 0.096, 0.112, 0.128, 0.144, 0.16, 0.176, 0.192, 0.208, 0.224}
+  skillColumn "m21" 1 {0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15}
+  skillColumn "m21" 2 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "m21" 3 {0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14}
+  skillColumn "m21" 4 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "m21" 5 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+  skillColumn "m21" 6 {0.36, 0.432, 0.504, 0.576, 0.648, 0.72, 0.792, 0.864, 0.936, 1.008}
+  skillColumn "m21" 7 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  skillColumn "m21" 8 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // 忆灵技 · 献予「海洋」之诗
+  skillColumn "m22" 0 {0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.32, 1.44, 1.56, 1.68}
+  skillColumn "m22" 1 {0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84}
+  skillColumn "m22" 2 {0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12}
+  skillColumn "m22" 3 {60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
+
+  // 忆灵技 · 献予「律法」之诗
+  skillColumn "m23" 0 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42}
+  skillColumn "m23" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 忆灵技 · 献予「岁月」之诗
+  skillColumn "m24" 0 {0.09, 0.108, 0.126, 0.144, 0.162, 0.18, 0.198, 0.216, 0.234, 0.252}
+  skillColumn "m24" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "m24" 2 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+
+  // 忆灵技 · 献予「大地」之诗
+  skillColumn "m25" 0 {0.12, 0.144, 0.168, 0.192, 0.216, 0.24, 0.264, 0.288, 0.312, 0.336}
+  skillColumn "m25" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "m25" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "m25" 3 {0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12}
+  skillColumn "m25" 4 {1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5}
+
+  // 忆灵技 · 献予「真我」之诗
+  skillColumn "m26" 0 {0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84}
+  skillColumn "m26" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, memoSkill: 6, memoTalent: 6}
+    data traceNodes = ["记忆的净子", "岁月的旅人", "三相的因果"]
+    data state = {memory: 0, field: 0, demi: 0, story: 0, songs: 0, dances: 0, poems: 0, voices: 0, future: 0}
+    data fields = {memory: ["追忆", 27], story: ["故事", 3], poems: ["获诗角色", 4], voices: ["追忆来源", 6], future: ["持有未来的角色", 3]}
+
+    // 诗篇按身份分派，角色副本保留原型联动。黄金裔和「记忆」分别判定，不看编号范围。
+    fn verse(v) {
+      let key = roleKey(v)
+      // @skill m13
+      if key == "8008" { return ["m13", "创世"] }
+      // @skill m14
+      if key == "1402" { return ["m14", "浪漫"] }
+      // @skill m15
+      if key == "1403" { return ["m15", "门径"] }
+      // @skill m16
+      if key == "1404" { return ["m16", "纷争"] }
+      // @skill m17
+      if key == "1407" { return ["m17", "生死"] }
+      // @skill m18
+      if key == "1405" { return ["m18", "理性"] }
+      // @skill m19
+      if key == "1409" { return ["m19", "天空"] }
+      // @skill m20
+      if key == "1406" { return ["m20", "诡计"] }
+      // @skill m21
+      if key == "1408" { return ["m21", "负世"] }
+      // @skill m22
+      if key == "1410" { return ["m22", "海洋"] }
+      // @skill m23
+      if key == "1412" { return ["m23", "律法"] }
+      // @skill m24
+      if key == "1413" { return ["m24", "岁月"] }
+      // @skill m25
+      if key == "1414" { return ["m25", "大地"] }
+      // @skill m26
+      if key == "1415" { return ["m26", "真我"] }
+      return null
+    }
+
+    fn fieldRatio(u) {
+      let extra = u.rank >= 2 ? Math.min(0.24, 0.06 * u.state.poems) : 0
+      return u.param("skill", "02") + extra
+    }
+
+    // @skill 04
+    fn gainMemory(b, u, amount) {
+      let s = u.state
+      let before = s.memory
+      s.memory = cap(before + amount, 0, talentParam(u, 2))
+      if before < talentParam(u, 3) and s.memory >= talentParam(u, 3) {
+        cleanseDebuffs(b, u)
+      }
+    }
+
+    // @skill 04
+    fn grantFuture(b, u) {
+      // 不可叠加。角色和自己的忆灵是两个不同的追忆来源。
+      u.future = bag(b.party.filter(fn(v) { return v != u }))
+      u.state.future = u.future.size
+      u.memoFuture = bag(u.sprites)
+    }
+
+    // 初始化顺序与站位无关。其他角色可能在自己的 setup 里召唤忆灵。
+    fn ensureLedger(b, u) {
+      if u.voices { stop }
+      u.voices = bag()
+      u.poets = bag()
+      u.direct = bag()
+      u.sprites = bag()
+      u.creation = bag()
+      grantFuture(b, u)
+    }
+
+    // @skill 04 m26
+    fn contribute(b, u, v, memo) {
+      ensureLedger(b, u)
+      if memo {
+        if not u.memoFuture.has(v) { stop }
+        if not traceEnabled(u, "记忆的净子") { u.memoFuture.delete(v) }
+      } else {
+        if not u.future.delete(v) { stop }
+        u.state.future = u.future.size
+      }
+      u.voices.add(v.uid + (memo ? "/memo" : "/role"))
+      u.state.voices = u.voices.size
+      gainMemory(b, u, talentParam(u))
+    }
+
+    // @skill 07 04
+    hook setup(b, u) {
+      ensureLedger(b, u)
+      if traceEnabled(u, "岁月的旅人") {
+        let n = b.party.filter(fn(v) { return v != u and (v.role.path == "记忆" or verse(v)) }).length
+        gainMemory(b, u, [0, 2, 3, 6][Math.min(3, n)])
+      }
+      if u.rank >= 2 { gainMemory(b, u, 12) }
+      if u.tech { u.state.field = u.param("skill", "02", 1) }
+    }
+
+    hook onDefeat(b, u) {
+      u.state.field = 0
+      u.state.demi = 0
+      for e in b.foes {
+        e.buffs = e.buffs.filter(fn(f) { return f.name != "涟漪片片" or f.by != u.uid })
+      }
+    }
+
+    // @skill 02 03 04 m03
+    hook modifiers(b, u, v, p, mark) {
+      let s = u.state
+      if s.field {
+        mark?.("来世的乐土", u, s.demi ? 999 : s.field,
+          "造成非真实伤害后，追加原伤害的 " + Number((fieldRatio(u) * 100).toFixed(3)) + "% 真实伤害。")
+      }
+      p.dmg += 100 * talentParam(u, 1)
+      mark?.("众愿啊，汇流如歌", u)
+      if u.future?.has(v) { mark?.("未来", u, 999, "下次行动时消耗，昔涟获得 1 点追忆。") }
+      if (v == u or v.owner == u) and s.demi {
+        p.cr += 100 * u.param("ultimate", "03", 2)
+        p.hp += v.white.hp * u.param("memoTalent", "m03")
+        mark?.("往昔的涟漪", u, 999, "德谬歌在界外，结界常驻。故事 " + s.story + " / 3，花箭弹射 " + s.voices + " 次。")
+      }
+    }
+
+    // @skill m13
+    hook share(b, u, v, p, mark) {
+      if traceEnabled(u, "三相的因果") {
+        let spd = convertibleStat(b, u, "spd")
+        if spd >= 180 {
+          p.dmg += 20
+          if u == v or v.owner == u { p.冰穿透 = (p.冰穿透 or 0) + Math.min(60, Math.floor(spd - 180)) * 2 }
+          mark?.("三相的因果", u)
+        }
+      }
+      if u.state.demi and u.creation?.has(v.owner or v) {
+        // 读取施放者的召唤者。单体给昔涟的增益参与计算，已转化量除外。
+        let panel = b.stat(u, true)
+        p.atk += panel.hp * u.param("memoSkill", "m13", 0)
+        p.cr += panel.cr * u.param("memoSkill", "m13", 1)
+        mark?.("献予「创世」之诗", u, 999, "迷迷共享。强化普攻后，德谬歌自动施放花与箭的舞曲。")
+      }
+    }
+
+    fn countPoet(u, v) {
+      u.poets.add(v)
+      u.state.poems = u.poets.size
+    }
+
+    // @skill m19 m25
+    // 每次德谬歌施放任一种忆灵技都会刷新。点名带来的额外效果在 bless 中单独交给接收者。
+    fn passiveVerses(b, u) {
+      for v in b.living() {
+        let id = verse(v)?.[0]
+        if id == "m19" or id == "m25" {
+          if deliverEffect(b, "verse", u, v, "memoSkill", id, false) { countPoet(u, v) }
+        }
+      }
+    }
+
+    // @skill m02 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25
+    fn bless(b, u, v) {
+      let entry = verse(v)
+      b.emit("targetAlly", {unit: u, target: v, kind: "忆灵技"})
+      if not entry {
+        let effect = b.buff(v, "此诗，献予一切生命", u.param("memoSkill", "m02", 2),
+          {dmg: 100 * u.param("memoSkill", "m02", 1)}, u)
+        effect.teamAura = true
+        bindEffect({source: u, unit: v}, "poem", fn() {
+          v.buffs = v.buffs.filter(fn(f) { return f != effect })
+        })
+      } else {
+        let code = entry[0]
+        b.note("献予「" + entry[1] + "」之诗 · " + v.name)
+        if code == "m13" {
+          u.creation.add(v)
+        } else if not deliverEffect(b, "verse", u, v, "memoSkill", code) {
+          b.note(v.name + " 未响应 " + code + " · 请检查接收者脚本")
+          stop
+        }
+      }
+      u.direct.add(v)
+      countPoet(u, v)
+    }
+
+    // @skill m02
+    // 自动时先补整场效果，再考虑单次效果。手动指令始终能重复点名。
+    fn preferred(b, u, candidates) {
+      let priority = ["m21", "m17", "m24", "m13", "m14", "m18", "m16", "m22", "m20", "m23", "m15", "m25", "m19"]
+      for code in priority {
+        let target = candidates.find(fn(v) { return verse(v)?.[0] == code and not u.direct.has(v) })
+        if target { return target }
+      }
+      let ordinary = candidates.find(fn(v) { return not verse(v) and not hasEffectFrom(v, "此诗，献予一切生命", u) })
+      if ordinary { return ordinary }
+      return candidates.find(fn(v) { return ["m16", "m18"].includes(verse(v)?.[0]) })
+    }
+
+    fn defenseRipple(b, u, enemies) {
+      for e in enemies {
+        if not hasEffectFrom(e, "涟漪片片", u) {
+          applyDebuff(b, u, e, "涟漪片片", 999, {defDown: 20}).undispellable = true
+        }
+      }
+    }
+
+    // @skill m01 m26
+    fn dance(b, u, reason) {
+      let s = u.state
+      let truth = reason == "真我"
+      if not s.demi or not b.targets().length { stop }
+      if truth {
+        s.songs += 1
+        if u.rank >= 1 { gainMemory(b, u, 6) }
+        if u.rank >= 6 {
+          if s.songs == 1 { defenseRipple(b, u, b.targets()) }
+          else { b.advanceGroup(b.available(), 24, u) }
+        }
+      }
+      let sprite = u.memosprite.unit
+      let base = b.stat(sprite).hp
+      let count = u.voices.size + (truth and u.rank >= 1 ? 12 : 0)
+      let ratio = u.param("memoSkill", "m26") + (u.rank >= 4 ? Math.min(24, s.dances) * 0.06 : 0)
+      b.note("花与箭的舞曲 · " + reason + " · 弹射 " + count + " 次")
+      b.strike(u, "忆灵技", fn() {
+        for e in b.targets() {
+          b.deal(u, e, u.param("memoSkill", "m01"), {source: sprite, base: base, label: "花与箭的舞曲", breakPower: 10})
+        }
+        repeat count as i {
+          if not b.targets().length { break }
+          b.deal(u, b.pick(b.targets(), "真我弹射"), ratio,
+            {source: sprite, base: base, label: "献予「真我」之诗", breakPower: 5 / 3})
+        }
+      })
+      // 伤害结束后再刷新自动诗篇。本次舞曲不提前享受新增的二魂层数。
+      passiveVerses(b, u)
+      s.dances += 1
+    }
+
+    // @skill m01 m02
+    fn chooseDemi(b, u) {
+      let list = b.available().filter(fn(v) { return v != u and verse(v)?.[0] != "m26" })
+      let target = preferred(b, u, list)
+      let choice = b.command("memoSkill", "德谬歌 · 选择忆灵技", [
+        {id: "attack", label: "花与箭的舞曲", detail: "群攻，按追忆来源追加弹射"},
+        {id: "poem", label: "此诗，献予一切生命", enabled: list.length > 0, detail: "指定一名队友赋诗，可重复选择"}
+      ], target ? "poem" : "attack")
+      if choice == "attack" {
+        b.action.label = "花与箭的舞曲"
+        dance(b, u, "主动")
+      } else {
+        let v = b.chooseAlly(list, target or list[0])
+        b.action.label = "此诗，献予一切生命 · " + v.name
+        bless(b, u, v)
+        passiveVerses(b, u)
+        b.emit("memoAction", {unit: u, target: v})
+      }
+    }
+
+    // @skill m26
+    fn addStory(b, u) {
+      u.state.story += 1
+      if u.state.story >= u.param("memoSkill", "m26", 1) {
+        u.state.story = 0
+        b.enqueue(u, "忆灵技", "献予「真我」之诗", fn() { b.memoTurn(u.memosprite.unit, fn() { dance(b, u, "真我") }) }, 2)
+      }
+    }
+
+    // @skill 03 m03 m05 m26
+    fn summonDemi(b, u) {
+      let s = u.state
+      let oldMax = b.stat(u).hp
+      s.demi = 1
+      s.field = 1
+      u.hp *= b.stat(u).hp / oldMax
+      // 界外单位不占出战位、不注册行动条，按本体血量比例同步。
+      let sprite = {
+        name: "德谬歌", uid: u.uid + "-demi", isMemo: true, owner: u, buffs: [], speed: 0, shield: 0, turn: 0,
+        get hp() { return u.hp * u.param("ultimate", "03", 0) }
+      }
+      u.memosprite = {
+        owner: u, unit: sprite, targetable: false, get active() { return Boolean(s.demi and u.hp > 0) },
+        stats: fn(b, owner, local) {
+          let p = b.spritePanel(owner, local)
+          p.spd = 0
+          p.hp *= owner.param("ultimate", "03")
+          return p
+        }
+      }
+      countPoet(u, u)
+      addStory(b, u)
+      b.emit("summon", {unit: u, memo: sprite})
+      for v in b.living() {
+        cleanseDebuffs(b, v, true)
+        let allySprite = v.memosprite
+        if allySprite?.active and allySprite.unit?.buffs { cleanseDebuffs(b, allySprite.unit, true) }
+      }
+      for v in b.living() {
+        if v != u { activateUltimate(b, u, v) }
+      }
+      if u.rank >= 6 { b.advanceGroup(b.available(), 100, u) }
+    }
+
+    // @skill 02 04 m13 m26
+    hook on(b, u, event, x) {
+      let s = u.state
+      let v = x.unit
+      if event == "damage" and s.field and x.hit.type != "真实" and x.enemy.hp > 0 and x.hit.value > 0 and b.party.includes(v) {
+        b.deal(v, x.enemy, fieldRatio(u), {type: "真实", base: x.hit.value, label: "来世的乐土", additional: true})
+      }
+      if u.rank >= 6 and s.songs and s.demi and ["enemyEnter", "waveStart", "phaseStart"].includes(event) {
+        defenseRipple(b, u, x.enemies)
+      }
+      if v == u {
+        if event == "turnStart" and not s.demi and s.field { s.field -= 1 }
+        if event == "moveEnd" or event == "ultimateEnd" { grantFuture(b, u) }
+        stop
+      }
+      if not b.party.includes(v) { stop }
+      if event == "summon" and (v.role.path == "记忆" or x.memo) {
+        ensureLedger(b, u)
+        u.sprites.add(v)
+        if traceEnabled(u, "记忆的净子") { u.memoFuture.add(v) }
+      }
+      if event == "dismiss" and u.sprites {
+        u.sprites.delete(v)
+        u.memoFuture.delete(v)
+      }
+      if event == "memoAction" or event == "attackStart" and x.tag == "忆灵技" {
+        contribute(b, u, v, true)
+      } else if event == "moveStart" or event == "ultimate" or
+        event == "attackStart" and b.isFollow(x.tag) and not x.copy and b.action.kind != "召唤物" {
+        contribute(b, u, v, false)
+      }
+      if s.demi and event == "moveEnd" and u.creation.has(v) and x.move == v.role.enhanced {
+        b.enqueue(u, "忆灵技", "献予「创世」之诗", fn() { b.memoTurn(u.memosprite.unit, fn() { dance(b, u, "创世") }) }, 1)
+      }
+    }
+
+    // @skill 01
+    basic "看，希望的起始！" {
+      kind: "普攻",
+      run: fn(b, u) {
+        gainMemory(b, u, u.param("basic", "01", 1))
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01"), {base: b.stat(u).hp, label: "看，希望的起始！", breakPower: 10})
+        })
+        b.sp(1)
+      }
+    }
+
+    // @skill 02
+    skill "盛放吧，来世的乐土" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        gainMemory(b, u, u.param("skill", "02", 2))
+        u.state.field = u.param("skill", "02", 1)
+      }
+    }
+
+    // @skill 08
+    enhanced "向着爱与明天♪" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return Boolean(u.state.demi) },
+      run: fn(b, u) {
+        let p = fn(i) { return u.param("basic", "08", i) }
+        let base = b.stat(u).hp
+        gainMemory(b, u, p(1))
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), p(2), {base: base, label: "向着爱与明天♪", breakPower: 5})
+          // 每个目标先随机落一次 30%，再全体承受剩余的 70%。
+          let first = targetOrder(b, b.targets(), "向着爱与明天 · 先行命中")
+          for i in [0, 1] {
+            let weight = i == 0 ? 0.3 : 0.7
+            for e in (i == 0 ? first : b.targets()) {
+              b.deal(u, e, p(0) * weight, {base: base, label: "向着爱与明天♪", breakPower: 5 * weight})
+            }
+          }
+        })
+      }
+    }
+
+    // @skill 03 14
+    ultimate "诗的「◦」誓约的「∞」" {
+      ready: fn(b, u) { return u.state.memory >= talentParam(u, u.state.demi ? 4 : 3) },
+      run: fn(b, u) {
+        let s = u.state
+        // 首次的 24 是门槛，消耗 12。紧接的第二次释放仍由行动轴决定。
+        s.memory -= s.demi ? u.param("ultimate", "14") : u.param("ultimate", "03", 3)
+        if not s.demi { summonDemi(b, u) }
+        else { b.action.label = "一如初见的重逢" }
+        b.enqueue(u, "忆灵技", "此诗，献予一切生命", fn() { b.memoTurn(u.memosprite.unit, fn() { chooseDemi(b, u) }) }, 1)
+        addStory(b, u)
+      }
+    }
+  }
+}

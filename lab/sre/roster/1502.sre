@@ -1,0 +1,200 @@
+use Battle
+
+role R1502 "1502" {
+  identity "1502"
+  name "爻光"
+  path "欢愉"
+  element "物理"
+  energy 180 start 90
+  technique "浮光过隙，百无禁忌"
+  coverage "普攻四段扩散。结界分享含开屏有礼的基础欢愉度，排除已转化的数值。大吉大利用爻光的好活、攻击者的双暴与属性、双方较高的欢愉度。秘技自动战技按基础回能 30 处理。"
+  baseStats {hp: 1241.856, atk: 465.696, def: 654.885, spd: 101}
+  stats {hp: 3450, atk: 2020, def: 1150, spd: 178, cr: 68, cd: 112, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "速度" spd 9
+  minor "欢愉度" el 10
+
+  eidolon 1 "何处落玉，盈盈笑语" {}
+  eidolon 2 "飞箭无目，青翎为瞳" {}
+  eidolon 3 "十方世界，光映符中" { boost skill 2 boost basic 1 boost show 1 }
+  eidolon 4 "命若素绡，拈羽点彩" {}
+  eidolon 5 "璎珞严饰，身如琉璃" { boost ultimate 2 boost talent 2 boost show 1 }
+  eidolon 6 "牵丝渡引，天星垂虹" {}
+
+  // 普攻 · 雀翎鸣镝，过招有喜
+  skillColumn "01" 0 {0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99}
+  skillColumn "01" 1 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33}
+
+  // 战技 · 十方光映，万法皆明
+  skillColumn "02" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 终结技 · 霓裳铁羽，六爻皆吉
+  skillColumn "03" 0 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "03" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "03" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 3 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "03" 4 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 天赋 · 屏开千光，遍观自在
+  skillColumn "04" 0 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+
+  // 秘技 · 仅作描述的每周红包数量上限。开场自动施放战技另由 boot 触发。
+  skillColumn "07" 0 {8}
+
+  // 欢愉技 · 赠君一卦，火树银花
+  skillColumn "20" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "20" 1 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1}
+  skillColumn "20" 2 {0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16}
+  skillColumn "20" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "20" 4 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "20" 5 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+
+  // 固有行迹 · 欢愉万相★心灵感应
+  skillColumn "29" 0 {0.2, 0.4}
+  skillColumn "29" 1 {12, 30}
+  skillColumn "29" 2 {0, 0}
+  skillColumn "29" 3 {10, 10}
+
+  battle {
+    fn ascTrace(b, u, i) {
+      return tableParam(u, "29", b.world.ascTier >= 2 ? 2 : 1, i)
+    }
+
+    fn field(b, u, free) {
+      if not free { b.pay(u) }
+      u.state.field = u.param("skill", "02")
+      b.joy(u.param("skill", "02", 2))
+      b.energy(u, 30)
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["开屏有礼", "神闲意满", "鸿运鳞集"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data order = 116
+    hook extraGoodTurns(b, u) { return traceEnabled(u, "鸿运鳞集") ? 1 : 0 }
+    data state = {field: 0}
+    data fields = {field: ["结界剩余回合", 3]}
+
+    hook modifiers(b, u, v, p) {
+      if u.rank >= 6 { p.amplify += 25 }
+      if u.rank >= 1 { p.eIgnore += 20 }
+      if u.state.field and u.rank >= 2 {
+        p.spd += v.white.spd * 0.12
+        p.el += 16
+      }
+      if v == u {
+        p.el += u.gear.pairs ? 0 : 10
+        if traceEnabled(u, "神闲意满") { p.cd += 60 }
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if v != u and not u.state.field { stop }
+      // SkillTree01_Effect 写入 ElationDamageAddedRatioBase，结界读这个基础区。
+      // 额外速度档按 Speed - SpeedConvert 取整，结界给出的欢愉度不再重复分享。
+      let base = b.stat(u, true)
+      let speedGain = 0
+      if traceEnabled(u, "开屏有礼") and base.spd >= 120 {
+        speedGain = 30 + Math.min(200, Math.floor(base.spd - 120))
+        if v == u {
+          p.el += speedGain
+          mark?.("开屏有礼", u)
+        }
+      }
+      if u.state.field {
+        p.el += (base.el + speedGain) * u.param("skill", "02", 1)
+        mark?.("爻光 · 结界", u, u.state.field)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "boot" and u.tech {
+        b.enqueue(u, "秘技", "十方光映 · 自动战技", fn() { return field(b, u, true) }, 0)
+      }
+      if event == "turnStart" and x.unit == u and not x.extra and u.state.field { u.state.field -= 1 }
+      // 爆点视为消耗战技点。一次行动中后续复制、连携和额外战技不重复使用此前的扣点。
+      if event == "spent" and ["sp", "spark"].includes(x.used) and b.action { x.unit.yaoPay = b.action.paidBy }
+      if event != "attackEnd" or not u.state.good or not x.enemies.size { stop }
+      let v = x.unit
+      if not b.party.includes(v) and not b.party.includes(v.owner) { stop }
+      let n = u.param("talent", "04") * (b.world.asc ? 1 + ascTrace(b, u, 0) : 1)
+      let times = v.yaoPay == b.action.paidBy ? 2 : 1
+      delete v.yaoPay
+      let source = x.memo and v.memosprite?.unit ? v.memosprite.unit : v
+      repeat times as i {
+        let t = b.pick([...x.enemies].filter(fn(e) { return e.hp > 0 }), "大吉大利 · 已击中目标")
+        // DamageTag_HongBao 从爻光读取 ElationEchoPoint，保留攻击者的伤害属性。
+        if t { elHit(b, v, t, n, "大吉大利", {minEl: b.stat(u).el, points: u.state.good, source: source, additional: true}) }
+      }
+    }
+
+    basic "雀翎鸣镝，过招有喜" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let t = b.main()
+        b.strike(u, "普攻", fn() {
+          let sides = b.targets().filter(fn(e) { return Math.abs(e.slot - t.slot) == 1 })
+          splitHits(b, [t, ...sides], [1, 1, 1, 1], fn(e, w) {
+            let main = e == t
+            b.deal(u, e, u.param("basic", "01", main ? 0 : 1) * w, {label: "雀翎鸣镝", breakPower: (main ? 10 : 5) * w})
+          })
+        }, {primary: t})
+        if u.state.field { b.joy(u.param("skill", "02", 2)) }
+        b.sp(1)
+        b.energy(u, 30)
+      }
+    }
+
+    skill "十方光映，万法皆明" {
+      kind: "战技",
+      run: fn(b, u) { return field(b, u, false) }
+    }
+
+    ultimate "霓裳铁羽，六爻皆吉" {
+      allies: true,
+      run: fn(b, u) {
+        b.joy(u.param("ultimate", "03"))
+        for v in b.living() {
+          b.buff(v, "六爻皆吉", u.param("ultimate", "03", 2), {pen: 100 * u.param("ultimate", "03", 1)}, u).teamAura = true
+        }
+        performance(b, u.rank >= 1 ? 40 : u.param("ultimate", "03", 3), "爻光终结技", u.rank >= 4 ? 1.5 : 1)
+        b.energy(u, 5)
+        if b.world.asc {
+          b.energy(u, ascTrace(b, u, 1), true, "心灵感应")
+          b.joy(ascTrace(b, u, 3))
+        }
+      }
+    }
+    data show = {
+      name: "赠君一卦，火树银花",
+      run: fn(b, u, n) {
+        for t in b.targets() {
+          applyDebuff(b, u, t, "凶星低语", u.param("show", "20", 3), {vul: 100 * u.param("show", "20", 2)})
+        }
+        b.strike(u, "欢愉技", fn() {
+          for e in b.targets() {
+            elHit(b, u, e, u.param("show", "20", 1) * (u.rank >= 6 ? 2 : 1), "火树银花", {points: n, breakPower: 20})
+          }
+          repeat u.param("show", "20", 4) as i {
+            if not (b.targets().length) { break }
+            elHit(
+              b,
+              u,
+              b.pick(b.targets()),
+              u.param("show", "20", 5) * (u.rank >= 6 ? 2 : 1),
+              "火树银花 · 弹射",
+              {points: n, breakPower: 5}
+            )
+          }
+        })
+        if traceEnabled(u, "神闲意满") { b.sp(1) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

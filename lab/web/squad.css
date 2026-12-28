@@ -96,3 +96,21 @@
 }
 
 .sqRoster{position:relative}
+.axisDiff{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--stroke);font-size:13px;line-height:1.55}
+.axisDiff span{color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:640px){.axisDiff{grid-template-columns:1fr}}
+
+/* Compact, independently inspectable memosprite ledger. */
+.spritePanel{margin:7px 0 11px;border:1px solid #d0c3ff35;border-radius:6px;overflow:hidden;background:linear-gradient(115deg,#9983ed16,#10141d1c)}
+.spritePanel>summary{cursor:pointer;display:grid;grid-template-columns:14px minmax(3em,1fr) auto auto;align-items:center;gap:6px;padding:9px 8px 12px;position:relative;font-size:12px}
+.spritePanel>summary::-webkit-details-marker{display:none}
+.spritePanel>summary b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2eaff}
+.spritePanel>summary small{font-size:10px;color:#dfd3fc}
+.spritePanel>summary span{font-variant-numeric:tabular-nums;text-align:right;font-size:11px}
+.spritePanel>summary i{position:absolute;bottom:5px;left:9px;right:9px;height:2px;background:linear-gradient(90deg,#b8a7f1,#93e7dd var(--hp),#eff0ff1c var(--hp))}
+.spritePanel[open]>summary svg{transform:rotate(90deg)}
+.spritePanel>summary:hover,.spritePanel>summary:focus-visible{background:#ad9cff14}
+.spriteLedger{padding:0 9px 6px}
+.spriteLedger .triple.hd{position:static;background:none}
+.spriteLedger>.muted{font-size:11px;line-height:1.6;margin:8px 0 0}
+.spriteLedger .effectList{margin:12px 0 4px}

@@ -4,3 +4,26 @@
 @media(max-width:1130px){#head .toptools .srOpen svg{display:none}#head:has(.srExit) .help{display:none}}
 .srManage{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:12px 3px 0}
 .srManage .link{color:var(--violet)}#quickSource{display:block;white-space:pre;font:13px/1.7 ui-monospace,monospace;resize:vertical;width:100%;height:44vh;background:#12131f;border-radius:8px;padding:12px;margin-top:10px;color:var(--txt);border:1px solid var(--stroke)}
+.srLocations{margin:14px 0 4px;border:1px solid var(--stroke);border-radius:8px;overflow:hidden}
+.srLocations>summary{display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;font-size:12px;background:#ab98ff0d;color:#d0c1ff;list-style:none}
+.srLocations>summary small{margin-left:auto;color:var(--sub)}
+.srLocations[open]>summary svg:last-child{transform:rotate(180deg)}
+.srLocations .srSourceRow{width:100%;display:grid;grid-template-columns:1fr auto;justify-items:start;gap:3px 9px;align-items:center;text-align:left;border-bottom:1px solid var(--stroke);padding:9px 11px;color:#e4dff7;overflow-wrap:anywhere}
+.srSourceRow:hover{background:#b8a1ff18}.srSourceRow i{color:#ecbd88;padding-left:8px;font-size:11px}
+.srSourceRow svg{grid-column:2;grid-row:1/3}.srSourceRow b{font-size:12px}.srSourceRow small{font-size:11px;color:var(--sub)}
+.srLocations p{margin:0;padding:8px 11px;font-size:11px;color:var(--sub)}
+/* The simulator is a read-only view of executable workshop definitions. */
+.scriptList .sourceTools{position:sticky;top:0;z-index:1;padding:5px 0;display:flex;gap:6px;background:var(--panel,#1e263b)}
+.sourceTools input{min-width:0;width:100%;height:35px;padding:5px 10px;font-size:13px}
+.scriptList .sourceRules{font-size:13px;color:var(--sub,#b7c4dd)}
+.scriptList .sourceRules summary{cursor:pointer;padding:6px 2px}
+.sourceRules>.source{width:100%;margin-bottom:5px}
+.sourceRules .preset{gap:6px;margin:5px 0 9px}
+.sourceRules .secondary{font-size:12px;padding:5px 9px}
+.scriptList .srRoleSource{padding:7px 9px;gap:9px;position:relative}
+.scriptList .srRoleSource[hidden],.scriptList [hidden]{display:none!important}
+.srRoleSource>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srRoleSource i{font-size:11px;font-style:normal;color:var(--aurum,#f9d795)}
+.srRoleSource small{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.editor #fileName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:859px){.code .scriptList{max-height:44dvh;min-height:240px}.scriptList .sourceTools{top:-1px}}

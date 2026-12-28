@@ -1,0 +1,414 @@
+use Battle
+
+role R1512 "1512" {
+  identity "1512"
+  name "知更鸟·晴歌"
+  path "记忆"
+  element "风"
+  energy 140 start 70
+  technique "我们自成旋律"
+  coverage "贝茜、啾米、派丁共享一个忆灵单位，独立生命、护盾、受击、控制和行动轴。晴歌再次施放战技会治疗乐手。Fever 登台解除双方控制，到期或乐手退场时结束。满气氛仍刷新偏离和弦、律动，倒计时按配置直接扣减，保留小数。WIP · 奇数气氛实机显示、逐个成员登台回能仍待复测。"
+  baseStats {hp: 1203.048, atk: 601.524, def: 485.1, spd: 95}
+  stats {hp: 6846.345, atk: 1536.444, def: 937, spd: 143.2, cr: 48, cd: 83.7, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "速度" spd 14
+  minor "生命百分比" hpPct 18
+  minor "暴击率" cr 6.7
+
+  eidolon 1 "夏日离群飞鸟" {}
+  eidolon 2 "心似一片湖水" {}
+  eidolon 3 "拾取沿途遗音" { boost skill 2 boost talent 2 boost memoTalent 1 }
+  eidolon 4 "聆听众弦的变奏" {}
+  eidolon 5 "然后再次共逐新晨" { boost ultimate 2 boost basic 1 boost memoSkill 1 }
+  eidolon 6 "唱一首未命名的歌" {}
+
+  // 普攻 · 音浪，为海风定调
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // 战技 · 盛夏是灵魂的乐手
+  skillColumn "02" 0 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "02" 1 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+
+  // 终结技 · 跃入这片蔚蓝狂想
+  skillColumn "03" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.12, 0.128, 0.136, 0.144, 0.152, 0.16, 0.17, 0.18, 0.19, 0.2, 0.208, 0.216, 0.224, 0.232, 0.24}
+  skillColumn "03" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+  // 天赋 · 巡游在无界的天空
+  skillColumn "04" 0 {0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7}
+  skillColumn "04" 1 {1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8}
+  skillColumn "04" 2 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 4 {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}
+  skillColumn "04" 5 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+  skillColumn "04" 6 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "04" 7 {0.1, 0.105, 0.11, 0.115, 0.12, 0.125, 0.13125, 0.1375, 0.14375, 0.15, 0.155, 0.16, 0.165, 0.17, 0.175}
+  skillColumn "04" 8 {0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005}
+
+  // 秘技 · 我们自成旋律
+  skillColumn "07" 0 {6}
+  skillColumn "07" 1 {0.3}
+  skillColumn "07" 2 {0.2}
+
+  // 忆灵技 · 叽叽啾啾四重奏
+  skillColumn "m01" 0 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "m01" 1 {0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 1.95, 2.1}
+
+  // 忆灵天赋 · 扑翅雀跃的和声
+  skillColumn "m03" 0 {0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84}
+  skillColumn "m03" 1 {0.01, 0.012, 0.014, 0.016, 0.018, 0.02, 0.022, 0.024, 0.026, 0.028}
+  skillColumn "m03" 2 {0.04, 0.048, 0.056, 0.064, 0.072, 0.08, 0.088, 0.096, 0.104, 0.112}
+  skillColumn "m03" 3 {0.06, 0.072, 0.084, 0.096, 0.108, 0.12, 0.132, 0.144, 0.156, 0.168}
+  skillColumn "m03" 4 {0.08, 0.096, 0.112, 0.128, 0.144, 0.16, 0.176, 0.192, 0.208, 0.224}
+  skillColumn "m03" 5 {12, 12, 12, 12, 12, 12, 12, 12, 12, 12}
+  skillColumn "m03" 6 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "m03" 7 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "m03" 8 {140, 140, 140, 140, 140, 140, 140, 140, 140, 140}
+  skillColumn "m03" 9 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // 忆灵天赋 · 贴近海的心跳
+  skillColumn "m05" 0 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+
+  // 忆灵天赋 · 乘上夏夜晚风
+  skillColumn "m06" 0 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  battle {
+    fn choir(u, i) { return u.param("memoTalent", "m03", i) }
+
+    fn atmosphereCap(u) { return talentParam(u, 4) + (u.rank >= 2 ? 20 : 0) }
+
+    let guestName = "特邀嘉宾"
+
+    let memoName = "叽叽啾啾四重奏"
+
+    // @skill 04 m05
+    fn join(b, u, member, name) {
+      let s = u.state
+      s.members = member
+      let band = u.robin.band
+      if member == 1 {
+        u.summonActive = true
+        band.buffs = []
+        band.shield = 0
+        band.turn = 0
+        band.gauge = 10000
+        band.hp = b.stat(band).hp
+      }
+      // 当前按每名乐手登台分别结算回能，合并召唤的时点仍待核实。
+      b.energy(u, u.param("memoTalent", "m05", 0, 20))
+      b.note("晴空乐手 · " + name + "登台")
+      if member == 1 { b.emit("summon", {unit: u, memo: band}) }
+    }
+
+    // @skill 04 m03
+    fn updateBand(b, u) {
+      let s = u.state
+      if s.members == 1 and s.atmosphere >= talentParam(u, 5) { join(b, u, 2, "啾米") }
+      if not u.capturedBy and s.members == 2 and s.atmosphere >= talentParam(u, 6) {
+        join(b, u, 3, "派丁")
+        s.fever = 1
+        cleanseDebuffs(b, u, true)
+        cleanseDebuffs(b, u.robin.band, true)
+        u.paused = true
+        u.robin.band.gauge = (u.robin.countdown.gauge = 10000)
+        if u.rank >= 4 { s.atmosphere = Math.min(atmosphereCap(u), s.atmosphere + 12) }
+        if u.rank >= 6 and not u.robin.firstFever { b.energy(u, 140, true) }
+        u.robin.firstFever = true
+        b.note("Fever · 全员登台")
+      }
+    }
+
+    fn gain(b, u, n, source, fromSkill) {
+      let s = u.state
+      let r = u.robin
+      let turn = b.turnIndex
+      // 二魂按施放者分别记录本回合的首次触发。额外回合不开始新的限次窗口。
+      if fromSkill and u.rank >= 2 and not r.bonusSources.has(source) {
+        r.bonusSources.add(source)
+        n += 2
+      }
+      // 满层仍刷新增益。
+      let amount = Math.min(n, atmosphereCap(u) - s.atmosphere)
+      if n <= 0 { stop }
+      s.atmosphere += amount
+      if amount > 0 { b.note("气氛值 +" + amount) }
+      if traceEnabled(u, "即兴蓝调") and r.lastRhythm != turn {
+        r.lastRhythm = turn
+        if s.rhythm > 0 {
+          s.rhythm -= 1
+          b.energy(u, 3, true)
+        }
+      }
+      if source and traceEnabled(u, "偏离和弦") {
+        let singer = b.stat(u)
+        let ally = b.stat(source)
+        let mods = ally.atk > singer.atk ? {atk: singer.hp * (0.16 + 0.004 * s.atmosphere)} : {cd: 40 + 1.5 * s.atmosphere}
+        b.buff(source, "偏离和弦", 2, mods, u, ["atk"]).info = "施加时有 " + s.atmosphere + " 点气氛值。" + (mods.atk ? "目标攻击力较高，按施加者生命上限的 " + Number((16 + 0.4 * s.atmosphere).toFixed(2)) + "% 提高攻击力。" : "目标攻击力未高于施加者，暴击伤害提高 40% 加每点气氛值 1.5%。")
+      }
+      updateBand(b, u)
+    }
+
+    fn bandAttack(b, u) {
+      let s = u.state
+      let band = u.robin.band
+      let power = u.param("memoSkill", "m01", 1) * (u.rank >= 6 ? 2 : 1)
+      b.strike(u, "忆灵技", fn() {
+        let hp = b.stat(band).hp
+        for e in b.targets() {
+          b.deal(u, e, power, {base: hp, source: band, label: memoName, breakPower: 10})
+        }
+        if u.rank >= 1 and s.record > 0 {
+          let target = b.targets().reduce(fn(highest, e) { return not highest or e.hp > highest.hp ? e : highest }, null)
+          b.deal(u, target, 0.11 + 0.001 * s.atmosphere, {type: "真实", source: band, base: s.record, label: "夏日离群飞鸟", additional: true})
+          s.record *= 0.5
+        }
+      }, {memo: true})
+      b.energy(u, 20)
+    }
+
+    // 倒计时归零、乐手被击倒、忆师退场都复用同一套清理，只在忆师存活时拉条。
+    // @skill m03 m06
+    fn dismissBand(b, u) {
+      let s = u.state
+      if not s.members { stop }
+      let band = u.robin.band
+      band.hp = 0
+      band.buffs = []
+      band.shield = 0
+      s.fever = 0
+      s.members = 0
+      s.record = 0
+      u.summonActive = false
+      u.paused = false
+      u.energy = Math.min(u.energy, u.maxEnergy)
+      b.emit("dismiss", {unit: u, memo: band})
+      if u.hp > 0 { b.advance(u, 100 * u.param("memoTalent", "m06"), u) }
+      b.note("晴空乐手退场")
+    }
+
+    hook onDefeat(b, u) { dismissBand(b, u) }
+
+    // @skill m03
+    fn countdownTurn(b, u) {
+      let s = u.state
+      // RobinS_00_BE 直接从 HyperValue 减去 BEHyperValueCost，比例与最低值分别来自 P10、P6。
+      let loss = Math.min(s.atmosphere, Math.max(choir(u, 5), s.atmosphere * choir(u, 9)))
+      s.atmosphere -= loss
+      b.note("Fever 倒计时 · 气氛值 −" + loss)
+      if u.rank >= 6 { b.energy(u, 140, true) }
+      if s.atmosphere == 0 { dismissBand(b, u) }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, memoSkill: 6, memoTalent: 6}
+    data traceNodes = ["偏离和弦", "即兴蓝调", "重构谐乐"]
+
+    hook energyCap(b, u) { return u.rank >= 6 and u.state.fever ? 280 : 140 }
+
+    hook ultCost() { return 140 }
+    data fields = {
+      atmosphere: ["气氛值", 70],
+      members: ["晴空乐手人数", 3],
+      fever: ["Fever", 1],
+      rhythm: ["律动", 12],
+      record: ["记录伤害", 1000000000]
+    }
+    data state = {atmosphere: 0, members: 0, fever: 0, rhythm: 0, record: 0}
+    data auto = {
+      support: fn(b, u, list) {
+        // Prefer a fresh action gauge, a useful 20% refill, and a second attack that can fund an ultimate.
+        let score = fn(v) {
+          let gap = v.maxEnergy - v.energy
+          let charge = Math.min(v.maxEnergy * 0.2, gap)
+          let swing = v.role.enhanced?.ready?.(b, v) and gap > 0 ? 12 : 0
+          return (v.paused ? -200 : 0) + v.gauge / 100 + charge + swing
+        }
+        return list.slice().sort(fn(a, t) { return score(t) - score(a) })[0]
+      },
+      ultimate: fn(b, u, {target}) {
+        if not target { return {hold: true} }
+        let soon = target.gauge < 2000 and not target.paused and not target.buffs.some(fn(f) { return f.control and f.skip })
+        let settling = not u.state.fever and u.state.members > 0 and u.state.atmosphere < talentParam(u, 6) and u.turn == 1
+        let immediate = b.available().some(fn(v) { return v != u and v.gauge < 1 and not v.paused })
+        return {
+          order: 40,
+          hold: not target.paused and (immediate or settling or soon and target.energy < target.maxEnergy * 0.8),
+          reason: "为队友行动提前并固定回能"
+        }
+      }
+    }
+
+    // @skill 04
+    fn bandStats(b, u, local = false) {
+      let p = b.spritePanel(u, local)
+      p.hp *= talentParam(u, 0)
+      // 只继承初始速度。其后的队伍加速按乐手自己的基础速度计算。
+      if u.rank >= 4 and u.state.fever {
+        p.spd += u.white.spd * talentParam(u, 1) * (0.2 + 0.005 * u.state.atmosphere)
+      }
+      return p
+    }
+
+    hook setup(b, u) {
+      let s = u.state
+      let band = {
+        name: "晴空乐手",
+        uid: u.uid + "-band",
+        isMemo: true, owner: u,
+        hp: 0, shield: 0, buffs: [], turn: 0, gauge: 10000,
+        get paused() { return not s.fever },
+        speed: u.base.spd * talentParam(u, 1)
+      }
+      let countdown = {
+        gauge: 10000,
+        get hp() { return u.hp },
+        get paused() { return not s.fever },
+        speed: fn() { return choir(u, 8) }
+      }
+      Object.assign(u.robin ??= {healers: bag()}, {band: band, countdown: countdown, bonusSources: bag()})
+      u.memosprite = {unit: band, owner: u, targetable: true, stats: bandStats, baseSpeed: u.white.spd * talentParam(u, 1), get active() { return s.members > 0 and band.hp > 0 }}
+      if s.members > 0 {
+        u.summonActive = true
+        band.hp = b.stat(band).hp
+      }
+      u.paused = Boolean(s.fever)
+      b.addClock(band, fn() {
+        return {
+          unit: u,
+          kind: "忆灵技",
+          label: memoName,
+          fn: fn() {
+            band.gauge = 10000
+            bandAttack(b, u)
+          }
+        }
+      })
+      b.addClock(countdown, fn() {
+        return {
+          unit: u,
+          kind: "倒计时",
+          label: "Fever 倒计时",
+          fn: fn() {
+            countdown.gauge = 10000
+            resetTurnLimits(u)
+            countdownTurn(b, u)
+          }
+        }
+      })
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      let {fever, atmosphere, members} = u.state
+      if u.rank >= 2 { p.pen += 18 }
+      mark?.(u.name + " · 二魂", u)
+      if members > 0 { p.vul = (p.vul or 0) + 100 * choir(u, 1 + members) }
+      mark?.("晴空乐手", u, undefined, undefined, members)
+      if fever { p.ignore += 100 * (talentParam(u, 7) + talentParam(u, 8) * atmosphere) }
+      mark?.("Fever", u)
+      if v == u or v.owner == u {
+        if traceEnabled(u, "重构谐乐") {
+          p.cr += 50
+          mark?.("重构谐乐", u)
+        }
+        if fever { p.dmg += 100 * (choir(u, 0) + choir(u, 1) * atmosphere) }
+      }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      let r = u.robin ??= {healers: bag()}
+      if event == "memoDefeat" and x.unit == u and x.memo == r.band { dismissBand(b, u) }
+      if event == "beforeControl" and s.fever and (x.unit == u or x.unit == r.band) {
+        x.prevent = true
+      }
+      if event == "boot" and u.tech {
+        gain(b, u, u.param("tech", "07", 0, 6), null, false)
+        b.advance(u, u.param("tech", "07", 2, 0.2) * 100, u)
+        for v in b.living() {
+          b.buff(v, u.role.techName, 2, {dmg: u.param("tech", "07", 1, 0.3) * 100}, u).teamAura = true
+        }
+      }
+      if event == "turnStart" and not x.extra or event == "enemyTurnStart" or event == "memoTurnStart" { r.bonusSources.clear() }
+      if event == "turnStart" and not x.extra {
+        let guest = x.unit.buffs.find(fn(t) { return t.name == guestName and t.by == u.uid })
+        if guest and --guest.turns <= 0 {
+          x.unit.buffs = x.unit.buffs.filter(fn(t) { return t != guest })
+        } else if guest { guest.born = x.unit.turn }
+      }
+      if event == "release" and x.unit == u { updateBand(b, u) }
+      if event == (x.tag == "秘技" ? "attackEnd" : "attackStart") and b.party.includes(x.unit) {
+        let extra = x.unit.buffs.some(fn(t) { return t.name == guestName and t.by == u.uid }) ? u.param("ultimate", "03", 1) : 0
+        // 预按终结技可以触发二魂，秘技、连携与追击只计基础值及嘉宾加成。
+        let source = x.memo and x.unit.memosprite?.active ? x.unit.memosprite.unit : x.unit
+        gain(b, u, 1 + extra, source, not x.joint and x.tag != "秘技" and x.tag != "追加攻击")
+      }
+      if (event == "healed" or event == "shield" or event == "memoHeal") and (b.party.includes(x.from) or x.from?.isMemo) {
+        let target = x.memo or x.unit
+        if traceEnabled(u, "即兴蓝调") and (target == u or target == r.band) and x.from != u and x.from != r.band {
+          s.rhythm = 12
+        }
+        if r.healTurn != b.turnIndex {
+          r.healTurn = b.turnIndex
+          r.healers.clear()
+        }
+        if not r.healers.has(x.from.uid) {
+          r.healers.add(x.from.uid)
+          gain(b, u, 1, x.from, true)
+        }
+      }
+      // 一魂由晴空乐手记录。召唤前的伤害不应抬高首发忆灵技。
+      if event == "damage" and s.members > 0 and u.rank >= 1 and (b.party.includes(x.unit) or b.party.includes(x.unit?.owner)) and x.hit.type != "真实" {
+        s.record += x.hit.value
+      }
+    }
+
+    basic "音浪，为海风定调" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          return b.deal(u, b.main(), u.param("basic", "01"), {base: b.stat(u).hp, breakPower: 10, label: "音浪，为海风定调"})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "盛夏是灵魂的乐手" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        if u.state.members == 0 {
+          join(b, u, 1, "贝茜")
+          updateBand(b, u)
+        } else {
+          let band = u.robin.band
+          b.heal(band, b.stat(band).hp * u.param("skill", "02") * (1 + b.stat(u).healing / 100), u)
+          gain(b, u, u.param("skill", "02", 1), u, true)
+        }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "跃入这片蔚蓝狂想" {
+      ready: fn(b, u) { return u.energy >= u.maxEnergy and Boolean(b.first(u)) },
+      run: fn(b, u) {
+        let v = b.first(u)
+        b.decide("拉条目标", v.name, "行动提前 100%，固定恢复 " + (v.maxEnergy * 0.2).toFixed(1) + " 点能量")
+        b.advance(v, 100 * u.param("ultimate", "03"), u)
+        b.energy(v, v.maxEnergy * u.param("ultimate", "03", 2), true)
+        b.buff(v, guestName, 2, {}, u).info = "攻击时额外获得 " + u.param("ultimate", "03", 1) + " 点气氛值。对其他单位的行动提前无效。"
+        b.emit("targetAlly", {unit: u, target: v, kind: "终结技"})
+        b.energy(u, 5)
+      }
+    }
+
+    fn resetTurnLimits(u) {
+      let r = u.robin
+      r.healTurn = (r.lastRhythm = undefined)
+      r.bonusSources.clear()
+    }
+  }
+}

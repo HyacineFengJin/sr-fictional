@@ -1,40 +1,21 @@
-// Each saved project is an isolated module graph. Only declared role IDs
-// enter the simulator registry. Library names may overlap across projects.
+// Character projects keep private namespaces. Authors may also publish
+// standalone rule libraries and equipment in this browser's vault.
 function installProjects(data){
- const meta=srInstall(data.srLib||{},data.srNative)
- const ids=new Set(),paths=new Set()
- for(const project of data.projects||[]){
-   const files=project.files
-   const native=Object.fromEntries(Object.entries(data.srNative||{}).filter(([f,s])=>{
-     const base=srParse(f,s)
-     return Object.values(files).some(text=>text.includes(base.name))
-   }))
-   const result=srInstall({...data.srLib,...files},native,true)
-   if(!result.roles.length)throw Error('项目中没有角色定义')
-   for(const id of result.roles){
-     if(ids.has(id))throw Error('重复角色编号 '+id)
-     ids.add(id)
-   }
-   for(const path of result.paths){
-     if(paths.has(path))throw Error('重复命途 '+path+'，请将同命途角色放在同一项目')
-     paths.add(path)
-   }
-   Object.assign(meta.kitAliases,result.kitAliases)
-   Object.assign(meta.kitData,result.kitData)
-   meta.roles.push(...result.roles);meta.paths.push(...result.paths)
- }
- return meta
+ const trace=data.traceSource&&(data.type==='simulate'||data.type==='axis')
+ return srInstallWorkspace(data.srLib||{},data.srNative||{},data.projects||[],{trace})
 }
 self.onmessage=({data})=>{
  try{
   const sre=installProjects(data)
   const list=catalogList(roles,defaults)
   if(data.type==='srCheck'){
-    const details=list.filter(r=>sre.roles.includes(r.id))
+    const target=sre.projects?.find(p=>p.key===data.projectKey)
+    const details=list.filter(r=>(target||sre).roles.includes(r.id))
+    if(target)sre.paths=target.paths
     return postMessage({sre,list:details,builds:details.map(defaultBuild)})
   }
   if(data.type==='catalog')postMessage({list,sre})
-  else if(data.type==='axis')postMessage(data.axis.format?replayAxis(data.axis,[data.cfg]):{cfg:data.cfg,result:simulate(data.cfg)})
+  else if(data.type==='axis')postMessage(data.compare?recalculateAxis(data.axis,[data.cfg]):data.axis.format?replayAxis(data.axis,[data.cfg]):{cfg:data.cfg,result:simulate(data.cfg)})
   else if(data.type==='affinity'){
     const trials=data.configs.map(c=>{
       const r=simulate(c),unit=r.initial.units[0]

@@ -1,0 +1,146 @@
+use Battle
+
+// 来自 Content/role-1203.json。Nanoka 4.7.55。
+role R1203 "1203" {
+  identity "1203"
+  name "罗刹"
+  path "丰饶"
+  element "虚数"
+  energy 100 start 50
+  technique "愚者的悲悯"
+  coverage "白花结界、自动战技、净化与星魂。按后加先驱顺序处理明确可驱散的敌方增益。"
+  baseStats {hp: 1280.664, atk: 756.756, def: 363.825, spd: 101}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "生命百分比" hpPct 18
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "濯洗生者" {}
+  eidolon 2 "净庭赐礼" {}
+  eidolon 3 "愚人试探" { boost skill 2 boost basic 1 }
+  eidolon 4 "荆冠审判" {}
+  eidolon 5 "受难之痕" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "皆归尘土" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.4, 0.425, 0.45, 0.475, 0.5, 0.52, 0.54, 0.56, 0.58, 0.6, 0.62, 0.64, 0.66, 0.68, 0.7}
+  skillColumn "02" 1 {200, 320, 410, 500, 560, 620, 665, 710, 755, 800, 845, 890, 935, 980, 1025}
+  skillColumn "02" 2 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "02" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16, 2.24, 2.32, 2.4}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 1 {0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18, 0.186, 0.192, 0.198, 0.204, 0.21}
+  skillColumn "04" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 3 {60, 96, 123, 150, 168, 186, 199.5, 213, 226.5, 240, 253.5, 267, 280.5, 294, 307.5}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["浸池苏生", "浇灌尘身", "行过幽谷"]
+    data state = {flower: 0, zone: 0, cool: 0}
+    data fields = {flower: ["白花之刻", 2], zone: ["结界", 2], cool: ["自动治疗冷却", 2]}
+
+    fn bloom(u) {
+      if u.state.zone { stop }
+      u.state.flower += 1
+      if u.state.flower >= u.param("talent", "04", 0) {
+        u.state.flower = 0
+        u.state.zone = u.param("talent", "04", 2)
+      }
+    }
+    fn prayer(b, u, v) {
+      let p = b.stat(u)
+      let low = hpFraction(v, b) < 0.5
+      b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+      if traceEnabled(u, "浸池苏生") { cleanseDebuffs(b, v, false, 1, true) }
+      if u.rank >= 2 and not low {
+        v.shield = (0.18 * p.atk + 240) * (1 + p.shieldBonus / 100)
+        let effect = b.buff(v, "净庭赐礼", 2, {}, u)
+        effect.srShield = true
+        b.emit("shield", {unit: v, from: u, effect: effect, amount: v.shield})
+      }
+      b.heal(v, (p.atk * u.param("skill", "02", 0) + u.param("skill", "02", 1)) * (1 + p.healing / 100 + (low and u.rank >= 2 ? 0.3 : 0)), u)
+      bloom(u)
+      b.energy(u, 30)
+    }
+    hook setup(b, u) { if u.tech { u.state.zone = u.param("talent", "04", 2) } }
+    hook modifiers(b, u, v, p) {
+      if u.state.zone and u.rank >= 1 { p.atk += v.white.atk * 0.2 }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "turnStart" and x.unit == u and not x.extra {
+        if s.zone { s.zone -= 1 }
+        if s.cool { s.cool -= 1 }
+      }
+      if event == "beforeControl" and x.unit == u and not x.prevent and traceEnabled(u, "行过幽谷") and b.random("行过幽谷") < 0.7 { x.prevent = true }
+      if s.zone and u.rank >= 4 and ["beforeHurt", "beforeMemoHurt"].includes(event) { x.amount *= 0.88 }
+      if s.zone and event == "attackEnd" and x.enemies.size {
+        let p = b.stat(u)
+        for v in fieldTargets(b) {
+          if v == x.unit { b.heal(v, (p.atk * u.param("talent", "04", 1) + u.param("talent", "04", 3)) * (1 + p.healing / 100), u) }
+          else if traceEnabled(u, "浇灌尘身") { b.heal(v, (p.atk * 0.07 + 93) * (1 + p.healing / 100), u) }
+        }
+      }
+      if not s.cool and ["turnStart", "hurt", "hpLoss", "memoLoss", "boot"].includes(event) and not u.buffs.some(fn(f) { return f.control }) {
+        let v = lowestRatio(fieldTargets(b), b)
+        if v and hpFraction(v, b) <= u.param("skill", "02", 2) {
+          s.cool = u.param("skill", "02", 3)
+          b.enqueue(u, "战技", "白花的祈望 · 自动", fn() { if v.hp > 0 { prayer(b, u, v) } }, 5)
+        }
+      }
+    }
+
+    basic "黑渊的棘刺" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [3, 3, 4], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "白花的祈望" {
+      kind: "战技",
+      prefer: fn(b, u) { return fieldTargets(b).some(fn(v) { return hpFraction(v, b) < 0.6 }) },
+      run: fn(b, u) {
+        b.pay(u)
+        let list = fieldTargets(b)
+        prayer(b, u, b.chooseAlly(list, lowestRatio(list, b)))
+      }
+    }
+
+    ultimate "归葬的遂愿" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            let removable = e.buffs.filter(fn(z) { return z.beneficial and not z.undispellable and z.dispellable != false })
+            let remove = removable.slice(-u.param("ultimate", "03", 1))
+            e.buffs = e.buffs.filter(fn(z) { return not remove.includes(z) })
+            if u.rank >= 6 { applyDebuff(b, u, e, "皆归尘土", 2, {物理ResDown: 20, 火ResDown: 20, 雷ResDown: 20, 风ResDown: 20, 冰ResDown: 20, 虚数ResDown: 20, 量子ResDown: 20}) }
+            b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20})
+          }
+        })
+        bloom(u)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+use Battle
+
+// 来自 Content/role-1111.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1111 "1111" {
+  identity "1111"
+  name "卢卡"
+  path "虚无"
+  element "物理"
+  energy 130 start 65
+  technique "抢先者"
+  coverage "斗志满两层可选择强化普攻，逐段判定粉碎斗志。裂伤引爆包含击破裂伤与奥迹。强化普攻削韧为 4、3、3、10，额外段不削韧。WIP · 六魂额外引爆按直冲拳实际段数结算。"
+  baseStats {hp: 917.28, atk: 582.12, def: 485.1, spd: 103}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "效果命中" ehr 18
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "争斗不休" {}
+  eidolon 2 "敌弱，我强" {}
+  eidolon 3 "为擂台而生" { boost skill 2 boost talent 2 }
+  eidolon 4 "百折不回" {}
+  eidolon 5 "地火之魂" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "冠军应得的喝彩" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+  skillColumn "02" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 2 {0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24}
+  skillColumn "02" 3 {1.3, 1.43, 1.56, 1.69, 1.82, 2.015, 2.275, 2.6, 2.99, 3.38, 3.549, 3.718, 3.887, 4.056, 4.225}
+  skillColumn "02" 4 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.98, 2.112, 2.244, 2.376, 2.508, 2.64, 2.805, 2.97, 3.135, 3.3, 3.432, 3.564, 3.696, 3.828, 3.96}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 2 {0.12, 0.128, 0.136, 0.144, 0.152, 0.16, 0.17, 0.18, 0.19, 0.2, 0.208, 0.216, 0.224, 0.232, 0.24}
+  skillColumn "03" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {0.68, 0.697, 0.714, 0.731, 0.748, 0.765, 0.78625, 0.8075, 0.82875, 0.85, 0.867, 0.884, 0.901, 0.918, 0.935}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.5}
+  skillColumn "07" 1 {1}
+
+  // kit.params["08"] · 角色 · 10 级
+  skillColumn "08" 0 {0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28}
+  skillColumn "08" 1 {0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["动能过载", "循环制动", "粉碎斗志"]
+    data state = {spirit: 0, power: 0}
+    data fields = {spirit: ["斗志", 4], power: ["四魂攻击", 4]}
+
+    fn gain(b, u, n) {
+      let added = Math.min(4 - u.state.spirit, n)
+      u.state.spirit += added
+      if traceEnabled(u, "循环制动") and added { b.energy(u, added * 3) }
+      if u.rank >= 4 { u.state.power = Math.min(4, u.state.power + added) }
+    }
+
+    fn bleed(b, u, e, rate) {
+      if statusLands(b, u, e, rate, "裂伤") {
+        applyDot(b, u, e, "卢卡 · 裂伤", u.param("skill", "02", 4), {kind: "裂伤", element: "物理", hpRatio: u.param("skill", "02", 2), cap: u.param("skill", "02", 3)})
+      }
+    }
+
+    fn prepare(b, u, e) {
+      if u.rank >= 1 and e.buffs.some(fn(f) { return f.allDots or f.dot?.kind == "裂伤" }) {
+        b.buff(u, "一魂 · 伤害提高", 2, {dmg: 15}, u)
+      }
+    }
+
+    hook setup(b, u) {
+      gain(b, u, 1)
+      if u.tech {
+        b.enqueue(u, "秘技", "抢先者", fn() {
+          b.strike(u, "秘技", fn() {
+            for t in b.targets() { b.shave(u, t, 20) }
+            let e = b.pick(b.targets())
+            if e {
+              b.deal(u, e, tableParam(u, "07", 1, 0), {label: "抢先者"})
+              bleed(b, u, e, tableParam(u, "07", 1, 1))
+            }
+            gain(b, u, 1)
+          })
+        }, 0)
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if v == u { p.atk += u.state.power * u.white.atk * 0.05 }
+    }
+
+    enhanced "直冲碎天拳" {
+      kind: "强化普攻",
+      alternate: "basic",
+      ready: fn(b, u) { return u.state.spirit >= 2 },
+      run: fn(b, u) {
+        u.state.spirit -= 2
+        b.strike(u, "强化普攻", fn() {
+          let e = b.main()
+          prepare(b, u, e)
+          let n = 3
+          // Skill11_Phase02 首拳先出，循环内触发的额外拳不消耗 PunchCount。
+          repeat 3 as i {
+            let bonus = traceEnabled(u, "粉碎斗志") and b.random("粉碎斗志") < 0.5
+            if i == 0 { b.deal(u, e, u.param("basic", "08"), {label: "直冲拳", breakPower: 4}) }
+            if bonus {
+              n += 1
+              b.deal(u, e, u.param("basic", "08"), {label: "粉碎斗志"})
+            }
+            if i > 0 { b.deal(u, e, u.param("basic", "08"), {label: "直冲拳", breakPower: 3}) }
+          }
+          b.deal(u, e, u.param("basic", "08", 1), {label: "碎天拳", breakPower: 10})
+          detonate(b, e, u.param("talent", "04", 1), "裂伤")
+          if u.rank >= 6 { repeat n as i { detonate(b, e, 0.08, "裂伤") } }
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    basic "直冲拳" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          let e = b.main()
+          prepare(b, u, e)
+          b.deal(u, e, u.param("basic", "01", 0), {label: "直冲拳", breakPower: 10})
+          gain(b, u, u.param("talent", "04", 0))
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "裂伤拳" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          let e = b.main()
+          prepare(b, u, e)
+          if traceEnabled(u, "动能过载") {
+            let buff = e.buffs.filter(fn(f) { return f.beneficial and not f.undispellable and f.dispellable != false }).at(-1)
+            if buff { e.buffs = e.buffs.filter(fn(f) { return f != buff }) }
+          }
+          b.deal(u, e, u.param("skill", "02", 0), {label: "裂伤拳", breakPower: 20})
+          bleed(b, u, e, u.param("skill", "02", 1))
+          gain(b, u, u.param("talent", "04", 0) + (u.rank >= 2 and e.weak.includes("物理") ? 1 : 0))
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "制胜一击" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          let e = b.main()
+          prepare(b, u, e)
+          gain(b, u, u.param("ultimate", "03", 4))
+          if statusLands(b, u, e, u.param("ultimate", "03", 1), "制胜一击") { applyDebuff(b, u, e, "制胜一击", u.param("ultimate", "03", 3), {vul: u.param("ultimate", "03", 2) * 100}) }
+          b.deal(u, e, u.param("ultimate", "03", 0), {label: "制胜一击", breakPower: 30})
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

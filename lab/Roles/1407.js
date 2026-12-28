@@ -1,5 +1,6 @@
 defineRole({
  globalSkill:{
+   triggered(b,s){return s.used!=null},
    status(b,s){return (s.used?'本场已触发。':'本场还可触发 1 次。')+this.desc},
    name:'月茧之庇',desc:'每场一次。同一行动中遭到致命攻击的角色保留 1 点生命，可行动一次。获得治疗使生命提高或获得护盾可解除月茧，否则下个回合开始时退场。',
    on(b,event,x,s){

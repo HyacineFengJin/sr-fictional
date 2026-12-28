@@ -1,0 +1,248 @@
+use Battle
+
+// 来自 Content/role-1015.json。Nanoka 4.7.55。
+role R1015 "1015" {
+  identity "1015"
+  name "Archer"
+  path "巡猎"
+  element "量子"
+  energy 220 start 110
+  technique "千里眼"
+  coverage "同回合每箭独立选敌、停手或插入终结技。按战斗表拆分普攻3段、终结技15段。连携按远坂凛攻击触发心眼，回点后再检查续射，低点数边界待实测。"
+  baseStats {hp: 1164.24, atk: 620.928, def: 485.1, spd: 105}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "量子属性伤害" quantumDamage 22.4
+  minor "攻击百分比" atkPct 18
+  minor "暴击率" cr 6.7
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "未曾触及的理想" {}
+  eidolon 2 "未能实现的幸福" {}
+  eidolon 3 "难为凡庸的意气" { boost skill 2 boost basic 1 }
+  eidolon 4 "难称英雄的一生" {}
+  eidolon 5 "无铭孤影的守望" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "无尽徘徊的巡礼" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 普攻 · 9 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3}
+
+  // kit.params["02"] · 战技 · 15 级
+  skillColumn "02" 0 {1.8, 1.98, 2.16, 2.34, 2.52, 2.7, 2.925, 3.15, 3.375, 3.6, 3.78, 3.96, 4.14, 4.32, 4.5}
+  skillColumn "02" 1 {0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95, 1, 1.04, 1.08, 1.12, 1.16, 1.2}
+  skillColumn "02" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 4 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // kit.params["03"] · 终结技 · 15 级
+  skillColumn "03" 0 {6, 6.4, 6.8, 7.2, 7.6, 8, 8.5, 9, 9.5, 10, 10.4, 10.8, 11.2, 11.6, 12}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // kit.params["04"] · 天赋 · 15 级
+  skillColumn "04" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+
+  // kit.params["07"] · 秘技 · 1 级
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {1}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["投影魔术", "正义伙伴", "守护者"]
+    data openingSP = [{amount: 2, trace: "投影魔术"}]
+    data state = {charge: 0, circuit: 0, arrows: 0}
+    data fields = {charge: ["心眼（真）", 4], circuit: ["回路连接 · 主动战技", 5], arrows: ["战技施放次数", 10]}
+
+    fn gainCharge(u, amount) {
+      u.state.charge = Math.min(u.param("ultimate", "03", 2), u.state.charge + amount)
+    }
+
+    // Avatar_Archer_00_Ability · Skill01/03_Phase02 的 HitSplitRatio。
+    fn sequence(b, u, target, label, ratio, cut, weights) {
+      for weight in weights {
+        if not b.targetable(target) { break }
+        b.deal(u, target, ratio * weight, {label: label, breakPower: cut * weight})
+      }
+    }
+
+    // @skill 04
+    fn eye(b, u, attack) {
+      if u.state.charge <= u.reservedEyes or not b.available().includes(u) { stop }
+      if u.buffs.some(fn(f) { return f.control }) { stop }
+      if not attack.enemies.size { stop }
+      // AttackListner.OnAfterAttack 先标记仍存活的主目标。群攻没有主目标，
+      // 或主目标已被击倒时，从本次受击者中随机选取。没有候选再看全场。
+      let hit = [...attack.enemies].filter(fn(e) { return e.hp > 0 and b.targetable(e) })
+      let old = attack.primary
+      if not old or old.hp <= 0 or not b.targetable(old) {
+        let choices = hit.length ? hit : b.targets().filter(fn(e) { return e.hp > 0 })
+        old = b.pick(choices, old ? "心眼（真） · 原目标已退场" : "心眼（真） · 无主目标")
+      }
+      u.reservedEyes += 1
+      b.enqueue(u, "追加攻击", "心眼（真）", fn() {
+        u.reservedEyes -= 1
+        if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) { stop }
+        let live = b.targets()
+        if not live.length or not u.state.charge { stop }
+        u.state.charge -= 1
+        // Insert_Phase01 复核标记。若标记者在排队期间死亡，或上一击清波，
+        // 此处按新战场重选，充能仅在真正出手时扣除。
+        let target = live.includes(old) ? old : b.pick(live, "心眼（真） · 重新选敌")
+        b.strike(u, "追加攻击", fn() {
+          b.deal(u, target, talentParam(u), {label: "心眼（真）", breakPower: 10})
+          b.sp(1)
+        }, {primary: target})
+        b.energy(u, 5)
+      })
+    }
+
+    // @skill 07
+    hook setup(b, u) {
+      u.reservedEyes = 0
+      if traceEnabled(u, "投影魔术") { b.world.spMax += 2 }
+      if traceEnabled(u, "正义伙伴") { gainCharge(u, 1) }
+      if u.tech {
+        b.enqueue(u, "秘技", "千里眼", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, u.param("tech", "07", 0, 2), {label: "千里眼"})
+            }
+          })
+          gainCharge(u, u.param("tech", "07", 1, 1))
+        }, 0)
+      }
+    }
+
+    hook onDefeat(b, u) {
+      if traceEnabled(u, "投影魔术") {
+        b.world.spMax -= 2
+        b.world.sp = Math.min(b.world.sp, b.world.spMax)
+      }
+      u.state.circuit = 0
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "spRestore" and traceEnabled(u, "守护者") and b.world.sp >= 4 {
+        b.buff(u, "守护者", 1, {cd: 120}, u)
+      }
+      if event == "attackEnd" and x.unit != u and (b.party.includes(x.unit) or b.party.includes(x.unit?.owner)) {
+        eye(b, u, x)
+      }
+      if event == "waveStart" { s.circuit = 0; s.arrows = 0 }
+      if x.unit != u { stop }
+      // 奇袭有自己的攻击结束时点，但不消耗主动箭次数。
+      if event == "attackEnd" and x.copy and x.tag == "战技" and u.rank >= 1 and s.arrows == 3 { b.sp(2) }
+      if event == "turnStart" {
+        s.circuit = 0
+        s.arrows = 0
+        if u.rank >= 6 { b.sp(1) }
+      }
+      if event == "moveEnd" and x.move == u.role.skill {
+        let refund = s.circuitRefund
+        delete s.circuitRefund
+        if s.circuit >= u.param("skill", "02", 4) or not b.targets().length { stop }
+        if b.world.sp >= 2 or refund {
+          // 先处理攻击带来的追击和回点，再回到同一回合选招，可插终结技。
+          x.continueTurn = fn() { return b.world.sp >= 2 and s.circuit > 0 }
+        }
+      }
+      if event == "turnEnd" {
+        s.circuit = 0
+        s.arrows = 0
+        delete s.circuitRefund
+      }
+    }
+
+    hook modifyHit(b, u, c) {
+      if c.u != u { stop }
+      if c.tag == "战技" {
+        let cap = u.param("skill", "02", 2) + (u.rank >= 6 ? 1 : 0)
+        c.s.dmg += 100 * u.param("skill", "02", 1) * Math.min(cap, u.state.arrows)
+        if u.rank >= 6 { c.p.ignore += 20 }
+      }
+      if u.rank >= 4 and c.tag == "终结技" { c.s.dmg += 150 }
+    }
+
+    hook actions(b, u) {
+      if u.state.circuit { return b.world.sp >= 2 ? ["skill", "cease"] : ["cease"] }
+      return b.world.sp >= 2 ? ["basic", "skill"] : ["basic"]
+    }
+
+    hook choose(b, u) {
+      if b.world.sp >= 2 { return u.role.skill }
+      return u.state.circuit ? u.role.cease : u.role.basic
+    }
+
+    // @skill 09
+    data cease = {
+      kind: "回合结束", name: "结束",
+      run: fn(b, u) {
+        u.state.circuit = 0
+        b.note("主动退出回路连接")
+      }
+    }
+
+    // @skill 01
+    basic "干将•莫邪" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let target = b.main()
+        b.strike(u, "普攻", fn() {
+          sequence(b, u, target, "干将•莫邪", u.param("basic", "01"), 10, [0.3, 0.35, 0.35])
+        }, {primary: target})
+        b.sp(1)
+        b.energy(u, 20)
+      }
+    }
+
+    // @skill 02
+    skill "伪•螺旋剑" {
+      kind: "战技",
+      ready: fn(b, u) { return b.world.sp >= 2 },
+      run: fn(b, u) {
+        let target = b.main()
+        b.pay(u)
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          b.deal(u, target, u.param("skill", "02"), {label: "伪•螺旋剑", breakPower: 20})
+          // 奇袭产生的战技也叠增伤并计入一魂，仅主动战技计入五箭上限。
+          b.energy(u, 30)
+          u.state.arrows += 1
+        }, {primary: target})
+        // Skill02_Phase02 的 DamagePerformFinish 先于一魂回点。
+        if u.rank >= 1 and u.state.arrows == 3 { b.sp(2) }
+        u.state.circuit += 1
+      }
+    }
+
+    // @skill 03
+    ultimate "无限剑制" {
+      run: fn(b, u) {
+        let target = b.main()
+        if u.rank >= 2 {
+          b.implant(u, target, "量子", 2, "未能实现的幸福")
+          let imprint = effectFrom(target, "未能实现的幸福 · 量子", u)
+          if imprint {
+            // AvatarStatusConfigLD 10010156 · 弱点与减抗共用一个负面状态。
+            imprint.mods.量子ResDown = 20
+            imprint.debuff = true
+            b.emit("debuffApplied", {unit: u, enemy: target, effect: imprint})
+          }
+        }
+        b.strike(u, "终结技", fn() {
+          sequence(b, u, target, "无限剑制", u.param("ultimate", "03"), 30, [
+            0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04,
+            0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.44
+          ])
+        }, {primary: target})
+        gainCharge(u, u.param("ultimate", "03", 1))
+        b.energy(u, 5)
+      }
+    }
+  }
+}

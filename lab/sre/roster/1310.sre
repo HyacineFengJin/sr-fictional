@@ -1,0 +1,253 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1310.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Advanced/Avatar_Advanced_Sam_00_Ability.json
+// 加强版战技 4/6 两段，强化普攻、强化战技均为 15/15/15/15/40。β 模组按攻击后结算一次超击破。
+
+// 加强版。完全燃烧倒计时有独立行动条。
+role R1310 "1310" {
+  identity "1310"
+  name "流萤"
+  path "毁灭"
+  element "火"
+  energy 240 start 120
+  technique "Δ指令-焦土陨击"
+  coverage "采用加强版。强化战技给主目标与相邻目标添加弱点。强化攻击分五段，β 模组于攻击后累计结算。强化攻击造成弱点击破时触发 α 模组，二魂额外回合可由击破或击杀触发。"
+  baseStats {hp: 814.968, atk: 523.908, def: 776.16, spd: 104}
+  stats {hp: 3340, atk: 2590, def: 1040, spd: 154, cr: 5, cd: 50, be: 230}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "击破特攻" be 37.3
+  minor "效果抵抗" effectRes 18
+  minor "速度" spd 5
+
+  eidolon 1 "我曾安眠，赤染之茧" {}
+  eidolon 2 "自破碎的天空坠落" {}
+  eidolon 3 "沉睡在静默的星河" { boost skill 2 boost basic 1 }
+  eidolon 4 "我会看见，飞萤之火" {}
+  eidolon 5 "自无梦的长夜亮起" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "绽放在终竟的明天" {}
+
+  // 普攻 · 指令-闪燃推进
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 指令-天火轰击
+  skillColumn "02" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+  skillColumn "02" 1 {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4}
+  skillColumn "02" 2 {0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.5625, 0.575, 0.5875, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65}
+  skillColumn "02" 3 {0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25}
+
+  // 终结技 · 火萤Ⅳ型-完全燃烧
+  skillColumn "03" 0 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+  skillColumn "03" 1 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "03" 2 {30, 33, 36, 39, 42, 45, 48.75, 52.5, 56.25, 60, 63, 66, 69, 72, 75}
+  skillColumn "03" 3 {70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70}
+
+  // 天赋 · 茧式源火中枢
+  skillColumn "04" 0 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  skillColumn "04" 1 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "04" 2 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "04" 3 {0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.225, 0.25, 0.275, 0.3, 0.32, 0.34, 0.36, 0.38, 0.4}
+
+  // 秘技 · Δ指令-焦土陨击
+  skillColumn "07" 0 {5}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {2}
+
+  // 普攻 · 火萤Ⅳ型-底火斩击
+  skillColumn "08" 0 {1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8}
+  skillColumn "08" 1 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+
+  // 战技 · 火萤Ⅳ型-死星过载
+  // 加强版治疗 25% 与植入 2 回合是固定值，第 2、3、7 列保留资料中的占位。
+  skillColumn "09" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+  skillColumn "09" 1 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "09" 2 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "09" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "09" 4 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "09" 5 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+  skillColumn "09" 6 {3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6}
+  skillColumn "09" 7 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+  battle {
+    fn enhanced(b, u, skill) {
+      let p = fn(i) { return u.param(skill ? "skill" : "basic", skill ? "09" : "08", i) }
+      let t = b.main()
+      let s = u.state
+      if skill and u.rank < 1 { b.pay(u) }
+      let panel = b.stat(u)
+      b.heal(u, panel.hp * (skill ? 0.25 : p(1)) * (1 + panel.healing / 100), u)
+      u.burningAttack = true
+      s.overload = skill
+      b.strike(u, skill ? "强化战技" : "强化普攻", fn() {
+        let adjacent = skill ? aroundTarget(b.targets(), t).filter(fn(e) { return e != t }) : []
+        let targets = [t, ...adjacent]
+        if skill {
+          for e in targets { b.implant(u, e, "火", 2, "死星过载") }
+        }
+        splitHits(b, targets, [15, 15, 15, 15, 40], fn(e, ratio) {
+          let k = e == t ? 0 : 1
+          let be = skill ? Math.min(p(6), b.stat(u).be / 100) : 0
+          let n = skill ? p(k) + p(4 + k) * be : p(0)
+          b.deal(u, e, n * ratio, {
+            label: skill ? "死星过载" : "底火斩击",
+            breakPower: (skill and e == t ? 30 : 15) * ratio
+          })
+        })
+      }, {skill: skill, primary: t})
+      u.burningAttack = false
+      s.overload = false
+      if not skill { b.sp(1) }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["α模组-偏时迸发", "β模组-自限装甲", "γ模组-过载核心"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data attackTech = true
+    data state = {burn: false, delays: 0, extraUsed: false}
+
+    hook setup(b, u) {
+      let timer = u.timer = {
+        uid: u.uid + "timer",
+        name: "完全燃烧",
+        hp: 1,
+        speed: u.param("ultimate", "03", 3),
+        gauge: 10000,
+        paused: true
+      }
+      b.addClock(timer, fn() {
+        return {
+          unit: u,
+          kind: "倒计时",
+          label: "完全燃烧结束",
+          fn: fn() {
+            u.state.burn = false
+            timer.paused = true
+          }
+        }
+      })
+      u.energy = Math.max(u.energy, u.maxEnergy * u.param("talent", "04", 1))
+      u.role.techWave(b, u)
+    }
+
+    hook techWave(b, u) {
+      if u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.implant(u, e, "火", tableParam(u, "07", 1, 2), "焦土陨击")
+            }
+            for e in b.targets() {
+              b.deal(u, e, tableParam(u, "07", 1, 1), {breakPower: 20, label: "焦土陨击"})
+            }
+          }, {waveTech: b.wave > 1})
+        }, 0)
+      }
+    }
+
+    hook onDefeat(b, u) { u.timer.paused = true }
+
+    hook on(b, u, event, x) {
+      if event == "waveStart" { u.role.techWave(b, u) }
+      if x.unit != u { stop }
+      let s = u.state
+      if event == "energized" and x.actual > 0 and u.energy >= u.maxEnergy { cleanseDebuffs(b, u) }
+      if event == "beforeHurt" {
+        x.amount *= 1 - u.param("talent", "04") * (s.burn ? 1 : Math.min(1, (1 - u.hp / b.stat(u).hp) / (1 - u.param("talent", "04", 2))))
+      }
+      if event == "turnStart" and not x.extra { s.extraUsed = false }
+      if not s.burn or not u.burningAttack { stop }
+      if event == "break" and traceEnabled(u, "α模组-偏时迸发") and s.delays < 3 {
+        s.delays += 1
+        b.advance(u.timer, -10)
+      }
+      if ["break", "kill"].includes(event) and u.rank >= 2 and not s.extraUsed {
+        s.extraUsed = true
+        b.extraTurn(u, "流萤二魂")
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u != v or not u.state.burn { stop }
+      p.spd += u.param("ultimate", "03", 2)
+      if traceEnabled(u, "α模组-偏时迸发") { p.be += 25 }
+      p.effectRes += 100 * u.param("talent", "04", 3) + (u.rank >= 4 ? 50 : 0)
+      if u.rank >= 6 { p.火穿透 = (p.火穿透 or 0) + 20 }
+      if u.burningAttack {
+        p.efficiency = (p.efficiency or 0) + 100 * u.param("ultimate", "03", 1) + (u.rank >= 6 ? 50 : 0)
+        if u.rank >= 1 and u.state.overload { p.ignore += 15 }
+      }
+    }
+
+    hook share(b, u, v, p) {
+      if v != u { stop }
+      if traceEnabled(u, "γ模组-过载核心") {
+        p.be += Math.max(0, Math.floor((convertibleStat(b, u, "atk") - 1800) / 10)) * 0.8
+      }
+      if u.state.burn and traceEnabled(u, "β模组-自限装甲") {
+        let rate = p.be >= 300 ? 150 : p.be >= 150 ? 100 : 0
+        p.superBreak = (p.superBreak or 0) + rate
+        p.afterAttackSuperBreak = (p.afterAttackSuperBreak or 0) + rate
+      }
+    }
+
+    hook modifyHit(b, u, x) {
+      // 只看本人在强化状态下造成的击破类伤害。转换仍可保留原伤害分类。
+      if x.u == u and u.state.burn and ["击破", "超击破"].includes(x.family ?? x.type) and u.burningAttack {
+        x.o.vul = (x.o.vul or 0) + u.param("ultimate", "03") * 100
+      }
+    }
+
+    hook actions(b, u) {
+      return u.state.burn ? ["fire", ...b.world.sp >= 1 or u.rank >= 1 ? ["burst"] : []] : ["basic", ...b.world.sp >= 1 ? ["skill"] : []]
+    }
+
+    hook choose(b, u) {
+      let pay = b.world.sp >= 1
+      if not u.state.burn { return pay ? u.role.skill : u.role.basic }
+      return pay or u.rank >= 1 ? u.role.burst : u.role.fire
+    }
+
+    basic "指令-闪燃推进" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "指令-闪燃推进", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "指令-天火轰击" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.drain(u, b.stat(u).hp * u.param("skill", "02", 1), u)
+        b.energy(u, u.maxEnergy * u.param("skill", "02", 2), true)
+        let target = b.main()
+        b.strike(u, "战技", fn() {
+          splitHits(b, [target], [4, 6], fn(e, ratio) {
+            b.deal(u, e, u.param("skill", "02") * ratio, {label: "天火轰击", breakPower: 20 * ratio})
+          })
+        }, {primary: target})
+        b.advance(u, 100 * u.param("skill", "02", 3))
+      }
+    }
+    data burst = {name: "火萤Ⅳ型-死星过载", kind: "强化战技", run: fn(b, u) { return enhanced(b, u, true) }}
+    data fire = {name: "火萤Ⅳ型-底火斩击", kind: "强化普攻", run: fn(b, u) { return enhanced(b, u, false) }}
+
+    ultimate "火萤Ⅳ型-完全燃烧" {
+      ready: fn(b, u) { return not u.state.burn and u.energy >= u.maxEnergy },
+      run: fn(b, u) {
+        u.state.burn = true
+        u.state.delays = 0
+        u.timer.paused = false
+        u.timer.gauge = 10000
+        b.advance(u, 100)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

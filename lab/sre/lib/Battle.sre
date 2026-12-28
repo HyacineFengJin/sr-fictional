@@ -1,0 +1,451 @@
+// 战斗规则库 · 用 use Battle 引入。集合函数只读取传入的列表，不改变场上站位。
+library Battle {
+  battle {
+    // 参与全队拉条的行动单位。保留站位次序，忆灵紧跟其主人。
+    fn actionClocks(b) {
+      let list = []
+      for t in b.living() {
+        list.push(t)
+        if t.memosprite?.active and not t.memosprite.unit.paused { list.push(t.memosprite.unit) }
+      }
+      return list
+    }
+
+    // 未关闭的额外能力均视为开启。
+    fn traceEnabled(unit, name) {
+      return not unit.disabledTraces?.includes(name)
+    }
+
+    // 按当前行迹与星魂加级取参数。标准天赋使用 04 表，其他表可显式传入。
+    fn talentParam(unit, column = 0, table = "04") {
+      return unit.param("talent", table, column)
+    }
+
+    // unit.id 始终是出战编号。联动时先看显式身份，再回退到根原型。
+    fn roleKey(unit) {
+      return unit?.role?.identity ?? unit?.role?.prototypeId ?? unit?.id
+    }
+
+    fn matchesRole(unit, id) {
+      return Boolean(unit and (unit.id == id or roleKey(unit) == id))
+    }
+
+    // 按指定档位读表，与行迹等级无关。档位从 1 开始，参数列从 0 开始。
+    fn tableParam(unit, table, tier, column = 0) {
+      let value = unit.role.kit?.params?.[table]?.[tier - 1]?.[column]
+      if value == undefined { fail("缺少参数 " + table + " / " + tier + " / " + column) }
+      return value
+    }
+
+    // 默认选站位靠前者。传入战斗上下文时取实时上限，再传标签才在并列时抽签。
+    fn lowestRatio(units, battle = null, label = null) {
+      let pool = []
+      let lowest = 0
+      for unit in units {
+        if unit.hp <= 0 { continue }
+        let ratio = hpFraction(unit, battle)
+        if not pool.length or ratio < lowest {
+          pool = [unit]
+          lowest = ratio
+        } else if ratio == lowest { pool.push(unit) }
+      }
+      if not pool.length { return null }
+      return battle and label ? battle.pick(pool, label) : pool[0]
+    }
+
+    // slot 从 0 开始。调用者显式选择在场、存活或可行动的单位。
+    fn unitAtSlot(units, slot) {
+      return units.find(fn(unit) { return unit.slot == slot })
+    }
+
+    // 基于当前列表的实际邻接关系。主目标退场时返回空列表。
+    fn aroundTarget(units, center, radius = 1) {
+      let index = units.indexOf(center)
+      if index < 0 { return [] }
+      return units.slice(Math.max(0, index - radius), index + radius + 1)
+    }
+
+    fn pathMembers(units, pathName) {
+      return units.filter(fn(unit) { return unit.role?.path == pathName })
+    }
+
+    // source 省略时接受任何来源。显式传入可避免混用不同施加者的同名状态。
+    fn effectFrom(target, name, source = null) {
+      return target.buffs.find(fn(effect) {
+        return effect.name == name and (not source or effect.by == source.uid)
+      })
+    }
+
+    fn hasEffectFrom(target, name, source = null) {
+      return Boolean(effectFrom(target, name, source))
+    }
+
+    fn hpFraction(unit, battle = null) {
+      let maxHp = battle and (unit.role or unit.isMemo) ? battle.stat(unit).hp : unit.base.hp
+      return maxHp > 0 ? unit.hp / maxHp : 0
+    }
+
+    // 只有一份生命记录。受击、治疗、脚本自耗和行动轴都通过 owner.state[hpKey] 读写。
+    // 普通忆灵要单独调用 b.addClock。零速或界外忆灵无须注册行动条。
+    fn linkSprite(owner, name, hpKey, speed, panel, targetable = true) {
+      if owner.memosprite { fail("同一角色已有忆灵") }
+      if owner.state[hpKey] == undefined { fail("请先声明忆灵生命字段 " + hpKey) }
+      let sprite = {
+        owner: owner, name: name, uid: owner.uid + "-memo", isMemo: true,
+        gauge: 10000, turn: 0, speed: speed, shield: 0, buffs: [],
+        get hp() { return owner.state[hpKey] },
+        set hp(value) { owner.state[hpKey] = Math.max(0, value) },
+        get paused() { return not (owner.hp > 0 and owner.state[hpKey] > 0) }
+      }
+      owner.memosprite = {
+        unit: sprite, owner: owner, targetable: targetable, stats: panel,
+        get active() { return not sprite.paused }
+      }
+      return sprite
+    }
+
+    fn fieldTargets(b) {
+      let active = []
+      for unit in b.available() {
+        active.push(unit)
+        if unit.memosprite?.targetable and unit.memosprite.active { active.push(unit.memosprite.unit) }
+      }
+      return active
+    }
+
+    // 在场全体包括承接队伍效果的不可选中忆灵。界外单位由角色自己定义同步规则。
+    fn teamTargets(b, includeCaptured = false) {
+      let team = []
+      for unit in b.available() {
+        team.push(unit)
+        let m = unit.memosprite
+        if m?.active and (m.targetable or m.inField) { team.push(m.unit) }
+      }
+      // 个别关卡的争议目标需由调用方明确指定。仅补入被抓角色本体。
+      if includeCaptured {
+        for unit in b.living() { if unit.capturedBy and not team.includes(unit) { team.push(unit) } }
+      }
+      return team
+    }
+
+    fn resetSprite(sprite, hp) {
+      sprite.state = {}
+      sprite.gauge = 10000
+      sprite.turn = 0
+      sprite.shield = 0
+      sprite.buffs = []
+      sprite.hp = hp
+    }
+
+    // 读取允许再次转化的属性。raw stat 默认还包含了战斗中的转化加成。
+    fn convertibleStat(b, unit, key) {
+      return b.stat(unit, true)[key]
+    }
+
+    // 忆灵与主人共用能量池。即使同时在全体列表中，同一份回能也只结算一次。
+    // fixed 为 true 时不受能量恢复效率影响。需多次独立回能时直接逐次调用 b.energy。
+    fn grantPartyEnergy(b, units, amount, fixed = false, source = "") {
+      let seen = bag([])
+      for unit in units {
+        if not (unit.hp > 0) { continue }
+        let target = unit.isMemo and unit.owner?.memosprite?.unit == unit ? unit.owner : unit
+        if seen.has(target) { continue }
+        seen.add(target)
+        b.energy(target, amount, fixed, source)
+      }
+    }
+
+    // 一次攻击内按段循环，先结算同一段的所有目标再进入下一段。
+    // 使用相对权重，允许 [2, 8]、[0.2, 0.8] 两种写法。
+    // 每段由调用者分别指定伤害和削韧，以容纳只削韧一次的招式。
+    fn splitHits(b, targets, weights, resolve) {
+      if not weights.length or weights.length > 512 { fail("伤害分段需要 1 到 512 个权重") }
+      let total = 0
+      for w in weights {
+        if not (w > 0) or Number(w) != w { fail("伤害权重必须为正数") }
+        total += w
+      }
+      let index = 0
+      for w in weights {
+        // 后续段独立抽取暴击，保留同种子下的弹射与选敌序列。
+        b.hitFrame(index, fn() {
+          for e in targets {
+            if b.targetable(e) { resolve(e, w / total, index) }
+          }
+        })
+        index += 1
+      }
+    }
+
+    // 无放回的随机目标序列。修改临时列表，保留敌方站位。
+    fn targetOrder(b, targets, label) {
+      let pool = targets.slice()
+      let order = []
+      while pool.length {
+        let v = b.pick(pool, label)
+        order.push(v)
+        pool = pool.filter(fn(t) { return t != v })
+      }
+      return order
+    }
+
+    // 行迹槽决定等级，表名决定取哪一行。为每次施放复制全部列。
+    fn skillValues(source, slot, table) {
+      let row = source.role.kit?.params?.[table]?.[0]
+      if not row { fail("缺少行迹表 " + table) }
+      return row.map(fn(value, index) { return source.param(slot, table, index) })
+    }
+
+    // 施加者和接收者可在不同文件。由接收者决定何时消费，回填 handled 表示已经处理。
+    fn deliverEffect(b, event, source, target, slot, code, active = true) {
+      let values = skillValues(source, slot, code)
+      let packet = {source: source, unit: target, code: code, values: values, active: active, handled: false}
+      b.emit(event, packet)
+      return packet.handled
+    }
+
+    // 键在目标身上唯一。同源续加只更新清理函数，换来源前先清理旧效果。
+    // 先绑定再写入新值。已发放的能量和伤害等即时结果不需要撤回。
+    fn bindEffect(packet, key, cleanup) {
+      let owner = packet.source
+      let target = packet.unit
+      if not owner or not target or not key or not isRoutine(cleanup) {
+        fail("bindEffect 需要施加者、目标、效果键和清理函数")
+      }
+      if not target.effectLinks { target.effectLinks = dict() }
+      if not owner.grantedLinks { owner.grantedLinks = bag() }
+      let old = target.effectLinks.get(key)
+      if old and old.owner == owner {
+        old.cleanup = cleanup
+        return old
+      }
+      if old { unbindEffect(target, key, "replace") }
+      let link = {owner: owner, target: target, key: key, cleanup: cleanup}
+      target.effectLinks.set(key, link)
+      owner.grantedLinks.add(link)
+      return link
+    }
+
+    fn unbindEffect(target, key, reason = "remove") {
+      let link = target.effectLinks?.get(key)
+      if not link { return false }
+      target.effectLinks.delete(key)
+      link.owner.grantedLinks.delete(link)
+      link.cleanup(reason)
+      return true
+    }
+
+    // 来源或目标阵亡时，按绑定关系清理一次。回调内可继续移除其他联动。
+    system "battle/linked-effects" {
+      events: ["death"],
+      on: fn(b, event, x) {
+        let v = x.unit
+        if v.grantedLinks {
+          for link in [...v.grantedLinks] {
+            if link.target.effectLinks.get(link.key) == link {
+              unbindEffect(link.target, link.key, "sourceDeath")
+            }
+          }
+        }
+        if v.effectLinks {
+          for pair in [...v.effectLinks] {
+            if v.effectLinks.get(pair[0]) == pair[1] { unbindEffect(v, pair[0], "targetDeath") }
+          }
+        }
+      }
+    }
+
+    // 激活只补到大招门槛。特殊资源的角色在自己的 on 里接管。
+    fn activateUltimate(b, source, target) {
+      if source == target or target.hp <= 0 { return false }
+      let grant = {unit: target, source: source, handled: false}
+      b.emit("activateUltimate", grant)
+      if grant.handled { return true }
+      if not target.maxEnergy { return false }
+      let gap = target.maxEnergy - target.energy
+      if gap > 0 { b.energy(target, gap, true, source.name + " · 激活终结技") }
+      return true
+    }
+
+    // controlOnly 只解除控制，保留不可驱散效果、关卡特殊状态与所有增益。
+    fn cleanseDebuffs(b, unit, controlOnly = false, limit = 8192, newestFirst = false) {
+      let removed = []
+      let n = unit.buffs.length
+      repeat n as i {
+        if removed.length >= limit { break }
+        let effect = unit.buffs[newestFirst ? n - i - 1 : i]
+        if effect.undispellable or effect.dispellable == false { continue }
+        if not effect.control and (controlOnly or not effect.debuff) { continue }
+        removed.push(effect)
+      }
+      if not removed.length { return 0 }
+      let taken = bag(removed)
+      unit.buffs = unit.buffs.filter(fn(effect) { return not taken.has(effect) })
+      for effect in removed {
+        b.note(unit.name + " · 解除" + effect.name)
+        if effect.srStatus {
+          b.emit("srStatusChange", {unit: b.party.find(fn(t) { return t.uid == effect.by }),
+            target: unit, name: effect.name, before: effect.layers, after: 0, reason: "cleanse", turns: 0})
+        }
+      }
+      return removed.length
+    }
+
+    // 概率用 0 到 1 的倍率，命中与抵抗面板使用百分点。必定成功或失败时不消耗随机数。
+    fn statusLands(b, source, enemy, chance, label, specificRes = 0) {
+      let resist = enemy.effectRes or 0
+      for effect in enemy.buffs or [] { resist -= effect.mods?.effectResDown or 0 }
+      let rate = chance * (1 + (b.stat(source).ehr or 0) / 100) * (1 - resist / 100) * (1 - specificRes / 100)
+      return rate >= 1 or rate > 0 and b.random(label + " · " + enemy.name) < rate
+    }
+
+    fn applyDebuff(b, source, enemy, name, turns, mods) {
+      let effect = b.buff(enemy, name, turns, mods, source)
+      effect.debuff = true
+      b.emit("debuffApplied", {unit: source, enemy: enemy, effect: effect})
+      return effect
+    }
+
+    // 同名同来源共用倒计时，不将单位引用、闭包写入战斗快照。
+    fn applyDot(b, source, enemy, name, turns, spec) {
+      if not b.targetable(enemy) { return null }
+      if not (turns > 0) or not spec.kind or not spec.element { fail("持续伤害需要种类、属性和持续回合") }
+      let previous = effectFrom(enemy, name, source)
+      let stacks = Math.min(spec.maxStacks ?? 1, (previous?.dot?.stacks ?? 0) + (spec.stacks ?? 1))
+      if stacks <= 0 or (spec.multiplier ?? 0) < 0 or (spec.hpRatio ?? 0) < 0 or (spec.cap ?? 0) < 0 {
+        fail("持续伤害层数或倍率无效")
+      }
+      // 敌人向队员施加持续伤害时，专属抵抗发生在覆盖旧层数和持续时间之前。
+      if b.party.includes(enemy) and b.foes.includes(source) {
+        let attempt = b.emit("beforeAllyDot", {unit: enemy, from: source, kind: spec.kind, name: name, prevent: false})
+        if attempt.prevent { return null }
+      }
+      let effect = b.buff(enemy, name, turns, {}, source)
+      effect.debuff = true
+      effect.count = stacks
+      effect.dot = {element: spec.element, kind: spec.kind, multiplier: spec.multiplier ?? 0,
+        hpRatio: spec.hpRatio ?? 0, cap: spec.cap, stacks: stacks}
+      if spec.baseStat {
+        if not ["atk", "def", "hp"].includes(spec.baseStat) { fail("持续伤害的基础属性应为 atk、def 或 hp") }
+        effect.dot.baseStat = spec.baseStat
+      }
+      if spec.breakDot {
+        effect.dot.breakDot = true
+        effect.dot.basisTough = spec.basisTough
+        effect.dot.sprite = spec.sprite
+      }
+      if spec.phase1End { effect.dot.phase1End = true }
+      b.emit("debuffApplied", {unit: source, enemy: enemy, effect: effect})
+      return effect
+    }
+
+    // 只由白条被击破后的事件登记。击破本身已在削韧结算中支付，不在这里造成伤害。
+    // https://news.17173.com/z/xqtd/content/06112024/155731327.shtml
+    // https://kaption.one/news/honkai-star-rail-weakness-break-guide/
+    fn addBreakDot(b, x) {
+      let u = x.unit
+      let e = x.enemy
+      if x.exo or not x.element or not b.party.includes(u) or not b.targetable(e) { stop }
+      let kind = {物理: "裂伤", 火: "灼烧", 雷: "触电", 风: "风化"}[x.element]
+      if not kind { stop }
+      let strong = e.elite or e.anchor
+      let wind = x.element == "风"
+      // 按击破者保存，和招式、光锥施加的同名持续伤害分别计时。
+      applyDot(b, u, e, "击破 · " + kind, 2, {
+        kind: kind, element: x.element, breakDot: true, basisTough: x.basisTough ?? e.maxTough,
+        sprite: x.source != u and x.source?.isMemo, stacks: wind and strong ? 3 : 1, maxStacks: wind ? 5 : 1,
+        hpRatio: x.element == "物理" ? (strong ? 0.07 : 0.16) : 0,
+        multiplier: x.element == "雷" ? 2 : 1
+      })
+    }
+
+    // 根据等级基数重新计算，物理裂伤先按敌方血量与韧性上限两者取低。
+    fn breakDotBase(dot, hp, levelBase, be) {
+      let base = levelBase * dot.multiplier
+      if dot.hpRatio > 0 {
+        base = Math.min(hp * dot.hpRatio, 2 * levelBase * (0.5 + dot.basisTough / 40))
+      }
+      return base * (1 + be / 100)
+    }
+
+    fn tickBreakDot(b, u, enemy, effect, ratio) {
+      let dot = effect.dot
+      let src = dot.sprite and u.memosprite?.active ? u.memosprite.unit : u
+      b.deal(u, enemy, ratio * dot.stacks, {
+        source: src, type: "击破", damageTag: "持续伤害", additional: true, crit: false,
+        breakDot: dot, base: breakDotBase(dot, enemy.base.hp, 3767.5533, b.stat(src).be),
+        element: dot.element, label: effect.name
+      })
+    }
+
+    // 引爆按施加者当前属性结算，不减持续回合，本批中新挂上的状态留待下批。
+    fn settleDots(b, enemy, ratio, natural, kind = null) {
+      if not (ratio > 0) or not b.targetable(enemy) { return 0 }
+      let count = 0
+      let ticking = []
+      for effect in enemy.buffs.filter(fn(f) { return Boolean(f.dot) }) {
+        if not b.targetable(enemy) { break }
+        let u = b.party.find(fn(v) { return v.uid == effect.by })
+        if not u { continue }
+        let dot = effect.dot
+        if kind and dot.kind != kind and not effect.allDots { continue }
+        if dot.breakDot {
+          tickBreakDot(b, u, enemy, effect, ratio)
+        } else {
+          let atk = b.stat(u)[dot.baseStat or "atk"]
+          let base = dot.hpRatio > 0 ? enemy.base.hp * dot.hpRatio : atk * dot.multiplier
+          if dot.cap != undefined { base = Math.min(base, atk * dot.cap) }
+          b.deal(u, enemy, ratio * dot.stacks, {base: base, element: dot.element, label: effect.name,
+            damageTag: "持续伤害", additional: true, crit: false})
+        }
+        if natural and dot.phase1End and effect.born != enemy.turn { ticking.push(effect) }
+        count += 1
+      }
+      if count {
+        b.emit("dotEnd", {unit: enemy, enemy: enemy, count: count, natural: natural, ratio: ratio})
+      }
+      // 部分状态在回合开始阶段的伤害和回响后扣时。回响期间刷新或新施加的
+      // 状态保留原有时长，已扣时的状态跳过同一回合末的通用计时。
+      if ticking.length {
+        for effect in ticking {
+          if enemy.buffs.includes(effect) {
+            effect.born = enemy.turn
+            effect.turns -= 1
+          }
+        }
+        enemy.buffs = enemy.buffs.filter(fn(f) { return not ticking.includes(f) or f.turns > 0 })
+      }
+      return count
+    }
+
+    fn detonate(b, enemy, ratio, kind = null) { return settleDots(b, enemy, ratio, false, kind) }
+
+    system "battle/ailments" {
+      events: ["enemyTurnStart", "break"],
+      on: fn(b, event, x) {
+        if event == "break" { addBreakDot(b, x) }
+        if event == "enemyTurnStart" and x.unit.buffs.some(fn(f) { return Boolean(f.dot) }) {
+          settleDots(b, x.unit, 1, true)
+        }
+      }
+    }
+
+    // 优先沿用触发时的敌人。目标已经离场时才进行下一次选敌。
+    fn keepTarget(b, previous) {
+      return previous and b.targetable(previous) ? previous : b.main()
+    }
+
+    // 只安排一次独立的追加攻击，不替作者决定倍率、削韧或回能。
+    // 在真正出手时复查角色与目标。payload 接收 b、施放者、当时的目标。
+    fn followUp(b, owner, label, previous, payload, priority = 20) {
+      b.enqueue(owner, "追加攻击", label, fn() {
+        if not b.available().includes(owner) { stop }
+        let target = keepTarget(b, previous)
+        if not target { stop }
+        b.strike(owner, "追加攻击", fn() {
+          payload(b, owner, target)
+        })
+      }, priority)
+    }
+  }
+}

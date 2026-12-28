@@ -1,0 +1,142 @@
+use Battle
+
+// 来自 Content/role-1301.json。Nanoka 4.7.55。
+role R1301 "1301" {
+  identity "1301"
+  name "加拉赫"
+  path "丰饶"
+  element "火"
+  energy 110 start 55
+  technique "亲启佳酿"
+  coverage "酩酊按攻击命中的不同目标治疗，强化普攻可群疗。四魂只延长终结技施加的酩酊。"
+  baseStats {hp: 1305.36, atk: 529.2, def: 441, spd: 98}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "效果抵抗" effectRes 28
+  minor "击破特攻" be 13.3
+  minor "生命百分比" hpPct 18
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "盐与犬" {}
+  eidolon 2 "狮子之尾" {}
+  eidolon 3 "逝者的新生" { boost skill 2 boost basic 1 }
+  eidolon 4 "临终的轻语" {}
+  eidolon 5 "午后之死" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "血与沙" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {200, 340, 480, 676, 830, 984, 1138, 1292, 1446, 1600, 1684, 1768, 1852, 1936, 2020}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.06, 0.066, 0.072, 0.078, 0.084, 0.09, 0.0975, 0.105, 0.1125, 0.12, 0.126, 0.132, 0.138, 0.144, 0.15}
+  skillColumn "04" 1 {80, 136, 192, 270.4, 332, 393.6, 455.2, 516.8, 578.4, 640, 673.6, 707.2, 740.8, 774.4, 808}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {0.5}
+
+  // kit.params["08"] · 角色 · 10 级
+  skillColumn "08" 0 {1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5}
+  skillColumn "08" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19}
+  skillColumn "08" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["崭新配方", "天然酵母", "敬请干杯"]
+    data state = {wine: 0}
+    data fields = {wine: ["酒花奔涌", 1]}
+
+    fn drink(b, u, tech) {
+      b.strike(u, tech ? "秘技" : "终结技", fn() {
+        for e in b.targets() {
+          applyDebuff(b, u, e, "酩酊", tech ? 2 : u.param("ultimate", "03", 1) + (u.rank >= 4 ? 1 : 0), {"击破易伤": talentParam(u) * 100})
+          b.deal(u, e, tech ? 0.5 : u.param("ultimate", "03"), {label: tech ? "亲启佳酿" : "香槟仪礼", breakPower: 20})
+        }
+      })
+    }
+    hook setup(b, u) {
+      if u.rank >= 1 { b.energy(u, 20) }
+      if u.tech { b.enqueue(u, "秘技", "亲启佳酿", fn() { drink(b, u, true) }, 1) }
+    }
+    hook modifiers(b, u, v, p) {
+      if v != u { stop }
+      if u.rank >= 1 { p.effectRes += 50 }
+      if u.rank >= 6 {
+        p.be += 20
+        p.efficiency = (p.efficiency or 0) + 20
+      }
+    }
+    hook share(b, u, v, p) {
+      if v == u and traceEnabled(u, "崭新配方") { p.healing += Math.min(75, b.stat(u, true).be * 0.5) }
+    }
+    hook on(b, u, event, x) {
+      if event != "attackEnd" or not x.unit or x.unit.environment { stop }
+      let all = x.unit == u and x.tag == "普攻" and u.state.wine and traceEnabled(u, "敬请干杯")
+      for e in x.enemies {
+        if effectFrom(e, "酩酊", u) {
+          let list = all ? fieldTargets(b) : [x.memo?.isMemo ? x.memo : x.unit]
+          for v in list { b.heal(v, talentParam(u, 1) * (1 + b.stat(u).healing / 100), u) }
+        }
+      }
+    }
+
+    enhanced "酒花奔涌" {
+      kind: "强化普攻",
+      alternate: "basic",
+      ready: fn(b, u) { return Boolean(u.state.wine) },
+      run: fn(b, u) { u.role.basic.run(b, u) }
+    }
+
+    basic "开瓶费" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let plus = u.state.wine
+        b.strike(u, "普攻", fn() {
+          let e = b.main()
+          if plus { applyDebuff(b, u, e, "酒花奔涌", u.param("basic", "08", 2), {atkDown: 100 * u.param("basic", "08", 1)}) }
+          b.deal(u, e, u.param("basic", plus ? "08" : "01"), {label: plus ? "酒花奔涌" : "开瓶费", breakPower: plus ? 30 : 10})
+        })
+        u.state.wine = 0
+        b.sp(1)
+        b.energy(u, 20)
+      }
+    }
+
+    skill "罐装特调" {
+      kind: "战技",
+      prefer: fn(b, u) { return not u.state.wine and fieldTargets(b).some(fn(v) { return hpFraction(v, b) < 0.5 }) },
+      run: fn(b, u) {
+        b.pay(u)
+        let list = fieldTargets(b)
+        let v = b.chooseAlly(list, lowestRatio(list))
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        if u.rank >= 2 {
+          cleanseDebuffs(b, v, false, 1, true)
+          b.buff(v, "罐装特调", 2, {effectRes: 30}, u)
+        }
+        b.heal(v, u.param("skill", "02") * (1 + b.stat(u).healing / 100), u)
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "香槟仪礼" {
+      run: fn(b, u) {
+        drink(b, u, false)
+        u.state.wine = 1
+        if traceEnabled(u, "天然酵母") { b.advance(u, 100) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

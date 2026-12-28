@@ -1,0 +1,10 @@
+{
+  "version": "4.7.55",
+  "notes": "回路连接单回合至多五次主动战技，按每箭 2 点战技点结算。普攻 30%、35%、35%，终结技前 14 段各 4% 加尾段 44%，秘技按战斗配置不削韧。与远坂凛组合的追击补点先于下一次选招判定，低点数边界待实测。",
+  "references": [
+    "https://raw.githubusercontent.com/DimbreathBot/TurnBasedGameData/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Archer_00_Ability.json",
+    "https://www.hoyolab.com/article/39931255",
+    "https://wikiwiki.jp/star-rail/%E3%82%A2%E3%83%BC%E3%83%81%E3%83%A3%E3%83%BC",
+    "https://a.4399.cn/gl/53972066_279921.html"
+  ]
+}

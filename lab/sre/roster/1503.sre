@@ -1,0 +1,336 @@
+use Battle
+
+role R1503 "1503" {
+  identity "1503"
+  name "真珠"
+  path "欢愉"
+  element "冰"
+  energy 180 start 90
+  technique "凝润珠光，复刻真迹"
+  coverage "深度学习与六魂借用底本属性，计入的好活暂按真珠自身。欢愉技和深度学习均在攻击后触发，二者同帧先后待实测。"
+  baseStats {hp: 1203.048, atk: 465.696, def: 727.65, spd: 99}
+  stats {hp: 1203.048, atk: 465.696, def: 727.65, spd: 99}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "防御百分比" defPct 22.5
+  minor "速度" spd 9
+  minor "效果抵抗" effectRes 10
+  minor "欢愉度" el 10
+
+  eidolon 1 "珍珠，藏在海的留白处" {}
+  eidolon 2 "截取，顷刻破晓的光斑" {}
+  eidolon 3 "速写，惊涛悬停的刹那" { boost ultimate 2 boost basic 1 boost show 1 }
+  eidolon 4 "解译，唇角模糊的笑意" {}
+  eidolon 5 "透视，笔端星夜的肌理" { boost skill 2 boost talent 2 boost show 1 }
+  eidolon 6 "用一副躯壳，演算生命" {}
+
+  // 普攻 · 行笔，临摹断水
+  skillColumn "01" 0 {0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99}
+
+  // 战技 · 补缀生命的柔光
+  skillColumn "02" 0 {15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}
+  skillColumn "02" 1 {0.06, 0.066, 0.072, 0.078, 0.084, 0.09, 0.0975, 0.105, 0.1125, 0.12, 0.126, 0.132}
+  skillColumn "02" 2 {120, 132, 144, 156, 168, 180, 195, 210, 225, 240, 252, 264}
+
+  // 终结技 · 鉴映灵魂的底色
+  skillColumn "03" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 1 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66}
+  skillColumn "03" 2 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "03" 3 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+  skillColumn "03" 4 {0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15}
+  skillColumn "03" 5 {0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3}
+  skillColumn "03" 6 {60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
+  skillColumn "03" 7 {30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}
+
+  // 天赋 · 吞纳沙砾，重塑生机
+  skillColumn "04" 0 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "04" 1 {0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6}
+  skillColumn "04" 2 {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}
+  skillColumn "04" 3 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33}
+  skillColumn "04" 4 {200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200}
+
+  // 秘技 · 凝润珠光，复刻真迹
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {20}
+
+  // 普攻 · 行笔，幻造星月
+  skillColumn "08" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+  skillColumn "08" 1 {0.04, 0.048, 0.056, 0.064, 0.072, 0.08, 0.088}
+  skillColumn "08" 2 {1, 1, 1, 1, 1, 1, 1}
+  skillColumn "08" 3 {80, 96, 112, 128, 144, 160, 176}
+  skillColumn "08" 4 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625}
+
+  // 普攻 · 行笔，绘制末浪
+  skillColumn "10" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+  skillColumn "10" 1 {0.04, 0.048, 0.056, 0.064, 0.072, 0.08, 0.088}
+  skillColumn "10" 2 {1, 1, 1, 1, 1, 1, 1}
+  skillColumn "10" 3 {80, 96, 112, 128, 144, 160, 176}
+
+  // 欢愉技 · 渲染理性，解构欢愉
+  skillColumn "20" 0 {0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08125, 0.0875, 0.09375, 0.1, 0.105, 0.11}
+  skillColumn "20" 1 {0.075, 0.0825, 0.09, 0.0975, 0.105, 0.1125, 0.121875, 0.13125, 0.140625, 0.15, 0.1575, 0.165}
+  skillColumn "20" 2 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "20" 3 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44}
+
+  // 固有行迹 · 欢愉万相★跃然纸上
+  skillColumn "29" 0 {75, 75}
+  skillColumn "29" 1 {0.1, 0.2}
+  skillColumn "29" 2 {0.1, 0.2}
+
+  battle {
+    fn ascension(b, u, i) {
+      return tableParam(u, "29", b.world.ascTier >= 2 ? 2 : 1, i)
+    }
+
+    // @skill 02 08 10
+    fn pearlHeal(b, u, n, flat) {
+      let p = b.stat(u)
+      let x = (p.def * n + flat) * (1 + p.healing / 100)
+      for v in teamTargets(b) { b.heal(v, x, u) }
+      // 第二次 HealHP 才按当前生命百分比排序。首段治疗可能已改变最低目标。
+      let low = teamTargets(b).sort(fn(a, c) { return a.hp / b.stat(a).hp - c.hp / b.stat(c).hp })[0]
+      if low { b.heal(low, x, u) }
+    }
+
+    fn cleanse(b, u) {
+      if not traceEnabled(u, "感知容差") { stop }
+      for v in teamTargets(b) { cleanseDebuffs(b, v, false, 1) }
+    }
+
+    fn model(b, u) {
+      return b.living().find(fn(a) { return a.uid == u.state.model })
+    }
+
+    // @skill 08 10
+    fn extraBasic(b, u) {
+      let v = model(b, u)
+      let elated = v?.role.path == "欢愉"
+      if not elated and b.action.label == "行笔，幻造星月" { b.action.label = "行笔，绘制末浪" }
+      b.strike(u, "强化普攻", fn() {
+        for t in b.targets() {
+          b.deal(u, t, u.param("basic", elated ? "08" : "10"), {label: "防御力直伤", base: b.stat(u).def, breakPower: 30})
+        }
+        if elated and u.state.good {
+          for t in b.targets() {
+            elHit(b, u, t, u.param("basic", "08", 4), "真珠自身")
+          }
+        }
+        if u.rank >= 6 and v {
+          for t in b.targets() {
+            elHit(b, u, t, 2.4, "真珠六魂", {source: v})
+          }
+        }
+        cleanse(b, u)
+        pearlHeal(b, u, u.param("basic", elated ? "08" : "10", 1), u.param("basic", elated ? "08" : "10", 3))
+      })
+      u.state.learn -= 1
+      b.energy(u, 30)
+      b.sp(u.param("basic", elated ? "08" : "10", 2))
+    }
+
+    // @skill 03 20
+    // 两者皆为 OnAfterAttack 间接伤害，只命中本次实际攻击过且仍存活的敌人。
+    fn afterAttack(b, u, attack) {
+      if not attack.enemies.size { stop }
+      let actor = attack.unit
+      if actor == u and u.state.learn {
+        let v = model(b, u)
+        if v?.role.path == "欢愉" {
+          for t in attack.enemies {
+            elHit(b, u, t, u.param("ultimate", "03", 1), "深度学习", {source: v, additional: true})
+          }
+        }
+      }
+      let memo = actor.memosprite?.unit
+      let sources = attack.memo and memo ? [memo] : [actor]
+      if attack.joint and memo { sources = [actor, memo] }
+      for source in sources {
+        if not source.state?.nextBonus { continue }
+        let n = source.state.nextBonus
+        source.state.nextBonus = 0
+        for t in attack.enemies {
+          elHit(b, actor, t, n, "真珠附伤", {source: source, additional: true, points: source.state.good or 0, element: source.element})
+        }
+      }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["洞察万物", "感知容差", "艺术壁垒"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data order = 104
+    data fields = {learn: ["深度学习", 3]}
+    data state = {learn: 0}
+
+    hook bank(b, u, n) {
+      let s = u.state
+      let cost = talentParam(u, 4)
+      let cap = b.world.asc ? ascension(b, u, 0) : talentParam(u, 2)
+      s.barrier = Math.min(cap * cost, (s.barrier ?? s.good * cost) + n * cost)
+      s.good = s.barrier / cost
+    }
+
+    hook setup(b, u) {
+      let s = u.state
+      let v = b.first(u)
+      s.good = Math.min(talentParam(u, 2), s.good)
+      s.barrier = s.good * talentParam(u, 4)
+      s.took = 0
+      if u.rank >= 1 { s.rescues = 2 }
+      if u.tech { charge(b, u, u.param("tech", "07", 1)) }
+      if v and (u.tech or s.learn) {
+        s.model = v.uid
+        s.refund = traceEnabled(u, "艺术壁垒") and v.role.path == "欢愉"
+        if u.tech { s.learn = u.param("tech", "07", 0) }
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u.rank >= 1 { p.el += [0, 0, 10, 20, 60][memberCount(b)] }
+      if u.rank >= 6 and u.state.learn { p.pen += 20 }
+      if u.rank >= 2 { p.amplify += 15 }
+      if traceEnabled(u, "感知容差") and u.state.good { p.effectRes = (p.effectRes or 0) + 50 }
+      if v != u { stop }
+      if not u.gear.pairs {
+        p.el += 10
+        p.healing += 34.56
+      }
+      if traceEnabled(u, "洞察万物") {
+        if p.def >= 2400 { p.el += 32 + 3 * Math.min(36, Math.floor((p.def - 2400) / 100)) }
+        p.healing += 0.2 * p.el
+      }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "death" and x.unit.uid == s.model {
+        s.model = null
+        s.learn = 0
+        s.refund = false
+      }
+      if event == "turnStart" and not x.extra and traceEnabled(u, "感知容差") {
+        if x.unit == u { s.took = 0 }
+        if s.took < 50 {
+          charge(b, u, 5)
+          s.took += 5
+        }
+      }
+      if event == "lethal" and not x.unit.isMemo and s.rescues > 0 and not x.prevent {
+        x.prevent = true
+        x.restore = b.stat(x.unit).hp * 0.5
+        x.source = u
+        s.rescues -= 1
+        b.note("真珠一魂 · 免于退场，剩余 " + s.rescues + " 次")
+      }
+      if event == "beforeHurt" or event == "beforeMemoHurt" {
+        if x.unit.hp <= b.stat(x.unit).hp * talentParam(u, 0) { x.amount *= 1 - u.param("talent", "04", 3) }
+        let spent = Math.min(s.barrier, talentParam(u, 1) * x.amount)
+        x.amount -= spent
+        s.barrier -= spent
+        s.good = s.barrier / talentParam(u, 4)
+      }
+      if event == "ultimate" and x.unit.uid == s.model and s.refund and x.unit.role.path == "欢愉" {
+        b.energy(u, 90, true, "艺术壁垒")
+        s.refund = false
+      }
+      if event == "attackEnd" { afterAttack(b, u, x) }
+      if event == "turnStart" and x.cause == "真珠终结技" and s.pending == x.unit.uid {
+        let v = x.unit
+        s.pending = null
+        s.expiring = v.uid
+        let k = u.rank >= 2 ? 2 : 1
+        let good = u.param("ultimate", "03", 7) * k
+        let joy = u.param("ultimate", "03", 6) * k
+        v.state.good += good
+        b.emit("charged", {unit: v, amount: good})
+        b.joy(joy)
+        b.note("额外回合 · 临时获得 " + good + " 好活和 " + joy + " 笑点")
+      }
+      if event == "turnEnd" and x.extra and s.expiring == x.unit.uid {
+        let v = x.unit
+        let k = u.rank >= 2 ? 2 : 1
+        let keep = b.world.asc ? ascension(b, u, 1) : 0
+        let keepJoy = b.world.asc ? ascension(b, u, 2) : 0
+        s.expiring = null
+        let good = u.param("ultimate", "03", 7) * k
+        let joy = u.param("ultimate", "03", 6) * k
+        let expired = Math.min(v.state.good, good * (1 - keep))
+        v.state.good -= expired
+        if expired > 0 { b.emit("goodExpired", {unit: v, amount: expired}) }
+        b.world.joy = Math.max(0, b.world.joy - joy * (1 - keepJoy))
+        if keep {
+          let extension = b.extraGoodTurns(b, v)
+          v.goodParts.push({n: good * keep, left: 2 + extension})
+        }
+        b.note("收回临时资源" + (keep ? " · 升格保留 " + keep * 100 + "%" : ""))
+      }
+    }
+
+    basic "行笔，临摹断水" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          return b.deal(u, b.main(), u.param("basic", "01"), {base: b.stat(u).def, label: "临摹断水", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    enhanced "行笔，幻造星月" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.learn > 0 },
+      run: extraBasic
+    }
+
+    skill "补缀生命的柔光" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        charge(b, u, u.param("skill", "02"))
+        cleanse(b, u)
+        pearlHeal(b, u, u.param("skill", "02", 1), u.param("skill", "02", 2))
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "鉴映灵魂的底色" {
+      allies: true,
+      ready: fn(b, u) { return u.energy >= u.maxEnergy and b.first(u) },
+      run: fn(b, u) {
+        let v = b.first(u)
+        let s = u.state
+        let n = memberCount(b)
+        charge(b, u, u.param("ultimate", "03", 2))
+        s.model = v.uid
+        s.learn = u.param("ultimate", "03")
+        s.refund = traceEnabled(u, "艺术壁垒") and v.role.path == "欢愉"
+        b.emit("targetAlly", {unit: u, target: v, kind: "终结技"})
+        let amount = 100 * u.param("ultimate", "03", Math.min(3, n) + 2)
+        b.advance(v, amount)
+        if u.rank >= 2 {
+          for ally in b.living() {
+            if ally != u and ally != v and ally.role.path == "欢愉" { b.advance(ally, amount) }
+          }
+        }
+        if n >= 4 {
+          s.pending = v.uid
+          b.extraTurn(v, "真珠终结技")
+        }
+        b.energy(u, 5)
+      }
+    }
+    data show = {
+      allies: true,
+      name: "渲染理性，解构欢愉",
+      run: fn(b, u) {
+        for v in teamTargets(b) {
+          v.state ??= {}
+          v.state.nextBonus = u.param("show", "20", memberCount(b) - 1) * (u.rank >= 4 ? 2 : 1)
+        }
+        b.note("全队下次攻击附带对应属性欢愉伤害")
+        b.energy(u, 5)
+      }
+    }
+  }
+}

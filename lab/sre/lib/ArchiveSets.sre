@@ -1,0 +1,143 @@
+use Battle
+use Equipment
+use Relics
+
+// 二件套的固定面板见 Content/relic-编号.json。穿两套散件时仅启用二件效果。
+library ArchiveSets {
+  battle {
+    // 街头出身的拳王
+    system "relic/105" {
+      equipped: ["105"], events: ["attackEnd", "hurt"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.outer == "105" {
+          countGrant(b, u, "街头出身的拳王", 9999, "atk", u.white.atk * 0.05, 5)
+        }
+      }
+    }
+
+    // 戍卫风雪的铁卫。减伤只需二件，回合开始的恢复需四件。
+    system "relic/106" {
+      equipped: ["106"], events: ["beforeHurt", "turnStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not u?.gear { stop }
+        if event == "beforeHurt" and (u.gear.pairs or [u.gear.outer]).includes("106") {
+          x.amount *= 0.92
+        }
+        if event == "turnStart" and u.gear.outer == "106" and hpFraction(u, b) <= 0.5 {
+          restoreGearHp(b, u, u, b.stat(u).hp * 0.08)
+          b.energy(u, 5, false, "戍卫风雪的铁卫")
+        }
+      }
+    }
+
+    // 熔岩锻铸的火匠。用下一次攻击作为消耗单位，保留该次攻击的全部伤害段。
+    system "relic/107" {
+      equipped: ["107"], events: ["ultimateEnd", "attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.outer == "107" { u.eq.smith = event == "ultimateEnd" }
+      },
+      hit: fn(b, {u, s, tag, family, attack, element}) {
+        if u.gear.outer != "107" or family != "直伤" { stop }
+        if ["战技", "强化战技"].includes(tag) { s.dmg += 12 }
+        if element == "火" and u.eq.smith and attack?.unit == u { s.dmg += 12 }
+      }
+    }
+
+    system "relic/109" {
+      equipped: ["109"], events: ["moveStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u.gear.outer == "109" and ["战技", "强化战技"].includes(x.move.kind) {
+          b.buff(u, "激奏雷电的乐队", 1, {atk: u.white.atk * 0.2})
+        }
+      }
+    }
+
+    system "relic/112" {
+      wearer: ["112"],
+      hit: fn(b, {u, s, e}) {
+        if u.gear.outer != "112" { stop }
+        let jailed = e.buffs.some(fn(t) { return not t.beneficial and (t.name.includes("禁锢") or t.imprisoned) })
+        if jailed or negativeCount(e) > 0 { s.cr += 10 }
+        if jailed { s.cd += 20 }
+      }
+    }
+
+    system "relic/113" {
+      equipped: ["113"], events: ["hurt", "hpLoss"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.outer != "113" { stop }
+        if event == "hurt" or x.loss > 0 and b.party.includes(x.from?.isMemo ? x.from.owner : x.from) {
+          countGrant(b, u, "宝命长存的莳者", 2, "cr", 8, 2)
+        }
+      }
+    }
+
+    system "relic/118" {
+      equipped: ["118"], events: ["ultimate"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u.gear.outer != "118" or not u.role.ultimate?.allies { stop }
+        for v in teamTargets(b) {
+          v.buffs = v.buffs.filter(fn(f) { return f.name != "机心戏梦的钟表匠" })
+          b.buff(v, "机心戏梦的钟表匠", 2, {be: 30}, u)
+        }
+      }
+    }
+
+    system "relic/120" {
+      equipped: ["120"], events: ["attackStart"],
+      on: fn(b, event, x) {
+        if x.unit.gear?.outer == "120" and b.isFollow(x.tag) {
+          b.buff(x.unit, "风举云飞的勇烈", 1, {valorous: 36})
+        }
+      },
+      hit: fn(b, {u, s, tag, family}) {
+        if u.gear.outer == "120" and tag == "终结技" and family == "直伤" { s.dmg += s.valorous or 0 }
+      }
+    }
+
+    system "relic/303" {
+      wearer: ["303"],
+      sharedStats: fn(b, u, p, mark) {
+        p.atk += u.white.atk * Math.min(0.25, Math.max(0, b.stat(u, true).ehr) * 0.0025)
+        mark?.("泛银河商业公司", u)
+      }
+    }
+
+    system "relic/305" {
+      equipped: ["305"], events: ["attackEnd"],
+      ready: fn(b) {
+        for u in b.party {
+          if u.gear.inner == "305" and b.stat(u).cd >= 120 {
+            b.buff(u, "星体差分机", 9999, {cr: 60})
+          }
+        }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u.gear?.inner == "305" { u.buffs = u.buffs.filter(fn(f) { return f.name != "星体差分机" }) }
+      }
+    }
+
+    system "relic/315" {
+      equipped: ["315"], events: ["attackStart"],
+      on: fn(b, event, x) {
+        if not b.isFollow(x.tag) { stop }
+        for u in b.living() {
+          if u.gear.inner == "315" and (u.eq.merits or 0) < 5 {
+            u.eq.merits = (u.eq.merits or 0) + 1
+            b.buff(u, "功勋", 9999, {cd: u.eq.merits == 5 ? 25 : 0, duran: u.eq.merits * 5}).count = u.eq.merits
+          }
+        }
+      },
+      hit: fn(b, {u, s, tag, family}) {
+        if u.gear.inner == "315" and b.isFollow(tag or "") and family == "直伤" { s.dmg += s.duran or 0 }
+      }
+    }
+  }
+}

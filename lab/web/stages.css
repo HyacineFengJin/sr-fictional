@@ -206,3 +206,17 @@ main.stages{grid-template-columns:clamp(224px,19vw,300px) minmax(0,1fr) clamp(31
  .stageIndex .modeGroup[open] .modeRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .stageIndex .lowerFloors{grid-column:1/-1}
 }
+
+.odMark{display:inline-flex;flex:none;color:var(--em,#84e5d5);width:32px;filter:drop-shadow(0 0 9px #6cf6df35)}
+.odMark svg{width:100%}
+.eicon .odMark{width:24px}
+.stHero>.odMark{position:absolute;z-index:-1;width:154px;top:-14px;right:13%;opacity:.12;transform:rotate(-12deg)}
+.odGroup .odPast .modeLogo{--dim:16px}
+.odGroup .odPast>summary{color:#d9d5f6}
+.odGroup .stageItem.odTrial i{color:#ffc391;background:#52303385}
+.odGroup .stageItem.odTrial strong{font-size:13px}
+.odNotice{background:#162528;border:1px solid #2a484b;border-radius:10px;padding:10px 13px;margin-bottom:12px;color:#bed1d7;font-size:12px;line-height:1.65}
+.odNotice>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.odNotice b{color:#8fe2d6;font-size:13px}
+.odNotice p{margin:4px 0 0}
+.odNotice .link{font-size:12px}

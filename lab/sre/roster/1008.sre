@@ -1,0 +1,131 @@
+use Battle
+
+// 来自 Content/role-1008.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1008 "1008" {
+  identity "1008"
+  name "阿兰"
+  path "毁灭"
+  element "雷"
+  energy 110 start 55
+  technique "极速收割"
+  coverage "战技耗血最低保留一点。WIP · 坚忍仅处理敌方通过 applyDot 施加的持续伤害，未覆盖直接写入状态的敌人，天赋按已损生命比例乘天赋倍率。"
+  baseStats {hp: 1199.52, atk: 599.76, def: 330.75, spd: 102}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "效果抵抗" effectRes 18
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "万死不辞" {}
+  eidolon 2 "除制去缚" {}
+  eidolon 3 "重剑强攻" { boost skill 2 boost basic 1 }
+  eidolon 4 "绝处反击" {}
+  eidolon 5 "全力倾注" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "以身作引" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15}
+  skillColumn "02" 1 {1.2, 1.32, 1.44, 1.56, 1.68, 1.8, 1.95, 2.1, 2.25, 2.4, 2.52, 2.64, 2.76, 2.88, 3}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.92, 2.048, 2.176, 2.304, 2.432, 2.56, 2.72, 2.88, 3.04, 3.2, 3.328, 3.456, 3.584, 3.712, 3.84}
+  skillColumn "03" 1 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.36, 0.396, 0.432, 0.468, 0.504, 0.54, 0.585, 0.63, 0.675, 0.72, 0.756, 0.792, 0.828, 0.864, 0.9}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.8}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["苏生", "坚忍", "抗御"]
+    data state = {guard: false, revive: 0}
+    data fields = {guard: ["抗御", 1], revive: ["绝处逢生", 2]}
+
+    hook setup(b, u) {
+      u.state.guard = traceEnabled(u, "抗御") and hpFraction(u, b) <= 0.5
+      if u.rank >= 4 { u.state.revive = 2 }
+      if u.tech {
+        b.enqueue(u, "秘技", "极速收割", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() { b.deal(u, e, 0.8, {label: "极速收割", breakPower: 20}) }
+          })
+        }, 0)
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if v == u { p.dmg += u.param("talent", "04", 0) * Math.max(0, 1 - u.hp / p.hp) * 100 }
+    }
+
+    hook on(b, u, event, x) {
+      if x.unit != u { stop }
+      if event == "beforeAllyDot" and not x.prevent and traceEnabled(u, "坚忍") and b.random("坚忍") < 0.5 {
+        x.prevent = true
+        b.note("坚忍 · 抵抗" + x.name)
+      }
+      if event == "kill" and traceEnabled(u, "苏生") and hpFraction(u, b) <= 0.3 {
+        b.heal(u, b.stat(u).hp * 0.2 * (1 + b.stat(u).healing / 100), u)
+      }
+      if event == "beforeHurt" and u.state.guard { x.amount = 0 }
+      if event == "hurt" { u.state.guard = false }
+      if event == "turnEnd" and not x.extra and u.state.revive { u.state.revive -= 1 }
+      if event == "lethal" and x.from and not x.prevent and u.state.revive {
+        u.state.revive = 0
+        x.prevent = true
+        x.source = u
+        x.restore = b.stat(u).hp * 0.25
+      }
+    }
+
+    basic "如雷疾行" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [3, 7], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {label: "如雷疾行", breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "禁锢解除" {
+      kind: "战技",
+      ready: fn(b, u) { return true },
+      run: fn(b, u) {
+        if u.rank >= 2 { cleanseDebuffs(b, u, false, 1, true) }
+        b.drain(u, b.stat(u).hp * u.param("skill", "02", 0), u)
+        b.strike(u, "战技", fn() {
+          let bonus = u.rank >= 1 and hpFraction(u, b) <= 0.5
+          b.deal(u, b.main(), u.param("skill", "02", 1), {label: "禁锢解除", breakPower: 20, dmg: bonus ? 10 : 0})
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "狂者制裁" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          if u.rank >= 2 { cleanseDebuffs(b, u, false, 1, true) }
+          let enhanced = u.rank >= 6 and hpFraction(u, b) <= 0.5
+          let m = b.main()
+          splitHits(b, aroundTarget(b.targets(), m), [3, 1, 6], fn(e, w) {
+            b.deal(u, e, u.param("ultimate", "03", e == m or enhanced ? 0 : 1) * w, {label: "狂者制裁", breakPower: 20 * w, dmg: enhanced ? 20 : 0})
+          })
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

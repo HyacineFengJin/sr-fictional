@@ -1,0 +1,9 @@
+{
+  "team": ["eclipse-demo"],
+  "stage": "单目标训练",
+  "limit": 250,
+  "seed": "eclipse",
+  "meanCrit": true,
+  "shared": {"joy": 0},
+  "globalSkills": {"1506": false, "1407": false, "1511": false}
+}

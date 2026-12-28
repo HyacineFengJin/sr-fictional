@@ -63,10 +63,9 @@ function battlePolicy(b){
      explain('选敌',pick.name,changed?b.action.choices?.find(d=>d.type==='enemy')?.why||'本次选择':chosen?'指定优先攻击该手':linked(pick)?'救援'+linked(pick).name:'当前主目标',list.map(e=>({id:e.hand||e.uid,label:e.name,enabled:true})))
    return pick
  }
- const able=v=>v.hp>0&&!v.form&&!v.capturedBy
  const next=u=>u.gauge/b.stat(u).spd
  function support(u){
-   const list=b.party.filter(v=>v!==u&&able(v))
+   const list=b.available().filter(v=>v!==u)
    if((cfg.ally==='auto'||cfg.mode==='plan'&&!cfg.ally)&&smart&&u?.role.auto?.support&&list.length)return u.role.auto.support(b,u,list)
    const slot=Number(cfg.ally)-1
    return list.find(v=>v.slot===slot)||list[0]

@@ -1,0 +1,8 @@
+{
+  "stage": "单目标训练",
+  "seed": "prism",
+  "limit": 65,
+  "meanCrit": true,
+  "globalSkills": {"1407": false, "1506": false, "1511": false},
+  "team": ["demo-lens"]
+}

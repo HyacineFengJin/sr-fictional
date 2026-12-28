@@ -1,0 +1,157 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1104.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Gepard_00_Ability.json
+// 普攻二段各半。战技按 15 / 35 / 50 分配伤害、削韧和回能。战意在初次挂载和每次通常回合开始时取未转化防御。
+
+role R1104 "1104" {
+  identity "1104"
+  name "杰帕德"
+  path "存护"
+  element "冰"
+  energy 100 start 50
+  technique "有情之证"
+  coverage "护盾覆盖统一护盾池，角色和在场忆灵按自身通常回合计时。普攻分 2 段，战技分 3 段。战意入场和回合开始时刷新，六魂触发立即行动。"
+  baseStats {hp: 1397.088, atk: 543.312, def: 654.885, spd: 92}
+  stats {hp: 3600, atk: 1550, def: 3000, spd: 121, cr: 5, cd: 50, dmg: 22.4, ehr: 25, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "冰属性伤害" iceDamage 22.4
+  minor "效果抵抗" effectRes 18
+  minor "防御百分比" defPct 12.5
+
+  eidolon 1 "恪尽职守" {}
+  eidolon 2 "余寒" {}
+  eidolon 3 "永不陷落" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "精诚所至" {}
+  eidolon 5 "拳似寒铁" { boost skill 2 boost basic 1 }
+  eidolon 6 "不屈的决意" {}
+
+  // 普攻 · 一意之拳
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+
+  // 战技 · 震慑之击
+  skillColumn "02" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2}
+  skillColumn "02" 1 {0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 3 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66}
+
+  // 终结技 · 永屹之壁
+  skillColumn "03" 0 {0.3, 0.31875, 0.3375, 0.35625, 0.375, 0.39, 0.405, 0.42, 0.435, 0.45, 0.465, 0.48}
+  skillColumn "03" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 2 {150, 240, 307.5, 375, 420, 465, 498.75, 532.5, 566.25, 600, 633.75, 667.5}
+
+  // 天赋 · 不屈之身
+  skillColumn "04" 0 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55}
+
+  // 秘技 · 有情之证
+  skillColumn "07" 0 {0.24}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {150}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["刚正", "统领", "战意"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {revived: false, defToAtk: 0}
+
+    hook shieldAll(b, u, n, flat, turns) {
+      let p = b.stat(u)
+      let amount = (p.def * n + flat) * (1 + (p.shieldBonus or 0) / 100)
+      for v in teamTargets(b) {
+        v.shield = amount
+        let effect = b.buff(v, "永屹之壁 · 护盾", turns, {}, u)
+        effect.srShield = true
+        b.emit("shield", {unit: v, from: u, effect: effect})
+      }
+    }
+
+    hook setup(b, u) {
+      if traceEnabled(u, "战意") { u.state.defToAtk = convertibleStat(b, u, "def") * 0.35 }
+      if u.tech {
+        let p = fn(i) { return tableParam(u, "07", 1, i) }
+        u.role.shieldAll(b, u, p(0), p(2), p(1))
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark, local) {
+      if u.rank >= 4 {
+        p.effectRes += 20
+        mark?.("精诚所至", u)
+      }
+      if v != u { stop }
+      if traceEnabled(u, "刚正") {
+        p.aggro = (p.aggro or 0) + 300
+        mark?.("刚正", u)
+      }
+      if not local and u.state.defToAtk and traceEnabled(u, "战意") {
+        p.atk += u.state.defToAtk
+        mark?.("战意", u)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "attackStart" and x.unit == u { u.copiedStrike = x.copy }
+      if event == "attackEnd" and x.unit == u { u.copiedStrike = false }
+      if event == "thaw" and u.rank >= 2 and x.freeze?.unit == u and x.unit.hp > 0 {
+        applyDebuff(b, u, x.unit, "余寒", 1, {slow: 20})
+      }
+      if event == "turnStart" and x.unit == u and not x.extra and traceEnabled(u, "战意") {
+        u.state.defToAtk = convertibleStat(b, u, "def") * 0.35
+      }
+      if event == "lethal" and x.unit == u and not x.prevent and not u.state.revived {
+        u.state.revived = true
+        x.prevent = true
+        x.restore = b.stat(u).hp * (u.param("talent", "04") + (u.rank >= 6 ? 0.5 : 0))
+        x.source = u
+        if u.rank >= 6 { b.actNow(u) }
+        if traceEnabled(u, "统领") { b.energy(u, u.maxEnergy, true, "统领") }
+      }
+    }
+
+    basic "一意之拳" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let e = b.main()
+        b.strike(u, "普攻", fn() {
+          repeat 2 {
+            b.deal(u, e, u.param("basic", "01") * 0.5, {label: "一意之拳", breakPower: 5})
+            if not u.copiedStrike { b.energy(u, 10) }
+          }
+        })
+        b.sp(1)
+      }
+    }
+
+    skill "震慑之击" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let e = b.main()
+        b.strike(u, "战技", fn() {
+          for ratio in [0.15, 0.35, 0.5] {
+            b.deal(u, e, u.param("skill", "02") * ratio, {label: "震慑之击", breakPower: 20 * ratio})
+            if not u.copiedStrike { b.energy(u, 30 * ratio) }
+          }
+          let chance = u.param("skill", "02", 1) + (u.rank >= 1 ? 0.35 : 0)
+          if e?.hp > 0 and statusLands(b, u, e, chance, "震慑之击 · 冻结") {
+            e.frozen = true
+            e.freezeHit = {unit: u, n: u.param("skill", "02", 3)}
+          }
+        })
+      }
+    }
+
+    ultimate "永屹之壁" {
+      allies: true,
+      run: fn(b, u) {
+        for v in teamTargets(b) {
+          b.emit("targetAlly", {unit: u, target: v, kind: "终结技", group: true})
+        }
+        u.role.shieldAll(b, u, u.param("ultimate", "03"), u.param("ultimate", "03", 2), u.param("ultimate", "03", 1))
+        b.energy(u, 5)
+      }
+    }
+  }
+}

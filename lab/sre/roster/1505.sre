@@ -1,0 +1,295 @@
+use Battle
+
+role R1505 "1505" {
+  identity "1505"
+  name "绯英"
+  path "欢愉"
+  element "物理"
+  energy 480 start 240
+  technique "落英•散者皆忆"
+  coverage "入场能量同步好活并累计狐狸老师。好活转能量受恢复效率影响，两者不循环转换。升格溢出能量独立存储。一魂额外欢愉技计入笑点按当前场次或当前池估算。"
+  baseStats {hp: 1047.816, atk: 737.352, def: 460.845, spd: 104}
+  stats {hp: 3200, atk: 3000, def: 1000, spd: 134, cr: 60, cd: 160, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "欢愉度" el 18
+  minor "速度" spd 5
+
+  eidolon 1 "故乡，为祈福起舞" {}
+  eidolon 2 "遥途，求长开不谢" {}
+  eidolon 3 "尺剑，吞赤月妖邪" { boost ultimate 2 boost basic 1 boost show 1 }
+  eidolon 4 "花田，遭恶徒摘落" {}
+  eidolon 5 "乐园，见悲喜苦乐" { boost skill 2 boost talent 2 boost show 1 }
+  eidolon 6 "少女，见浮生入梦" {}
+
+  // 普攻 · 课业•突击检查
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 风纪•尺出缭判
+  skillColumn "02" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 1 {1.5, 1.65, 1.8, 1.95, 2.1, 2.25, 2.4375, 2.625, 2.8125, 3, 3.15, 3.3, 3.45, 3.6, 3.75}
+  skillColumn "02" 2 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "02" 3 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+
+  // 终结技 · 剑歌•神鬼无赦
+  skillColumn "03" 0 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76, 1.84, 1.92, 2}
+  skillColumn "03" 1 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "03" 2 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+  skillColumn "03" 3 {88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88}
+
+  // 天赋 · 青春•韶华无限
+  skillColumn "04" 0 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "04" 1 {0.125, 0.1375, 0.15, 0.1625, 0.175, 0.1875, 0.203125, 0.21875, 0.234375, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.3125}
+  skillColumn "04" 2 {240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240}
+  skillColumn "04" 3 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "04" 4 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "04" 5 {0.12, 0.132, 0.144, 0.156, 0.168, 0.18, 0.195, 0.21, 0.225, 0.24, 0.252, 0.264, 0.276, 0.288, 0.3}
+  skillColumn "04" 6 {0.08, 0.088, 0.096, 0.104, 0.112, 0.12, 0.13, 0.14, 0.15, 0.16, 0.168, 0.176, 0.184, 0.192, 0.2}
+  skillColumn "04" 7 {0.14, 0.154, 0.168, 0.182, 0.196, 0.21, 0.2275, 0.245, 0.2625, 0.28, 0.294, 0.308, 0.322, 0.336, 0.35}
+
+  // 秘技 · 落英•散者皆忆
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {20}
+
+  // 欢愉技 · 绯色•不乐即斩
+  skillColumn "20" 0 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "20" 1 {0.55, 0.605, 0.66, 0.715, 0.77, 0.825, 0.89375, 0.9625, 1.03125, 1.1, 1.155, 1.21, 1.265, 1.32, 1.375}
+
+  // 固有行迹 · 欢愉万相★书中折花
+  skillColumn "29" 0 {0.75, 1.5}
+  skillColumn "29" 1 {0.1, 0.24}
+  skillColumn "29" 2 {60, 240}
+  skillColumn "29" 3 {480, 480}
+
+  battle {
+    fn ascension(b, u, index) {
+      return tableParam(u, "29", b.world.ascTier or 1, index)
+    }
+
+    // @skill 04
+    fn fox(b, u) {
+      b.enqueue(u, "追加攻击", "狐狸老师", fn() {
+        b.strike(u, "追加攻击", fn() {
+          if traceEnabled(u, "行裁断") {
+            for e in b.targets() { applyDebuff(b, u, e, "狐狸老师", 3, {vul: 12}) }
+          }
+          for e in b.targets() {
+            b.deal(u, e, u.param("talent", "04"), {label: "狐狸老师", breakPower: 10})
+          }
+          if u.state.good {
+            for e in b.targets() { elHit(b, u, e, talentParam(u, 1), "狐狸老师") }
+          }
+        })
+        b.energy(u, talentParam(u, 3), false, "狐狸老师")
+        if u.rank >= 1 {
+          b.enqueue(u, "欢愉技", "故乡，为祈福起舞", fn() {
+            let n = b.world.show ?? b.world.joy
+            b.emit("showStart", {unit: u, n: n})
+            u.role.show.run(b, u, n)
+          })
+        }
+      })
+    }
+
+    // @skill 04
+    fn countEnergy(b, u, amount) {
+      let cap = talentParam(u, 2)
+      u.state.foxEnergy += Math.min(cap, amount)
+      if cap > 0 and u.state.foxEnergy >= cap {
+        u.state.foxEnergy -= cap
+        fox(b, u)
+      }
+    }
+
+    // @skill 04 29
+    fn syncEnergy(b, u, amount, fixed, source) {
+      let s = u.state
+      s.fromGood = true
+      try {
+        b.energy(u, amount, fixed, source)
+      } finally {
+        s.fromGood = false
+      }
+    }
+
+    // @skill 04
+    fn syncGood(b, u, amount) {
+      let s = u.state
+      s.fromEnergy = true
+      try {
+        charge(b, u, amount)
+      } finally {
+        s.fromEnergy = false
+      }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["瞰众乐", "行裁断", "开不败"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data order = 146
+    data state = {foxEnergy: 0, casts: 0, collab: 0, overflow: 0, boost: false}
+    data fields = {foxEnergy: ["狐狸老师累计能量", 240], collab: ["绝活共赏累计", 480], overflow: ["升格溢出能量", 240]}
+
+    hook extraGoodTurns(b, u) { return u.rank >= 6 ? 1 : 0 }
+
+    hook ultCost(b, u) { return u.maxEnergy }
+
+    hook setup(b, u) {
+      // PassiveSkill01 在启用同步监听前分别读取两种初始资源。
+      let initial = u.energy
+      let good = u.state.good
+      if good > 0 { syncEnergy(b, u, Math.min(100, good), false, "初始好活") }
+      if initial > 0 {
+        syncGood(b, u, initial)
+        countEnergy(b, u, initial)
+      }
+      u.synced = true
+      if u.tech {
+        b.enqueue(u, "秘技", "落英•散者皆忆", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, u.param("tech", "07"), {label: "落英•散者皆忆", breakPower: 20})
+            }
+          })
+          charge(b, u, u.param("tech", "07", 1))
+        }, 0)
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u != v { stop }
+      if traceEnabled(u, "瞰众乐") { p.cr += 30 }
+      if u.rank >= 1 { p.pen += 20 }
+      if u.rank >= 2 { p.cd += 36 }
+      if u.rank >= 4 { p.ignore += 15 }
+      if b.world.asc { p.ignore += 100 * ascension(b, u, 1) }
+      if u.rank >= 6 { p.amplify += 15 + 2 * Math.min(10, Math.floor(u.state.good / 100)) }
+    }
+
+    hook share(b, u, v, p) {
+      if v == u { p.el += p.cd * u.param("talent", "04", 4) }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      let v = x.unit
+      if not b.world.asc and (s.collab or s.boost or s.overflow) {
+        s.collab = 0
+        s.boost = false
+        s.overflow = 0
+      }
+      if event == "charged" {
+        if v != u {
+          if traceEnabled(u, "瞰众乐") and v.role.order < u.role.order {
+            charge(b, u, x.amount * 0.5)
+            if u.rank >= 2 { charge(b, u, x.amount * 0.25) }
+          }
+          stop
+        }
+        if b.world.asc {
+          s.collab += x.amount
+          let step = ascension(b, u, 3)
+          if step > 0 and s.collab >= step {
+            s.collab %= step
+            s.boost = true
+          }
+        }
+        if not s.fromEnergy { syncEnergy(b, u, Math.min(100, x.amount), false, "好活当赏") }
+      }
+      if event == "energized" and v == u and u.synced {
+        if b.world.asc and x.amount > x.actual {
+          s.overflow = Math.min(ascension(b, u, 2), s.overflow + x.amount - x.actual)
+        }
+        if x.actual > 0 {
+          if not s.fromGood { syncGood(b, u, x.actual) }
+          countEnergy(b, u, x.actual)
+        }
+      }
+      if event == "goodExpired" and v != u and traceEnabled(u, "开不败") {
+        charge(b, u, x.amount * 0.5)
+        if u.rank >= 2 { charge(b, u, x.amount * 0.5) }
+      }
+    }
+
+    basic "课业•突击检查" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "课业•突击检查", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "风纪•尺出缭判" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let main = b.main()
+        let adjacent = b.targets().filter(fn(e) { return Math.abs(e.slot - main.slot) == 1 })
+        b.strike(u, "战技", fn() {
+          splitHits(b, [main], [2,2,2,4], fn(e, weight) {
+            b.deal(u, e, u.param("skill", "02", 1) * weight, {label: "尺出缭判", breakPower: 20 * weight})
+          })
+          for e in adjacent {
+            b.deal(u, e, u.param("skill", "02", 2), {label: "尺出缭判", breakPower: 10})
+          }
+          if u.state.good {
+            for e in [main, ...adjacent] { elHit(b, u, e, talentParam(u, 6), "尺出缭判") }
+          }
+        })
+        b.joy(u.param("skill", "02", 3))
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "剑歌•神鬼无赦" {
+      run: fn(b, u) {
+        let s = u.state
+        let n = b.targets().length
+        let count = u.param("ultimate", "03", 1) + (traceEnabled(u, "瞰众乐") ? (n >= 3 ? 1 : n == 2 ? 2 : 4) : 0)
+        let mult = b.world.asc and s.boost ? 1 + ascension(b, u, 0) : 1
+        s.boost = false
+        fn direct(e, bounce) {
+          b.deal(u, e, u.param("ultimate", "03", bounce ? 2 : 0) * mult, {label: "神鬼无赦", breakPower: bounce ? 5 : 20})
+        }
+        fn joyHit(e, bounce) {
+          elHit(b, u, e, talentParam(u, bounce ? 7 : 5) * mult, "神鬼无赦", {points: Math.max(u.maxEnergy, s.good)})
+        }
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() { direct(e, false) }
+          if s.good { for e in b.targets() { joyHit(e, false) } }
+          repeat count as i {
+            if not (b.targets().length) { break }
+            let enemy = b.pick(b.targets())
+            direct(enemy, true)
+            if s.good { joyHit(enemy, true) }
+          }
+        })
+        b.energy(u, 5)
+        if b.world.asc and s.overflow > 0 {
+          let saved = s.overflow
+          s.overflow = 0
+          syncEnergy(b, u, saved, true, "升格溢出返还")
+        }
+        if u.rank >= 6 and s.casts++ % 4 == 0 { b.energy(u, 120, true, "少女，见浮生入梦") }
+      }
+    }
+    data show = {
+      name: "绯色•不乐即斩",
+      run: fn(b, u, n) {
+        b.strike(u, "欢愉技", fn() {
+          for e in b.targets() {
+            elHit(b, u, e, u.param("show", "20", 1), "不乐即斩", {points: n, breakPower: 20})
+          }
+        })
+        charge(b, u, u.param("show", "20", 0))
+        if u.rank >= 1 { charge(b, u, 10) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

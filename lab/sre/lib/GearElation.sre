@@ -1,0 +1,149 @@
+use Battle
+
+// 欢愉度、好活、推流、目标选择与开场拉条。常驻属性在配装时计入，叠影参数由 u.lc 提供。
+library GearElation {
+  battle {
+    fn performer(b, u, v) {
+      if u.gear.outer != "133" { stop }
+      b.buff(v, "戏梦点星 · 欢愉度", 3, {el: 16}, u)
+      if u.state.good >= 10 {
+        // 伶人的描述未说明暂离场情形。默认给在场单位，另可测试被抓者。
+        for a in teamTargets(b, b.world.performerToCaptured) {
+          b.buff(a, "戏梦点星 · 暴伤", 3, {cd: 12}, u)
+        }
+      }
+    }
+
+    system "gear/Elation/wearer" {
+      order: -100,
+      wearer: ["129", "325", "21064", "21065", "21066", "22009", "23053", "23057"],
+      stats: fn(b, v, p, mark) {
+        let g = v.gear
+        let a = v.lc
+        if g.outer == "129" { p.eIgnore += 10 + Math.min(10, Math.floor(b.world.earned / 5)) }
+        if g.outer { mark?.(relics[g.outer]) }
+        if g.inner == "325" { p.el += 8 }
+        if g.inner { mark?.(relics[g.inner]) }
+        if ["21064", "21066"].includes(g.cone) { p.el += a[0] * 100 }
+        if g.cone == "21065" { p.el += a[1] * 100 * (v.state.lucky or 0) }
+        if g.cone == "22009" {
+          p.cd += (a[0] * memberCount(b) + (b.world.ahaBase > 80 ? a[1] : 0)) * 100
+        }
+        if g.cone == "23057" { p.eIgnore += a[1] * 100 }
+        if g.cone == "23053" { p.eIgnore += a[5] * 100 * v.state.promo }
+        if g.cone == "21066" and b.action?.kind == "欢愉技" and b.action.uid == v.uid {
+          p.ignore += a[1] * 100
+        }
+        if g.cone { mark?.(cones[g.cone]?.name) }
+      }
+    }
+
+    system "gear/Elation/party" {
+      order: -100,
+      equipped: ["23053", "23065"],
+      stats: fn(b, v, p, mark) {
+        p.el += b.world.streamBonus or 0
+        mark?.("推流", b.party.find(fn(t) { return t.state.broadcast }))
+        p.ignore += b.world.teamIgnore or 0
+        mark?.(cones["23065"].name, b.party.find(fn(t) { return t.gear.cone == "23065" }))
+      }
+    }
+
+    system "gear/Elation/punk" {
+      order: -100,
+      wearer: ["325"],
+      finishStats: fn(b, v, p, mark) {
+        if v.gear.inner == "325" {
+          p.cd += Math.max(v.state.punk or 0, p.el >= 80 ? 32 : p.el >= 40 ? 20 : 0)
+        }
+        if v.gear.inner { mark?.(relics[v.gear.inner]) }
+      }
+    }
+
+    system "gear/Elation" {
+      order: -100,
+      equipped: ["129", "133", "308", "324", "325", "329", "21064", "21065", "21066", "22009", "23053", "23055", "23057", "23065"],
+      events: ["boot", "turnEnd", "showEnd", "attackStart", "targetAlly", "turnStart", "spent", "showStart", "selfUltimate", "attackEnd"],
+      init: fn(b) {
+        for u in b.party {
+          if u.gear.cone == "23053" {
+            u.state.promo = 0
+            u.state.broadcast = false
+          }
+        }
+      },
+      ready: fn(b) {
+        for u in b.party {
+          let p = b.stat(u)
+          let g = u.gear
+          if g.inner == "329" and p.el >= 40 or g.inner == "308" and p.spd >= 120 { b.advance(u, 40) }
+        }
+      },
+      on: fn(b, event, x) {
+        if event == "boot" or event == "turnEnd" or event == "showEnd" or event == "attackStart" or event == "targetAlly" {
+          for v in b.living() {
+            if v.gear.inner == "325" {
+              let el = b.stat(v).el
+              v.state.punk = Math.max(v.state.punk or 0, el >= 80 ? 32 : el >= 40 ? 20 : 0)
+            }
+          }
+        }
+        let u = x.unit
+        if not u?.role { stop }
+        let g = u.gear
+        let c = g.cone
+        let a = u.lc
+        let s = u.state
+        if event == "turnStart" { u.paid = 0 }
+        if event == "spent" {
+          u.paid = (u.paid or 0) + 1
+          if g.inner == "324" and u.paid == 3 { b.buff(u, "天国@直播间", 3, {cd: 32}) }
+          if c == "23053" {
+            s.promo = Math.min(a[4], s.promo + 1)
+            if u.paid >= a[6] and not s.broadcast {
+              s.broadcast = true
+              b.world.streamBonus = Math.max(b.world.streamBonus or 0, a[3] * 100)
+              b.note("推流 · 全队欢愉度 +" + a[3] * 100 + "%")
+            }
+          }
+        }
+        if event == "showStart" {
+          if c == "21064" {
+            for t in b.targets() {
+              b.buff(t, "菇菇嘎嘎 · " + u.name, a[2], {欢愉易伤: a[1] * 100}, u)
+            }
+          }
+          if c == "21065" { s.lucky = Math.min(a[2], (s.lucky or 0) + 1) }
+          if c == "23055" and u.role.show.allies {
+            for t in b.targets() {
+              b.buff(t, "献给明日的色彩", a[2], {vul: a[3] * 100}, u)
+            }
+            b.energy(u, a[1], true, "献给明日的色彩")
+            let p = b.stat(u)
+            for v in b.living() {
+              b.heal(v, a[4] * p.def * (1 + (p.healing or 0) / 100), u)
+            }
+            b.note("真珠专武 · 全队治疗")
+          }
+        }
+        if event == "targetAlly" and not x.group and x.target != u {
+          if ["战技", "强化战技", "终结技"].includes(x.kind) { performer(b, u, x.target) }
+          if c == "23065" and x.kind == "战技" and (not s.nextCone or u.turn >= s.nextCone) {
+            s.nextCone = u.turn + a[2]
+            b.joy(a[1])
+            b.world.teamIgnore = Math.max(b.world.teamIgnore or 0, a[3] * 100)
+            b.note("星神专武 · 获得 " + a[1] + " 笑点，全队无视防御 " + a[3] * 100 + "%")
+          }
+        }
+        if c == "23057" {
+          if event == "selfUltimate" and not s.rearm {
+            s.rearm = a[3]
+            b.joy(a[2])
+            b.note("银河城 · 获得 " + a[2] + " 笑点")
+          }
+          if event == "attackEnd" and ["普攻", "强化普攻"].includes(x.tag) and s.rearm > 0 { s.rearm -= 1 }
+        }
+      }
+    }
+  }
+}

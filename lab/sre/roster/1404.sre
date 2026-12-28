@@ -1,0 +1,348 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1404.json
+// Skill22_Ability、Transfer、SkillTree03
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Mydeimos_00_Ability.json
+role R1404 "1404" {
+  identity "1404"
+  name "万敌"
+  path "毁灭"
+  element "虚数"
+  energy 160 start 80
+  technique "折戟臣服的监牢"
+  coverage "战技不花战技点。血仇自动选敌，弑神优先最近一次终结技的主目标，否则优先当前生命最高者。一魂弑神两段对全体按主目标削韧。无标记时的自动选敌权重待实测。"
+  baseStats {hp: 1552.32, atk: 426.888, def: 194.04, spd: 95}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "暴击伤害" cd 37.3
+  minor "生命百分比" hpPct 18
+  minor "速度" spd 5
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "寒风雕琢不屈的脊梁" {}
+  eidolon 2 "纷争见证尸骸的喉鸣" {}
+  eidolon 3 "荣耀辉映不渝的筵宴" { boost skill 2 boost basic 1 }
+  eidolon 4 "号角惊觉缄默的狂狮" {}
+  eidolon 5 "兵戈雕刻躯身的烈焰" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "往日攀陟沉积的血山" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // 踏破征途的誓言 · 140401
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // 万死无悔 · 140402
+  skillColumn "02" 0 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99, 1.035, 1.08, 1.125}
+  skillColumn "02" 1 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "02" 2 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // 诛天焚骨的王座 · 140403
+  skillColumn "03" 0 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+  skillColumn "03" 1 {0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95, 1, 1.04, 1.08, 1.12, 1.16, 1.2}
+  skillColumn "03" 2 {0.15, 0.155, 0.16, 0.165, 0.17, 0.175, 0.18125, 0.1875, 0.19375, 0.2, 0.205, 0.21, 0.215, 0.22, 0.225}
+  skillColumn "03" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 4 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+
+  // 以血还血 · 140404
+  skillColumn "04" 0 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "04" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 2 {150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}
+  skillColumn "04" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "04" 4 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // 折戟臣服的监牢 · 140407
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {0.8}
+  skillColumn "07" 2 {1}
+  skillColumn "07" 3 {1}
+  skillColumn "07" 4 {50}
+
+  // 弑王成王 · 140409
+  skillColumn "09" 0 {0.55, 0.605, 0.66, 0.715, 0.77, 0.825, 0.89375, 0.9625, 1.03125, 1.1, 1.155, 1.21, 1.265, 1.32, 1.375}
+  skillColumn "09" 1 {0.33, 0.363, 0.396, 0.429, 0.462, 0.495, 0.53625, 0.5775, 0.61875, 0.66, 0.693, 0.726, 0.759, 0.792, 0.825}
+  skillColumn "09" 2 {0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35}
+
+  // 弑神登神 · 140411
+  skillColumn "11" 0 {1.4, 1.54, 1.68, 1.82, 1.96, 2.1, 2.275, 2.45, 2.625, 2.8, 2.94, 3.08, 3.22, 3.36, 3.5}
+  skillColumn "11" 1 {0.84, 0.924, 1.008, 1.092, 1.176, 1.26, 1.365, 1.47, 1.575, 1.68, 1.764, 1.848, 1.932, 2.016, 2.1}
+  skillColumn "11" 2 {150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["水与泥土", "三十僭主", "血祥罩衫"]
+    data state = {charge: 0, vendetta: false, lives: 0, healCharge: 0}
+    data fields = {charge: ["充能", 200], lives: ["血仇免退", 3]}
+
+    fn skill(u, table, i) { return u.param("skill", table, i) }
+    fn ult(u, i) { return u.param("ultimate", "03", i) }
+    fn cost(u) { return u.rank >= 6 ? 100 : skill(u, "11", 2) }
+    fn automatic(b) {
+      return b.targets().sort(fn(a, d) { return d.hp - a.hp })[0]
+    }
+    fn healSelf(b, u, ratio) {
+      let p = b.stat(u)
+      b.heal(u, p.hp * ratio * (1 + p.healing / 100), u)
+    }
+    fn taunt(b, u, e, duration) {
+      if e.hp > 0 { b.buff(e, "嘲讽", duration, {taunt: u.uid}, u).debuff = true }
+    }
+
+    // 伤害目标与削韧目标分别计算。血仇自动选择主目标，不弹出手动选敌框。
+    // @skill 02 09
+    fn blast(b, u, center, name, id) {
+      b.strike(u, "战技", fn() {
+        let hp = b.stat(u).hp
+        for e in aroundTarget(b.targets(), center) {
+          b.deal(u, e, skill(u, id, e == center ? 0 : 1), {
+            label: name, base: hp, breakPower: e == center ? 20 : 10
+          })
+        }
+      })
+    }
+
+    // 充能触发给予额外回合。纷争之诗只施放技能，不消耗充能，也不重置正常行动条。
+    // @skill 11
+    fn godslayer(b, u, poem = null) {
+      let s = u.state
+      if not poem { u.godPending = false }
+      if not b.available().includes(u) or not s.vendetta or not b.targets().length { stop }
+      if not poem and s.charge < cost(u) { stop }
+      let move = {name: "弑神登神", kind: "战技"}
+      let extra = not poem
+      u.usingGod = true
+      if extra {
+        s.charge -= cost(u)
+        b.emit("turnStart", {unit: u, extra: true, cause: move.name})
+      } else {
+        b.note("献予「纷争」之诗 · 不消耗充能，本次暴伤提高 " + poem[0] * 100 + "%")
+      }
+      b.action.moveKind = move.kind
+      b.emit("moveStart", {unit: u, move: move, extra: extra})
+      let center = b.targets().includes(u.marked) ? u.marked : automatic(b)
+      u.marked = null
+      b.strike(u, "战技", fn() {
+        let list = b.targets()
+        let all = u.rank >= 1
+        let hp = b.stat(u).hp
+        // 一魂更换为 AllEnemy，两次均读取主目标削韧列，远端敌人也吃满。
+        let targets = all ? list : aroundTarget(list, center)
+        repeat 2 {
+          for e in targets {
+            let amount = all ? skill(u, "11", 0) + 0.30 : skill(u, "11", e == center ? 0 : 1)
+            b.deal(u, e, amount / 2, {
+              label: move.name, base: hp, breakPower: all or e == center ? 15 : 10,
+              godPoem: poem ? poem[0] * 100 : 0
+            })
+          }
+        }
+      })
+      b.energy(u, 10)
+      b.emit("moveEnd", {unit: u, move: move, extra: extra})
+      if extra { b.emit("turnEnd", {unit: u, extra: true, cause: move.name}) }
+      u.usingGod = false
+      charge(b, u, 0)
+    }
+
+    // @skill 04
+    fn enter(b, u) {
+      let s = u.state
+      if s.vendetta { stop }
+      let maximum = b.stat(u).hp
+      s.vendetta = true
+      u.hp *= b.stat(u).hp / maximum
+      healSelf(b, u, talentParam(u, 0))
+      b.advance(u, 100, u)
+      b.note("进入血仇 · 生命上限提高，防御归零，自动施放弑王成王")
+    }
+
+    // @skill 04 11
+    fn charge(b, u, n) {
+      if u.usingGod { stop }
+      let s = u.state
+      s.charge = Math.min(200, s.charge + n)
+      if not s.vendetta and s.charge >= 100 {
+        s.charge -= 100
+        enter(b, u)
+      }
+      if s.vendetta and s.charge >= cost(u) and not u.godPending {
+        u.godPending = true
+        b.enqueue(u, "额外回合", "弑神登神", fn() { godslayer(b, u) }, 10)
+      }
+    }
+
+    // 血祥罩衫取进战生命。风堇等开局秘技的生命增益在动作中结算，
+    // 血仇本身及进战后的主动加血上限不会倒算进此次快照。
+    fn openingBlood(b, u) {
+      if not traceEnabled(u, "血祥罩衫") { stop }
+      let steps = Math.max(0, Math.min(40, Math.floor((u.entryHp - 4000) / 100)))
+      if steps <= u.bloodSteps { stop }
+      u.bloodSteps = steps
+      b.buff(u, "血祥罩衫", 9999, {cr: steps * 1.2, incomingHeal: steps * 0.75}, u).info =
+        "敌方伤害转化的充能提高 " + steps * 2.5 + "%"
+    }
+
+    // @skill 07
+    hook setup(b, u) {
+      u.state.lives = traceEnabled(u, "水与泥土") ? 3 : 0
+      if u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          let hp = b.stat(u).hp
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, tableParam(u, "07", 1, 1), {label: u.role.techName, base: hp})
+              taunt(b, u, e, tableParam(u, "07", 1, 2))
+            }
+          })
+          charge(b, u, tableParam(u, "07", 1, 4))
+        }, 0)
+      }
+    }
+
+    // @skill 04
+    hook modifiers(b, u, v, p, mark) {
+      if u != v { stop }
+      if u.state.vendetta {
+        p.def = 0
+        if u.rank >= 2 { p.ignore += 15 }
+        if u.rank >= 4 { p.cd += 30 }
+        mark?.("血仇", u, 9999, "弑神登神消耗 " + cost(u) + " 充能，免退剩余 " + u.state.lives + " 次")
+      }
+    }
+
+    // 血仇随基础生命、百分比和固定生命变化。排除经其它属性转化的生命。
+    hook share(b, u, v, p, mark) {
+      if u != v or not u.state.vendetta or u.restoring { stop }
+      p.hp += b.stat(u, true).hp * talentParam(u, 4)
+      mark?.("血仇 · 生命上限", u, 9999, "按当前非转化生命上限的 50% 提高")
+    }
+
+    hook modifyHit(b, u, x) {
+      if x.u == u and x.o.godPoem { x.s.cd += x.o.godPoem }
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "boot" {
+        // 进战快照，先读额外能力再处理六魂的血仇，不能倒用变身加成。
+        u.entryHp = b.stat(u, true).hp
+        u.bloodSteps = 0
+        openingBlood(b, u)
+        if u.rank >= 6 { enter(b, u) }
+        charge(b, u, 0)
+      }
+      if event == "actionResolved" {
+        s.healCharge = 0
+        if b.turnIndex == 0 and b.time == 0 and x.kind == "秘技" and x.unit != u and b.party.includes(x.unit) {
+          for z in u.buffs {
+            if z.by == x.unit.uid and z.mods.hp > 0 and not z.converted?.includes("hp") { u.entryHp += z.mods.hp }
+          }
+          openingBlood(b, u)
+        }
+      }
+      if event == "waveStart" and u.godPending {
+        u.godPending = false
+        charge(b, u, 0)
+      }
+      if x.unit != u { stop }
+      // @receives 1415 m16
+      if event == "verse" and x.code == "m16" {
+        x.handled = true
+        cleanseDebuffs(b, u, true)
+        if s.vendetta {
+          let poem = x.values
+          b.enqueue(u, "战技", "弑神登神", fn() { godslayer(b, u, poem) }, 9)
+        } else { b.advance(u, x.values[1] * 100, x.source) }
+      }
+      if event == "beforeControl" and s.vendetta and traceEnabled(u, "三十僭主") { x.prevent = true }
+      if event == "hpLoss" or event == "hurt" {
+        let enemy = event == "hurt" and b.foes.includes(x.from)
+        let weight = enemy ? 1 + (u.bloodSteps or 0) * 0.025 : 1
+        if x.loss > 0 and u.hp > 0 { charge(b, u, x.loss / b.stat(u).hp * 100 * weight) }
+        if enemy and s.vendetta and u.rank >= 4 and u.hp > 0 { healSelf(b, u, 0.10) }
+      }
+      if event == "healed" and u.restoring {
+        u.buffs = u.buffs.filter(fn(z) { return z != u.restoring })
+        u.restoring = null
+      }
+      if event == "healed" and s.vendetta and u.rank >= 2 and not u.usingGod {
+        // 包括自身治疗和溢出治疗。每个行动共享 40 点上限，不能按段刷新。
+        let gain = Math.min(40 - s.healCharge, 40 * x.raw / b.stat(u).hp)
+        if gain > 0 {
+          s.healCharge += gain
+          charge(b, u, gain)
+        }
+      }
+      if event == "lethal" and s.vendetta and not x.prevent {
+        if s.lives > 0 {
+          s.lives -= 1
+          // 生命为 0 时不再执行本人的 share。只在这次免死治疗中保留等量的转化值。
+          u.restoring = b.buff(u, "水与泥土", 1, {hp: b.stat(u, true).hp * talentParam(u, 4)}, u, ["hp"])
+          b.note("水与泥土 · 保留血仇和充能")
+        } else {
+          s.charge = 0
+          s.vendetta = false
+          b.note("血仇 · 免死并清空充能，退出血仇")
+        }
+        x.prevent = true
+        x.source = u
+        let p = b.stat(u)
+        x.restore = p.hp * talentParam(u, 3) * (1 + p.healing / 100)
+      }
+    }
+
+    // @skill 01
+    basic "踏破征途的誓言" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01"), {label: "踏破征途的誓言", base: b.stat(u).hp, breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    // @skill 02
+    skill "万死无悔" {
+      kind: "战技",
+      ready: fn() { return true },
+      run: fn(b, u) {
+        let target = b.main()
+        b.drain(u, u.hp * skill(u, "02", 2), u)
+        blast(b, u, target, "万死无悔", "02")
+        b.energy(u, 30)
+      }
+    }
+
+    // @skill 09
+    enhanced "弑王成王" {
+      kind: "战技",
+      ready: fn(b, u) { return u.state.vendetta },
+      run: fn(b, u) {
+        b.drain(u, u.hp * skill(u, "09", 2), u)
+        blast(b, u, automatic(b), "弑王成王", "09")
+        b.energy(u, 30)
+      }
+    }
+
+    // @skill 03
+    ultimate "诛天焚骨的王座" {
+      run: fn(b, u) {
+        let target = b.main()
+        u.marked = target
+        healSelf(b, u, ult(u, 2))
+        charge(b, u, ult(u, 4))
+        b.strike(u, "终结技", fn() {
+          let hp = b.stat(u).hp
+          for e in aroundTarget(b.targets(), target) {
+            b.deal(u, e, ult(u, e == target ? 0 : 1), {label: "诛天焚骨的王座", base: hp, breakPower: 20})
+            taunt(b, u, e, ult(u, 3))
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

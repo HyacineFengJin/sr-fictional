@@ -1,0 +1,141 @@
+use Battle
+
+// 来自 Content/role-1214.json。Nanoka 4.7.55。
+role R1214 "1214" {
+  identity "1214"
+  name "雪衣"
+  path "毁灭"
+  element "量子"
+  energy 120 start 60
+  technique "斩立决"
+  coverage "按实际韧性差统计自身削韧和队友攻击，追加攻击不计。WIP 部分削韧按每10点向上取整，特殊副韧条和跨目标转移可能有偏差。"
+  baseStats {hp: 1058.4, atk: 599.76, def: 396.9, spd: 103}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "击破特攻" be 37.3
+  minor "生命百分比" hpPct 18
+  minor "量子属性伤害" quantumDamage 8
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "缚心魔" {}
+  eidolon 2 "破五尘" {}
+  eidolon 3 "止苦谛" { boost skill 2 boost basic 1 }
+  eidolon 4 "断业根" {}
+  eidolon 5 "勾灵神" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "司死生" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.7, 0.77, 0.84, 0.91, 0.98, 1.05, 1.1375, 1.225, 1.3125, 1.4, 1.47, 1.54, 1.61, 1.68, 1.75}
+  skillColumn "02" 1 {0.35, 0.385, 0.42, 0.455, 0.49, 0.525, 0.56875, 0.6125, 0.65625, 0.7, 0.735, 0.77, 0.805, 0.84, 0.875}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.125, 2.25, 2.375, 2.5, 2.6, 2.7, 2.8, 2.9, 3}
+  skillColumn "03" 1 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "03" 2 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648, 0.672, 0.696, 0.72}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "04" 1 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99, 1.035, 1.08, 1.125}
+  skillColumn "04" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.8}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["预兆机杼", "摧锋轴承", "伺观中枢"]
+    data state = {karma: 0, excess: 0, pending: 0}
+    data fields = {karma: ["恶报", 8], excess: ["伺观中枢", 6]}
+
+    fn gain(b, u, n) {
+      let s = u.state
+      let cap = u.rank >= 6 ? 6 : u.param("talent", "04", 0)
+      let sum = s.karma + n
+      s.karma = Math.min(cap, sum)
+      if traceEnabled(u, "伺观中枢") { s.excess = Math.min(6, s.excess + sum - s.karma) }
+      if s.karma < cap or s.pending { stop }
+      s.pending = 1
+      followUp(b, u, "十王圣断，业报恒常", null, fn(b, u, target) {
+        s.karma = 0
+        repeat 3 as i {
+          if not b.targets().length { break }
+          let e = b.pick(b.targets(), "十王圣断")
+          b.deal(u, e, u.param("talent", "04", 1), {breakPower: 5, ignoreWeakness: u.rank >= 2, dmg: u.rank >= 1 ? 40 : 0})
+        }
+        if u.rank >= 2 { b.heal(u, b.stat(u).hp * 0.05 * (1 + b.stat(u).healing / 100), u) }
+        b.energy(u, 2)
+        s.pending = 0
+        let extra = s.excess
+        s.excess = 0
+        if extra { gain(b, u, extra) }
+      })
+    }
+    hook setup(b, u) {
+      if u.tech {
+        b.enqueue(u, "秘技", "斩立决", fn() {
+          b.strike(u, "秘技", fn() { for e in b.targets() { b.deal(u, e, 0.8, {breakPower: 20}) } })
+        }, 0)
+      }
+    }
+    hook share(b, u, v, p) {
+      if u == v and traceEnabled(u, "预兆机杼") { p.dmg += Math.min(p.be, 240) }
+    }
+    hook on(b, u, event, x) {
+      if event == "attackStart" {
+        x.karmaBars = b.targets().map(fn(e) { return {enemy: e, before: e.tough + (e.exo or 0)} })
+      }
+      if event == "attackEnd" and x.karmaBars and not (x.unit == u and b.isFollow(x.tag)) {
+        let n = 0
+        for row in x.karmaBars {
+          let e = row.enemy
+          if x.enemies.has(e) { n += Math.max(0, Math.ceil((row.before - e.tough - (e.exo or 0)) / 10)) }
+        }
+        if n { gain(b, u, x.unit == u ? n : u.param("talent", "04", 2)) }
+      }
+    }
+
+    basic "破魔锥" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [4, 6], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "摄伏诸恶" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let m = b.main()
+        b.strike(u, "战技", fn() {
+          for e in aroundTarget(b.targets(), m) { b.deal(u, e, e == m ? u.param("skill", "02", 0) : u.param("skill", "02", 1), {breakPower: e == m ? 20 : 10}) }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "天罚贯身" {
+      run: fn(b, u) {
+        if u.rank >= 4 { b.buff(u, "断业根", 2, {be: 40}) }
+        let m = b.main()
+        let cut = m.state.toughLocked or b.cfg.rule == "iron" or m.shield > 0 ? 0 : Math.min(m.tough + (m.exo or 0), 40 * (1 + (b.stat(u).efficiency or 0) / 100))
+        let bonus = Math.min(u.param("ultimate", "03", 2), cut * u.param("ultimate", "03", 1) / 10) * 100
+        if traceEnabled(u, "摧锋轴承") and m.tough >= m.maxTough / 2 { bonus += 10 }
+        b.strike(u, "终结技", fn() { b.deal(u, m, u.param("ultimate", "03", 0), {breakPower: 40, ignoreWeakness: true, dmg: bonus}) })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

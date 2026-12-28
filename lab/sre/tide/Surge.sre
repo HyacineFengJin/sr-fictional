@@ -1,0 +1,13 @@
+// 潮涌只用攻击力与消耗的潮位。防御、抗性和易伤仍交给演算。
+// 改这里的 25%，角色和装备引发的潮涌会一起变化。
+library Surge {
+  battle {
+    fn surgeDamage(b, hit) {
+      return {
+        base: hit.s.atk,
+        bonus: 1 + hit.o.tideSpent * 25%,
+        extra: {tideSpent: hit.o.tideSpent}
+      }
+    }
+  }
+}

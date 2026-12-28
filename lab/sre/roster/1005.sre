@@ -1,0 +1,167 @@
+use Battle
+
+// 来自 Content/role-1005.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1005 "1005" {
+  identity "1005"
+  name "卡芙卡"
+  path "虚无"
+  element "雷"
+  energy 120 start 60
+  technique "宽恕无关慈悲"
+  coverage "强化版。四魂计自身雷属性持续伤害，含游丝。触电按同来源刷新，追击优先主目标，缺省取首个命中者。引爆含普通击破持续伤害，不重复计算击破瞬伤。"
+  baseStats {hp: 1086.624, atk: 679.14, def: 485.1, spd: 100}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "效果命中" ehr 18
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "无穷动！无穷" {}
+  eidolon 2 "狂想者，呜咽" {}
+  eidolon 3 "我赞美，即兴" { boost skill 2 boost basic 1 }
+  eidolon 4 "把宣叙呈献给" {}
+  eidolon 5 "只有今晚奏鸣" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "回旋，悄悄地" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76, 1.84, 1.92, 2}
+  skillColumn "02" 1 {0.6, 0.615, 0.63, 0.645, 0.66, 0.675, 0.69375, 0.7125, 0.73125, 0.75, 0.765, 0.78, 0.795, 0.81, 0.825}
+  skillColumn "02" 2 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "02" 3 {0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.4625, 0.475, 0.4875, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.48, 0.512, 0.544, 0.576, 0.608, 0.64, 0.68, 0.72, 0.76, 0.8, 0.832, 0.864, 0.896, 0.928, 0.96}
+  skillColumn "03" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "03" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 3 {1.16, 1.26875, 1.3775, 1.48625, 1.595, 1.758125, 1.975625, 2.2475, 2.57375, 2.9, 3.041375, 3.18275, 3.324125, 3.4655, 3.606875}
+  skillColumn "03" 4 {1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.125, 1.15, 1.175, 1.2, 1.22, 1.24, 1.26, 1.28, 1.3}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.42, 0.518, 0.616, 0.714, 0.812, 0.91, 1.0325, 1.155, 1.2775, 1.4, 1.498, 1.596, 1.694, 1.792, 1.89}
+  skillColumn "04" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {0.5}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["折磨", "掠夺", "荆棘"]
+    data state = {chase: 2}
+    data fields = {chase: ["追击次数", 2]}
+
+    fn shock(b, u, e, rate, duration) {
+      if statusLands(b, u, e, rate, "触电") {
+        applyDot(b, u, e, "卡芙卡 · 触电", duration + (u.rank >= 6 ? 1 : 0),
+          {kind: "触电", element: "雷", multiplier: u.param("ultimate", "03", 3) + (u.rank >= 6 ? 1.56 : 0)})
+      }
+    }
+
+    fn restoreChase(u, n) { u.state.chase = Math.min(u.param("talent", "04", 4), u.state.chase + n) }
+
+    hook share(b, u, v, p) {
+      if p.ehr >= 75 and traceEnabled(u, "折磨") { p.atk += v.white.atk }
+    }
+
+    hook modifyHit(b, u, c) {
+      if c.tag != "持续伤害" { stop }
+      if u.rank >= 2 { c.s.dmg += 33 }
+      if hasEffectFrom(c.e, "拷问", u) { c.p.vul = (c.p.vul or 0) + 30 }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "turnEnd" and x.unit == u and not x.extra { restoreChase(u, u.param("talent", "04", 3)) }
+      if event == "kill" and traceEnabled(u, "掠夺") and x.enemy.buffs.some(fn(f) { return f.allDots or f.dot?.kind == "触电" }) { b.energy(u, 5) }
+      if event == "damage" and x.unit == u {
+        if u.rank >= 4 and x.hit.tag == "持续伤害" and x.hit.element == "雷" and not x.hit.dotEcho { b.energy(u, 2) }
+        if x.hit.firstHit and u.rank >= 1 and statusLands(b, u, x.enemy, 1, "拷问") {
+          applyDebuff(b, u, x.enemy, "拷问", 2, {dotVul: 30})
+        }
+      }
+      if event == "attackEnd" and x.unit != u and x.enemies.size and u.state.chase > 0 {
+        if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control and f.skip }) { stop }
+        u.state.chase -= 1
+        let target = x.primary or [...x.enemies][0]
+        followUp(b, u, "温柔亦同残酷", target, fn(b, u, e) {
+          splitHits(b, [e], [3, 3, 3, 3, 3, 5], fn(t, w) {
+            b.deal(u, t, u.param("talent", "04", 0) * w, {label: "温柔亦同残酷", breakPower: 10 * w})
+          })
+          shock(b, u, e, u.param("talent", "04", 1), u.param("talent", "04", 2))
+          if traceEnabled(u, "荆棘") { detonate(b, e, 0.8) }
+          b.energy(u, 10)
+        })
+      }
+    }
+    hook setup(b, u) {
+      if u.tech {
+        b.enqueue(u, "秘技", "宽恕无关慈悲", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, 0.5, {label: "宽恕无关慈悲", breakPower: 20})
+              shock(b, u, e, 1, 2)
+            }
+          })
+        }, 0)
+      }
+    }
+
+    basic "夜间喧嚣不止" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [1, 1], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {label: "夜间喧嚣不止", breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "月光摩挲连绵" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          let m = b.main()
+          let list = aroundTarget(b.targets(), m)
+          splitHits(b, [m], [2, 3, 5], fn(t, w) {
+            b.deal(u, t, u.param("skill", "02") * w, {label: "月光摩挲连绵", breakPower: 20 * w})
+          })
+          for e in list {
+            if e != m { b.deal(u, e, u.param("skill", "02", 2), {label: "月光摩挲连绵", breakPower: 10}) }
+          }
+          for e in list { detonate(b, e, u.param("skill", "02", e == m ? 1 : 3)) }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "悲剧尽头的颤音" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          let list = b.targets()
+          for e in list {
+            b.deal(u, e, u.param("ultimate", "03", 0), {label: "悲剧尽头的颤音", breakPower: 20})
+            shock(b, u, e, u.param("ultimate", "03", 1), u.param("ultimate", "03", 2))
+          }
+          for e in list { detonate(b, e, u.param("ultimate", "03", 4)) }
+        })
+        if traceEnabled(u, "荆棘") { restoreChase(u, 1) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

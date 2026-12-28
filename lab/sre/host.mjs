@@ -1,11 +1,12 @@
-// Built-ins keep their registered engine callbacks. The editable SRZ document
-// exposes the actual combat parameter columns, without duplicating JS in storage.
+// Read-only presentation data used for names, parameter labels and text.
+// All executable role rules are supplied separately as SRE/SRZ documents.
 export function roleCatalog(lab){
  return Object.values(lab.catalog).map(({id,name,path,element,energy,start,state,stats,fields,coverage})=>{
-   const {white,params}=lab.kits[id]
-   return {id,name,path,element,energy,start,state,stats,fields,white,params,coverage}
+   const {white,params,boosts,ranks}=lab.kits[id]
+   return {id,name,path,element,energy,start,state,stats,fields,white,params,boosts,ranks,coverage}
  })
 }
+// A small parameter-only overlay is still useful for older saved projects.
 export function hostFile(r,skills){
  const src=['引用 战斗','',`角色 角色${r.id} "${r.id}" 继承 "${r.id}" {`,
    '  名称 '+JSON.stringify(r.name),'  命途 '+JSON.stringify(r.path),'  属性 '+JSON.stringify(r.element),

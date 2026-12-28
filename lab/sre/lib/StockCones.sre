@@ -1,0 +1,277 @@
+use Battle
+
+// 叠影参数在 Content/cone-编号.json。常驻面板已由配装计入。
+// 不对装备者统一作存活判断，部分效果需要在退场时清理。
+library StockCones {
+  battle {
+    fn holdsCone(unit, id) { return unit?.gear?.cone == id }
+
+    // 负面效果基准概率。确定成功或完全免疫时不消耗随机数。
+    fn applies(b, enemy, chance, ehr, label) {
+      let rate = chance * (1 + (ehr or 0) / 100) * (1 - (enemy.effectRes or 0) / 100)
+      return rate > 0 and (rate >= 1 or b.random(label + " · " + enemy.name) < rate)
+    }
+
+    // 胜利只在朝夕间 · 等待忆灵战技对我方目标生效。
+    system "cone/21050" {
+      equipped: ["21050"],
+      events: ["memoSupport"],
+      on: fn(b, event, x) {
+        if event != "memoSupport" or not holdsCone(x.unit, "21050") { stop }
+        let u = x.unit
+        for ally in teamTargets(b) {
+          b.buff(ally, "胜利只在朝夕间", u.lc[2], {dmg: 100 * u.lc[1]}, u)
+        }
+      }
+    }
+
+    // 棺的回响 · 每次攻击按不同目标数回能，最多计三名。
+    system "cone/23008" {
+      equipped: ["23008"],
+      events: ["attackEnd", "ultimateEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not holdsCone(u, "23008") { stop }
+        // 旧档为攻击、回能、速度，四列版为攻击、速度、回能、触发上限。
+        let full = u.lc.length >= 4
+        if event == "attackEnd" and x.enemies?.size {
+          b.energy(u, u.lc[full ? 2 : 1] * Math.min(full ? u.lc[3] : 3, x.enemies.size), false, "棺的回响")
+        }
+        if event == "ultimateEnd" {
+          for ally in teamTargets(b) { b.buff(ally, "棺的回响", 1, {spd: u.lc[full ? 1 : 2]}, u) }
+        }
+      }
+    }
+
+    // 惊魂夜 · 按当前生命比例选人，并列才抽签。每次治疗前独立叠加，包含过量治疗。
+    system "cone/23017" {
+      equipped: ["23017"],
+      events: ["ultimate", "beforeHeal"],
+      on: fn(b, event, x) {
+        if event == "ultimate" {
+          for owner in b.available() {
+            if not holdsCone(owner, "23017") { continue }
+            let target = lowestRatio(fieldTargets(b), b, "惊魂夜 · 并列最低生命比例")
+            if target {
+              let amount = b.stat(target).hp * owner.lc[1] * (1 + b.stat(owner).healing / 100)
+              b.heal(target, amount, owner)
+            }
+          }
+        }
+        if event != "beforeHeal" or not holdsCone(x.from, "23017") { stop }
+        let owner = x.from
+        let target = x.unit
+        let a = owner.lc
+        let old = effectFrom(target, "惊魂夜", owner)
+        let count = Math.min(a[3], 1 + (old?.count or 0))
+        b.buff(target, "惊魂夜", a[4], {atk: target.white.atk * a[2] * count}, owner).count = count
+      }
+    }
+
+    // 将光阴织成黄金 · 基础速度由 whiteSpeed 折算。每个独立的攻击结束只叠一层。
+    system "cone/23036" {
+      equipped: ["23036"],
+      events: ["attackEnd"],
+      stats: fn(b, u, p, mark) {
+        if not holdsCone(u, "23036") or not u.state.brocade { stop }
+        let layers = u.state.brocade
+        p.cd += layers * 100 * u.lc[3]
+        let info = layers == u.lc[1] ? "普攻伤害提高 " + (100 * u.lc[2] * layers).toFixed(1) + "%" : "叠满后提高普攻伤害"
+        mark?.("织锦", u, null, info, layers)
+      },
+      hit: fn(b, {u, s, tag}) {
+        if holdsCone(u, "23036") and u.state.brocade == u.lc[1] and ["普攻", "强化普攻"].includes(tag) {
+          s.dmg += 100 * u.lc[2] * u.state.brocade
+        }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if event != "attackEnd" or not x.enemies?.size or not holdsCone(u, "23036") { stop }
+        u.state.brocade = Math.min(u.lc[1], (u.state.brocade or 0) + 1)
+      }
+    }
+
+    // 血火啊，燃烧前路 · 先扣光锥所需生命，再计算技能消耗。
+    // 增伤只给本次战技或终结技的直接伤害，判断阈值用实际损失值。
+    system "cone/23039" {
+      equipped: ["23039"],
+      events: ["moveEnd", "ultimateEnd", "ultimate", "moveStart"],
+      stats: fn(b, u, p, mark) {
+        if not holdsCone(u, "23039") { stop }
+        p.incomingHeal = (p.incomingHeal or 0) + u.lc[5] * 100
+        mark?.("血火啊，燃烧前路", u)
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not holdsCone(u, "23039") { stop }
+        if event == "moveEnd" or event == "ultimateEnd" {
+          delete u.bloodflame
+          stop
+        }
+        let ult = event == "ultimate"
+        if not ult and (event != "moveStart" or not ["战技", "强化战技"].includes(x.move.kind)) { stop }
+        let a = u.lc
+        let loss = b.drain(u, b.stat(u).hp * a[1], u)
+        u.bloodflame = {action: b.action, ult: ult, bonus: 100 * (a[2] + (loss > a[3] ? a[4] : 0))}
+        b.note("血火啊，燃烧前路 · 本次攻击增伤 " + u.bloodflame.bonus.toFixed(0) + "%")
+      },
+      hit: fn(b, {u, s, tag, type}) {
+        let effect = u.bloodflame
+        if not effect or effect.action != b.action or type != "直伤" { stop }
+        if effect.ult ? tag == "终结技" : ["战技", "强化战技"].includes(tag) { s.dmg += effect.bonus }
+      }
+    }
+
+    // 生命当付之一炬 · 敌人身上必须有装备者本人植入的弱点。
+    // 同类减防只留一份，较弱效果不能覆盖或延长较强效果。
+    system "cone/23041" {
+      equipped: ["23041"],
+      events: ["turnStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if event == "turnStart" and holdsCone(u, "23041") {
+          b.energy(u, u.lc[4], false, "生命当付之一炬")
+        }
+      },
+      hit: fn(b, {u, e, s, tag, o}) {
+        if not holdsCone(u, "23041") { stop }
+        if e.buffs.some(fn(f) { return f.by == u.uid and f.mods.weakness }) { s.dmg += 100 * u.lc[2] }
+        if o.additional or not tag or tag == "持续伤害" { stop }
+        let name = "生命当付之一炬"
+        let old = effectFrom(e, name)
+        let power = 100 * u.lc[1]
+        if old?.mods.defDown > power or (old?.mods.defDown == power and old.born == e.turn) { stop }
+        if old { e.buffs.splice(e.buffs.indexOf(old), 1) }
+        b.buff(e, name, u.lc[3], {defDown: power}, u).debuff = true
+      }
+    }
+
+    // 谎言在风中飘扬 · 茫然与失窃按目标独立判定，同名只留最新一份。
+    system "cone/23043" {
+      equipped: ["23043"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if event != "attackEnd" or not holdsCone(u, "23043") { stop }
+        let n = u.lc
+        let {spd, ehr} = b.stat(u)
+        fn apply(e, name, chance, ratio) {
+          if not applies(b, e, chance, ehr, name) { stop }
+          e.buffs = e.buffs.filter(fn(f) { return f.name != name })
+          let effect = b.buff(e, name, n[3], {defDown: ratio * 100}, u)
+          effect.debuff = true
+          b.emit("debuffApplied", {unit: u, enemy: e, effect: effect})
+        }
+        for e in b.targets() {
+          apply(e, "茫然", n[1], n[2])
+          if spd >= n[6] { apply(e, "失窃", n[4], n[5]) }
+        }
+      }
+    }
+
+    // 黎明恰如此燃烧 · 额外回合保留烈阳。白值速度由 whiteSpeed 计入。
+    system "cone/23044" {
+      equipped: ["23044"],
+      events: ["ultimateEnd", "turnStart"],
+      stats: fn(b, u, p, mark) {
+        if not holdsCone(u, "23044") { stop }
+        p.ignore += u.lc[1] * 100
+        mark?.("黎明恰如此燃烧", u)
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not holdsCone(u, "23044") { stop }
+        if event == "ultimateEnd" { b.buff(u, "烈阳", 9999, {dmg: u.lc[2] * 100}, u) }
+        if event == "turnStart" and not x.extra {
+          u.buffs = u.buffs.filter(fn(f) { return f.name != "烈阳" or f.by != u.uid })
+        }
+      }
+    }
+
+    // 没有回报的加冕 · 施放终结技时先加攻击，再结算本次伤害。
+    system "cone/23045" {
+      equipped: ["23045"],
+      events: ["ultimate"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if event != "ultimate" or not holdsCone(u, "23045") { stop }
+        // 叠影表的第六项是首段攻击，第二项是满足能量门槛后的额外攻击。
+        let [_, extra, threshold, duration, regen, initial] = u.lc
+        let enabled = u.maxEnergy >= threshold
+        b.buff(u, "没有回报的加冕", duration, {atk: u.white.atk * (initial + (enabled ? extra : 0))}, u)
+        if enabled { b.energy(u, u.maxEnergy * regen, true, "没有回报的加冕") }
+      }
+    }
+
+    // 理想燃烧的地狱 · 战技点上限在角色入场效果结算完毕后只判定一次。
+    system "cone/23046" {
+      equipped: ["23046"],
+      events: ["moveEnd", "attackEnd"],
+      ready: fn(b) {
+        for u in b.party {
+          if not holdsCone(u, "23046") { continue }
+          u.state.idealOpening = b.world.spMax >= u.lc[1]
+          u.state.idealStacks = 0
+        }
+      },
+      stats: fn(b, u, p, mark) {
+        if not holdsCone(u, "23046") { stop }
+        if u.state.idealOpening {
+          p.atk += u.white.atk * u.lc[2]
+          mark?.("理想燃烧的地狱 · 进战", u, null, "入场战技点上限达到 " + u.lc[1])
+        }
+        let layers = u.state.idealStacks
+        if layers {
+          p.atk += u.white.atk * u.lc[3] * layers
+          mark?.("理想燃烧的地狱 · 战技", u, null, "施放战技后叠加，最多 " + u.lc[4] + " 层", layers)
+        }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not holdsCone(u, "23046") { stop }
+        let kind = event == "moveEnd" ? x.move.kind : event == "attackEnd" and x.copy ? x.tag : null
+        if ["战技", "强化战技"].includes(kind) {
+          u.state.idealStacks = Math.min(u.lc[4], (u.state.idealStacks or 0) + 1)
+        }
+      }
+    }
+
+    // 海洋为何而歌 · 魂迷只统计当前持有者实际施加、仍有效的负面效果。
+    system "cone/23047" {
+      equipped: ["23047"],
+      events: ["death", "debuffApplied"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not holdsCone(u, "23047") { stop }
+        if event == "death" {
+          for e in b.foes {
+            e.buffs = e.buffs.filter(fn(f) { return f.name != "魂迷" or f.by != u.uid })
+          }
+        }
+        if event != "debuffApplied" or x.effect?.name == "魂迷" or not b.targetable(x.enemy) or u.hp <= 0 { stop }
+        let e = x.enemy
+        if not applies(b, e, u.lc[1], b.stat(u).ehr, "魂迷") { stop }
+        e.buffs = e.buffs.filter(fn(f) { return f.name != "魂迷" })
+        let effect = b.buff(e, "魂迷", u.lc[2], {}, u)
+        effect.debuff = true
+        b.emit("debuffApplied", {unit: u, enemy: e, effect: effect})
+      },
+      hit: fn(b, {e, tag, o, attack}) {
+        let soul = effectFrom(e, "魂迷")
+        if not soul { stop }
+        let owner = b.party.find(fn(v) { return v.uid == soul.by and v.hp > 0 and holdsCone(v, "23047") })
+        if not owner { stop }
+        let n = owner.lc
+        if tag == "持续伤害" {
+          let count = e.buffs.filter(fn(f) { return f.debuff and f.by == owner.uid }).length
+          o.vul = (o.vul or 0) + Math.min(n[4], count) * n[3] * 100
+        } else if attack and not o.additional and not attack.soulSpeed and attack.unit.white {
+          attack.soulSpeed = true
+          let attacker = attack.unit
+          attacker.buffs = attacker.buffs.filter(fn(f) { return f.name != "魂迷 · 加速" })
+          b.buff(attacker, "魂迷 · 加速", n[6], {spd: attacker.white.spd * n[5]}, owner)
+        }
+      }
+    }
+  }
+}

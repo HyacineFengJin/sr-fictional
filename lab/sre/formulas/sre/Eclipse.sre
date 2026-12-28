@@ -1,0 +1,16 @@
+library Eclipse {
+  status 星痕 cap 3 turns 2 {}
+
+  // The literal 15% means 0.15. A sheet value of 60 means 60 percentage points.
+  fn eclipseFactor(layers: num, breakEffect: num) -> num {
+    return (1 + layers * 15%) * (1 + breakEffect / 100 * 50%)
+  }
+
+  fn eclipseHit(target: unit, scalingValue: num) {
+    applyStatus(target, 星痕)
+    let factor = eclipseFactor(statusStacks(target, 星痕), stat(self, "be"))
+    let basis = self.baseAtk + self.baseDef * 50%
+    customDamage(target, "星蚀", basis, scalingValue, "星轨",
+      bonusFactor: factor, crit: false, damageTag: "战技", breakPower: 10, ignoreWeakness: true)
+  }
+}

@@ -1,7 +1,7 @@
 // A stage owns a battle's global start settings. Slot builds and the random stream stay with the team.
 // ChallengePeakGroupConfig.Title → TextMapCHS
 const arbitrationNames={11:'隐藏关卡'}
-const roundModes={aa:'异相仲裁',moc:'混沌回忆',pf:'虚构叙事',as:'末日幻影',free:'自由演练'}
+const roundModes={aa:'异相仲裁',moc:'混沌回忆',od:'我见奇旅',pf:'虚构叙事',as:'末日幻影',free:'自由演练'}
 const finishModes={clear:'全部敌人阵亡',rounds:'到达轮次上限',av:'到达行动值上限'}
 const isExtreme=s=>['hard','balanceHard'].includes(s.rule)
 const ruleLabels={balanceHard:'残秽+ · 均衡+ · 鳞甲+',balance:'残秽 · 均衡',steady:'残秽 · 沉毅',aa1202:'忘却 · 先行版',none:'无关卡特性',moc1037:'漆黑残响',pf2028:'虚事成理',as3022:'领航冥茫',blood:'血嗜',armor:'鳞甲',iron:'刚毅 · 破军',king:'残秽 · 滋扰',hard:'残秽+ · 滋扰+'}
@@ -42,6 +42,10 @@ function validateStage(s){
    const reserve=wave[0].reserve??[]
    if(!Array.isArray(reserve)||reserve.length>100||wave.filter(e=>e.anchor).length>1||[...wave.slice(1),...reserve].some(e=>e.reserve!==undefined))throw Error('请检查后备敌人和主怪')
    for(const e of [...wave,...reserve]){
+     if(e.group==='theater'){
+       if(e.members?.length!==3||!Array.isArray(e.members)||e.members.some(a=>!a||a.group||a.script||a.reserve))throw Error('剧目需要三名独立的傀儡')
+       validateStage({...s,enemies:e.members,nextWaves:[]})
+     }
      if(e.palmHp!=null&&!num(e.palmHp,1,1e15)||e.palmEffectRes!=null&&!num(e.palmEffectRes,0,100))throw Error('请检查手的属性')
      if(e.fallenSupport!=null&&typeof e.fallenSupport!=='boolean')throw Error('请检查幻身策略')
      if(e.dicePolicy!=null&&!['auto','first','second','third'].includes(e.dicePolicy))throw Error('请检查掷骰策略')
@@ -52,7 +56,7 @@ function validateStage(s){
      if(!name(e.name)||!int(e.level,1,200)||!num(e.speed,.01,5000)||!num(e.tough,0,1e6)||!num(e.atk,0,1e8)||
        !num(e.effectRes??0,0,100)||!Array.isArray(e.bars||[])||(e.bars||[]).length>9||!phaseLife(e).every(v=>num(v,1,1e15))||
        !e.res||typeof e.res!=='object'||!Object.values(e.res).every(x=>num(x,-100,100))||
-       !Array.isArray(e.weak)||!e.weak.every(x=>elements.includes(x))||![undefined,4].includes(e.pollution)||!['banana',undefined].includes(e.group)||e.group&&wave.length!==1)throw Error('请检查敌方的生命、属性与阶段')
+       !Array.isArray(e.weak)||!e.weak.every(x=>elements.includes(x))||![undefined,4].includes(e.pollution)||!['banana','theater',undefined].includes(e.group)||e.group&&wave.length!==1)throw Error('请检查敌方的生命、属性与阶段')
    }
  }
  return s

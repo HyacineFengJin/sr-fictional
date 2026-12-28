@@ -1,0 +1,46 @@
+use Battle
+
+// 装备共用的计层、来源、队伍与生命比例工具。持续回合按持有者的时钟结算。
+library Equipment {
+  battle {
+    fn sameGear(b, cone) {
+      return b.living().filter(fn(v) { return v.gear.cone == cone })
+    }
+
+    fn isBasicHit(tag) { return tag == "普攻" or tag == "强化普攻" }
+
+    fn fullGear(unit, setId) {
+      return unit?.gear?.outer == setId or unit?.gear?.inner == setId
+    }
+
+    fn countGrant(b, unit, label, duration, key, per, maximum, owner = null) {
+      if not owner { owner = unit }
+      let n = Math.min(maximum, 1 + (effectFrom(unit, label, owner)?.count or 0))
+      let stats = {}
+      stats[key] = per * n
+      let added = b.buff(unit, label, duration, stats, owner)
+      added.count = n
+      return added
+    }
+
+    fn restoreGearHp(b, owner, target, raw) {
+      if raw > 0 and target.hp > 0 {
+        return b.heal(target, raw * (1 + (b.stat(owner).healing or 0) / 100), owner)
+      }
+      return 0
+    }
+
+    fn firstPerTurn(unit, key, length = 1) {
+      if unit.eq[key] != undefined and unit.eq[key] > unit.turn { return false }
+      unit.eq[key] = unit.turn + length
+      return true
+    }
+
+    fn dotPresent(enemy, kinds) {
+      return enemy.buffs.some(fn(f) {
+        return (f.dot and kinds.includes(f.dot.kind)) or kinds.includes(f.name)
+          or (f.dot?.kind == "奥迹" and (kinds.includes("风化") or f.allDots))
+      })
+    }
+  }
+}

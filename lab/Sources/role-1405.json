@@ -1,0 +1,9 @@
+{
+  "version": "4.7.55",
+  "notes": "开战者未独立指定时，瞳扉之彩使用队伍首位的属性。升华只限制敌人额外行动，特殊部件需相应敌方脚本支持。",
+  "references": [
+    "https://www.taptap.cn/moment/666586577652157289",
+    "https://hsr-navigator.github.io/star-rail-builds/en/anaxa/",
+    "https://news.17173.com/content/12012025/092831344.shtml"
+  ]
+}

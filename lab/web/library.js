@@ -2,7 +2,7 @@
 let warehouseId,selectedKey,libraryDirty=false,editingNew=false,searchText=''
 const keyOf=u=>u.key||'preset/'+u.id+'/'+u.instance
 const sameBuild=(x,y)=>!!x&&!!y&&x.id===y.id&&keyOf(x)===keyOf(y)
-const coneName=u=>cones[u.gear.cone]?.name||'脚本设定'
+const coneName=u=>cones[u.gear.cone]?.name||(kits[u.id]?.srBlank?'未装备光锥':'脚本设定')
 function roleOrder(){
  const presets=[...srLibrary.flatMap(p=>p.ids),...cfg.team.map(u=>u.id),...Object.keys(kits)]
  return Object.values(catalog).sort((a,b)=>(presets.includes(a.id)?presets.indexOf(a.id):100)-(presets.includes(b.id)?presets.indexOf(b.id):100))
@@ -118,18 +118,92 @@ function saveBuild(v,asNew=false){
 }
 function resourcesMarkup(u,prefix=''){
  const r=catalog[u.id]
- return '<div class="formGrid">'+num(prefix+'startHP','初始生命 %',u.hp,1,100)+(r.energy?num(prefix+'start','初始能量 / '+r.energy,u.energy,0,r.energy):'')+(r.path==='欢愉'?num(prefix+'good','初始好活',u.state.good,0,999,1):'')+Object.entries(r.fields).map(([k,[label,max]])=>num(prefix+'res_'+k,label,u.state[k],0,max,1)).join('')+'</div>'
+ return '<div class="formGrid">'+num(prefix+'startHP','初始生命 %',u.hp,1,100)+(r.energy?num(prefix+'start','初始能量 / '+r.energy,u.energy,0,r.energy):'')+(r.path==='欢愉'?num(prefix+'good','初始好活',u.state.good,0,999,1):'')+Object.entries(r.fields).map(([k,[label,max,digits=0]])=>num(prefix+'res_'+k,label,u.state[k],0,max,10**-digits)).join('')+'</div>'
 }
 function readResources(u,f,prefix=''){
  u.hp=+f.get(prefix+'startHP');u.energy=+f.get(prefix+'start')
  if(f.has(prefix+'good'))u.state.good=+f.get(prefix+'good')
  for(const k of Object.keys(catalog[u.id].fields))u.state[k]=+f.get(prefix+'res_'+k)
 }
+// A battle publishes only the controls installed by its participating rules.
+// Index-based form names keep authored identifiers separate from DOM keys.
+function battleOptions(){
+ const items=Object.entries(sim?.ruleOptions||{}),groups=new Map()
+ if(!items.length)return null
+ const fields=items.map(([key,spec],i)=>{
+   const {label,group,choices,fallback,min,max}=spec,name='rule_'+i,type=typeof fallback
+   const value=!spec.stale&&Object.hasOwn(cfg.ruleOptions||{},key)?cfg.ruleOptions[key]:fallback
+   const html=type==='boolean'?checkbox(name,label,value):
+    choices?selectBox(name,label,choices,value):
+    '<label class="field">'+esc(label)+'<input required name="'+name+'" type="number" step="any" value="'+esc(value)+'"'+
+      (min===undefined?'':' min="'+min+'"')+(max===undefined?'':' max="'+max+'"')+'></label>'
+   const v={key,name,type,html,spec}
+   if(!groups.has(group))groups.set(group,[])
+   groups.get(group).push(v)
+   return v
+ })
+ const header='<div class="rulePickHeading"><h4>'+icon('SlidersHorizontal',15)+'规则选项</h4>'+
+   btn('resetRules','恢复这组规则的默认值',icon('RotateCcw',13)+'恢复规则默认','link')+'</div>'
+ const summary=Array.from(groups,([group,entries],i)=>
+   '<details class="rulePickGroup"'+(i===0?' open':'')+'><summary>'+icon('ChevronRight',15)+'<strong>'+esc(group)+'</strong><small></small></summary>'+
+   '<div class="rulePickFields">'+entries.map(v=>v.html).join('')+'</div></details>').join('')
+ const stale=fields.filter(({spec})=>spec.stale).map(({spec})=>spec.label)
+ const block='<section class="rulePickList">'+header+
+   (stale.length?'<p class="warning">当前队伍或规则已变化，以下选项使用默认值。'+esc(stale.join('、'))+'</p>':'')+
+   summary+'</section>'
+ function read(){
+   const values={}
+   for(const {el,key,type,spec} of fields){
+     const v=type==='boolean'?el.checked:type==='number'?el.valueAsNumber:el.value
+     if(v!==spec.fallback)values[key]=v
+   }
+   return values
+ }
+ function mount(){
+   const root=dlog.querySelector('.rulePickList')
+   for(const v of fields)v.el=root.querySelector('[name='+v.name+']')
+   const update=()=>{
+     const values=read()
+     let i=0
+     for(const group of groups.values()){
+       const count=group.filter(v=>Object.hasOwn(values,v.key)).length
+       root.querySelectorAll('summary small')[i++].textContent=count?count+' 项已调整':group.length+' 项'
+       for(const v of group)v.el.closest('label').classList.toggle('override',Object.hasOwn(values,v.key))
+     }
+     root.querySelector('[data-do=resetRules]').disabled=!Object.keys(values).length
+   }
+   root.querySelector('[data-do=resetRules]').onclick=()=>{
+     for(const v of fields){
+       if(v.type==='boolean')v.el.checked=v.spec.fallback
+       else v.el.value=v.spec.fallback
+     }
+     update()
+   }
+   root.addEventListener('invalid',e=>{e.target.closest('details').open=true},true)
+   root.addEventListener('input',update);update()
+ }
+ function apply(){
+   const values=read()
+   if(Object.keys(values).length)cfg.ruleOptions=values
+   else delete cfg.ruleOptions
+ }
+ return {block,mount,apply}
+}
 function battleResources(){
- modal('本场角色资源','<p>以下数值在秘技前生效，仅用于当前编队。重新导入实例会恢复它的开局值。</p>'+cfg.team.map((u,i)=>'<h4>'+esc(catalog[u.id].name)+'<small>'+esc(u.instance)+'</small></h4>'+resourcesMarkup(u,i+'_')).join(''),f=>cfg.team.forEach((u,i)=>readResources(u,f,i+'_')),'应用到本场')
+ const rules=battleOptions()
+ const shared=Object.entries(sim?.trackedInfo||{}).filter(([,d])=>d.start!==undefined)
+ const fields=shared.length?'<h4>全队共享</h4><div class="formGrid">'+shared.map(([key,d],i)=>
+   num('shared_'+i,d.label+' / '+d.cap,cfg.shared?.[key]??d.start,0,d.cap)).join('')+'</div>':''
+ modal(rules?'本场资源与规则':'本场角色资源','<p>以下数值在秘技前生效，仅用于当前编队。重新导入实例会恢复角色的开局值。</p>'+fields+(rules?.block||'')+cfg.team.map((u,i)=>'<h4>'+esc(catalog[u.id].name)+'<small>'+esc(u.instance)+'</small></h4>'+resourcesMarkup(u,i+'_')).join(''),f=>{
+   shared.forEach(([key],i)=>{(cfg.shared??={})[key]=+f.get('shared_'+i)})
+   cfg.team.forEach((u,i)=>readResources(u,f,i+'_'))
+   rules?.apply()
+ },'应用到本场')
+ rules?.mount()
 }
 function editBuild(v,asNew){
  const u=structuredClone(v),r=catalog[u.id],form=$('#instanceEditor')
+ const stockId=r.globalSkillId??u.id,stock=catalog[stockId]?.globalSkill
  if(asNew){
    delete u.key
    const list=getBuilds(u.id)
@@ -138,14 +212,18 @@ function editBuild(v,asNew){
    u.instance='新实例 '+k
  }
  const levels=Object.keys(r.traces||{})
+ const customKit=!!kits[u.id]?.srBlank
+ const coneOptions=Object.fromEntries(Object.entries(cones).filter(([,c])=>c.path===r.path).map(([id,c])=>[id,c.name+(r.featured===id?' · 专武':'')]))
+ if(customKit)coneOptions['']='未装备光锥'
  const g=u.gear,gearBox=r.gear?
- '<div class="formGrid gear">'+selectBox('cone','光锥',Object.fromEntries(Object.entries(cones).filter(([,c])=>c.path===r.path).map(([id,c])=>[id,c.name+(r.featured===id?' · 专武':'')])),g.cone)+num('super','叠影',g.super,1,5,1)+'</div>'+
+ '<div class="coneLine"><button class="conePreview" id="conePreview" type="button" title="按效果搜索、比较光锥" aria-label="比较光锥"></button>'+
+ '<div class="formGrid gear">'+selectBox('cone','光锥',coneOptions,g.cone)+num('super','叠影',g.super,1,5,1)+'</div></div>'+
  '<details class="explain"><summary>光锥与套装效果</summary><div id="gearInfo"></div></details>'+
  '<div class="gearTop"><strong>遗器</strong><span id="pairLabel"></span>'+btn('relicBulk','导入整套遗器',icon('Download',14)+'导入整套','link end')+'</div><div id="equipped"></div><div id="countPeek"></div><div id="sheetPeek"></div>':''
  const saveLabel=u.key||asNew?'保存实例':'另存为新实例'
  form.innerHTML='<div class="sectionTitle">'+icon('Pencil',18)+(asNew?'新建实例':'实例编辑')+'<small class="end" id="saveState">'+(asNew?'以「'+esc(v.instance)+'」为基础':u.key?'已保存':'内置预设 · 修改后另存')+'</small></div>'+
  '<div class="editBody"><div class="instanceHead"><label class="field">实例名称<input name="instance" maxlength="48" required value="'+esc(u.instance)+'"></label>'+num('rank','星魂 0–'+(r.maxRank??r.rank??0),u.rank,0,r.maxRank??r.rank??0,1)+'</div>'+
- (r.globalSkill?'<div class="libraryGlobal"><div>本场仓库技'+globalButton(u.id,true)+'</div><p>'+esc(r.globalSkill.desc)+'</p></div>':'')+
+ (stock?'<div class="libraryGlobal"><div>本场仓库技'+globalButton(stockId,true)+'</div><p>'+esc(r.globalDescription??stock.desc)+'</p></div>':'')+
  (kits[u.id]?.ranks?'<details class="explain"><summary id="rankLabel"></summary><div id="rankInfo"></div></details>':'')+
  (levels.length?'<details class="explain traceBox"><summary>行迹等级 <small id="effectiveLevels"></small></summary><p>填写基础等级，星魂加级单独计算。</p><div class="formGrid levels">'+levels.map(k=>num('lv'+k,kitNames[k]||k,u.traces[k],1,r.traces[k],1)).join('')+'</div>'+(r.traceNodes?.length?'<p>额外能力</p>'+r.traceNodes.map((name,i)=>checkbox('ability'+i,name,!u.disabledTraces?.includes(name))).join(''):'')+'</details>':'')+gearBox+
  '<details class="ampBox"><summary>'+icon('ChevronRight',15)+'额外增幅<small id="ampLabel"></small></summary><p>填相对增减值，百分比填百分点。生命、攻击和防御百分比按角色与光锥的白值之和结算。</p><div class="formGrid panelStats">'+amplifiers().map(k=>num('bonus_'+k,(affixNames[k]||K[k]||k)+(!k.endsWith('Pct')&&pct(k)?' %':''),u.bonus?.[k]||0,-99999,99999)).join('')+'</div></details>'+
@@ -162,11 +240,12 @@ function editBuild(v,asNew){
      }
      return t
    }
-   t.gear={...u.gear,cone:f.get('cone'),super:+f.get('super')}
-   if(!cones[t.gear.cone]?.params[t.gear.super-1])throw Error('请检查叠影等级')
+   t.gear={...u.gear,cone:f.get('cone'),super:f.get('cone')?+f.get('super'):1}
+   if(!validCone(r,t.gear))throw Error('请检查光锥与叠影等级')
    return recompute(t)
  }
  const updatePreview=()=>{
+   if(customKit)form.elements.super.disabled=!form.elements.cone.value
    const f=new FormData(form),rank=+f.get('rank'),kit=kits[u.id]
    if($('#effectiveLevels')){
      const levelsNow=Object.fromEntries(levels.map(k=>[k,+f.get('lv'+k)]))
@@ -184,13 +263,14 @@ function editBuild(v,asNew){
      const list=activeSets(t.gear)
      $('#pairLabel').textContent=list.map(k=>k===t.gear.outer?'4':'2').join(' + ')||'无套装'
      $('#sheetPeek').innerHTML=briefPanel(t.stats)
-     const c=cones[f.get('cone')],a=c?.params[+f.get('super')-1]
-     const desc=a?c.text.replace(/#(\d+)\[.*?\](%?)/g,(_,i,pc)=>n(a[i-1]*(pc?100:1),4)+pc):'叠影范围为 1 至 5'
-     $('#gearInfo').innerHTML='<p><b>'+esc(c?.name)+'</b><br>'+esc(desc)+'</p>'+list.map(k=>'<p><b>'+esc(relics[k])+' · '+(k===t.gear.outer?'4':'2')+' 件</b><br>'+esc(relicHelp[k])+'</p>').join('')
+     const c=cones[f.get('cone')],desc=coneDescription(c,+f.get('super'))
+     $('#conePreview').innerHTML=conePicture(f.get('cone'))+'<small>'+icon('Search',12)+'比较</small>'
+     $('#gearInfo').innerHTML='<p><b>'+esc(c?.name||'未装备光锥')+'</b><br>'+esc(desc)+'</p>'+list.map(k=>'<p><b>'+esc(relics[k])+' · '+(k===t.gear.outer?'4':'2')+' 件</b><br>'+esc(relicHelp[k])+'</p>').join('')
    }
  }
  updatePreview()
  const mark=()=>{updatePreview();libraryDirty=true;$('#saveState').textContent='未保存';$('#saveMsg').textContent=''}
+ if($('#conePreview'))$('#conePreview').onclick=()=>compareCones(form,r,Object.keys(coneOptions),calculate,mark)
  form.oninput=mark
  form.onchange=mark
  form.onsubmit=e=>{
@@ -244,4 +324,67 @@ function importModal(index,id=cfg.team[index]?.id){
      el.hidden=![r.name,r.element,r.path,...getBuilds(r.id).map(v=>v.instance)].join(' ').toLowerCase().includes(term)
    })
  }
+}
+
+// A temporary comparison never writes to a build or to the running encounter.
+function coneDescription(c,rank){
+ if(!c)return '未装备光锥，只有角色白值和当前遗器参与配装。'
+ const row=c.params[rank-1]
+ if(!row)return '叠影范围为 1 至 5'
+ return c.text.replace(/#(\d+)\[.*?\](%?)/g,(_,i,pc)=>n(row[i-1]*(pc?100:1),4)+pc)
+}
+function conePicture(id){
+ const img=DATA.coneArt?.[id]
+ return img?'<img loading="lazy" src="'+esc(img)+'" alt="">':icon('Layers3',22)
+}
+function compareCones(form,r,ids,calculate,mark){
+ const initial=new FormData(form),equipped=initial.get('cone')
+ const original=calculate(initial).stats
+ let selected=equipped,rank=Number(initial.get('super'))||1
+ const priority=id=>id===equipped?0:id===r.featured?1:/^9/.test(id)?2:3
+ const options=ids.sort((a,b)=>priority(a)-priority(b)||Number(b)-Number(a))
+ modal(r.name+' · 选择光锥',
+   '<div class="coneChooser"><div class="coneShelf"><label class="libSearch">'+icon('Search',16)+
+   '<input id="findCone" type="search" aria-label="搜索光锥" placeholder="光锥名、编号或效果" autocomplete="off"></label>'+
+   '<div class="coneList" id="coneList"></div></div><div id="coneDetail"></div></div>',()=>{
+   form.elements.cone.value=selected
+   form.elements.super.value=selected?rank:1
+   mark()
+ },'换上这张',false)
+ const show=()=>{
+   const c=cones[selected],f=new FormData(form)
+   f.set('cone',selected);f.set('super',String(selected?rank:1))
+   const preview=calculate(f).stats
+   const delta=[...new Set([...statKeys,...Object.keys(original),...Object.keys(preview)])].filter(k=>Math.abs((preview[k]||0)-(original[k]||0))>=.0005)
+   $('#coneDetail').innerHTML='<div class="coneFocus">'+conePicture(selected)+'<div><small>'+esc(r.path)+(selected?'　·　'+esc(selected):'')+'</small><strong>'+esc(c?.name||'卸下光锥')+'</strong>'+
+     (c?'<div class="coneWhite">'+['生命','攻击','防御'].map((s,i)=>'<span>'+s+' <b>'+n(c.white[i],2)+'</b></span>').join('')+'</div>':'')+'</div></div>'+
+     (c?'<div class="coneRanks"><span>叠影</span>'+[1,2,3,4,5].map(k=>'<button type="button" data-rank="'+k+'" aria-pressed="'+(rank===k)+'">'+k+'</button>').join('')+'</div>':'')+
+     '<p>'+esc(coneDescription(c,rank))+'</p><section class="coneDelta"><strong>入场前面板</strong>'+
+     (delta.length?delta.map(k=>{
+       const start=original[k]||0,end=preview[k]||0
+       return '<div><span>'+esc(K[k]||k)+'</span><b>'+n(start,2)+pct(k)+'</b>'+icon('ArrowRight',13)+'<b class="'+(end>start?'up':'down')+'">'+n(end,2)+pct(k)+'</b></div>'
+     }).join(''):'<small>面板无变化</small>')+'</section><small>与当前编辑中的实例比较。战斗内触发的效果请在行动详情查看。</small>'
+   for(const b of $$('#coneDetail [data-rank]'))b.onclick=()=>{
+     rank=Number(b.dataset.rank);show()
+     $('#coneDetail [aria-pressed=true]').focus({preventScroll:true})
+   }
+ }
+ const filter=()=>{
+   const q=$('#findCone').value.trim().toLowerCase().split(/\s+/)
+   const results=options.filter(id=>{
+     const c=cones[id]
+     return q.every(s=>(id+' '+(c?c.name+' '+c.text:'卸下光锥')+(id===r.featured?' 专武':'')+(/^9/.test(id)?' 自定义':'')).toLowerCase().includes(s))
+   })
+   $('#coneList').innerHTML=results.map(id=>'<button type="button" data-cone="'+esc(id)+'" aria-pressed="'+(selected===id)+'">'+conePicture(id)+
+    '<span>'+esc(cones[id]?.name||'卸下光锥')+'<small>'+[id===equipped?'当前':null,id===r.featured?'专武':null,/^9/.test(id)?'自定义':null,id].filter(Boolean).join(' · ')+'</small></span>'+icon('Check',15)+'</button>').join('')||'<p>没有匹配的光锥</p>'
+   for(const b of $$('#coneList button'))b.onclick=()=>{
+     selected=b.dataset.cone
+     for(const el of $$('#coneList button'))el.setAttribute('aria-pressed',el===b)
+     show()
+     $('#coneDetail').scrollTop=0
+   }
+ }
+ $('#findCone').oninput=filter
+ $('#findCone').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#coneList button')?.click()}}
+ show();filter();$('#findCone').focus({preventScroll:true})
 }

@@ -1,0 +1,208 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1303.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_RuanMei_00_Ability.json
+// Rank04 在 OnBeforeBeingBreak 结算。天赋监听 OnBeingBreak，结界的 BreakExtend 取消本次恢复的整条行动间隔。
+// https://hsr.keqingmains.com/ruan-mei/　触发击破时取阮·梅击破特攻，攻击结算后再打天赋。
+// https://hsr.keqingmains.com/misc/memosprite-mechanics/　忆灵攻击同样可以施加残梅绽。
+
+// 阮·梅 0–6 魂。战技「弦外音」全队增伤与 +50% 弱点击破效率，终结技结界全属性抗穿与一魂无视防御。
+role R1303 "1303" {
+  identity "1303"
+  name "阮•梅"
+  path "同谐"
+  element "冰"
+  energy 130 start 65
+  technique "拭琴抚罗袂"
+  coverage "涵盖全队 20% 击破特攻、弦外音增伤与 +50% 弱点击破效率、天赋 10% 提速与弱点击破冰附伤、结界 25% 全属性抗穿、残梅绽与 1/2/4/6 魂效果。"
+  baseStats {hp: 1086.624, atk: 659.736, def: 485.1, spd: 104}
+  stats {hp: 3900, atk: 1800, def: 1200, spd: 150, cr: 5, cd: 50, be: 180, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "击破特攻" be 37.3
+  minor "防御百分比" defPct 22.5
+  minor "速度" spd 5
+
+  eidolon 1 "神经仿绣图" {}
+  eidolon 2 "芦前漫步" {}
+  eidolon 3 "彩缎烟衫绿婆娑" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "寻神铜镜前" {}
+  eidolon 5 "手弄慵鬟玲珑钗" { boost skill 2 boost basic 1 }
+  eidolon 6 "半脱纱巾落团扇" {}
+
+  // 普攻 · 一针幽兰
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 慢捻抹复挑
+  skillColumn "02" 0 {0.16, 0.176, 0.192, 0.208, 0.224, 0.24, 0.26, 0.28, 0.3, 0.32, 0.336, 0.352, 0.368, 0.384, 0.4}
+  skillColumn "02" 1 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 终结技 · 摇花缎水，沾衣不摘
+  skillColumn "03" 0 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 3 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+  skillColumn "03" 4 {0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.425, 0.45, 0.475, 0.5, 0.52, 0.54, 0.56, 0.58, 0.6}
+
+  // 天赋 · 分型的螺旋
+  skillColumn "04" 0 {0.08, 0.082, 0.084, 0.086, 0.088, 0.09, 0.0925, 0.095, 0.0975, 0.1, 0.102, 0.104, 0.106, 0.108, 0.11}
+  skillColumn "04" 1 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+
+  // 秘技 · 拭琴抚罗袂
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {1}
+  skillColumn "07" 2 {1}
+  skillColumn "07" 3 {20}
+
+  battle {
+    fn castSkill(b, u, free = false) {
+      if not free { b.pay(u) }
+      u.state.overtone = u.param("skill", "02", 2)
+      b.energy(u, 30)
+      b.note("阮·梅 · 弦外音持续 " + u.state.overtone + " 回合")
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["物体呼吸中", "日消遐思长", "落烛照水燃"]
+    data state = {overtone: 0, field: 0}
+    data fields = {overtone: ["弦外音", 3], field: ["结界", 3]}
+
+    hook setup(b, u) {
+      if u.tech { b.enqueue(u, "秘技", u.role.techName, fn() { return castSkill(b, u, true) }, 0) }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if traceEnabled(u, "物体呼吸中") { p.be += 20 }
+      if v != u { p.spd += v.white.spd * u.param("talent", "04", 0) }
+      if u.state.overtone > 0 {
+        p.dmg += u.param("skill", "02", 0) * 100
+        p.efficiency = (p.efficiency or 0) + u.param("skill", "02", 1) * 100
+        mark?.("弦外音", u)
+      }
+      if u.state.field > 0 {
+        p.pen += u.param("ultimate", "03", 0) * 100
+        if u.rank >= 1 { p.ignore += 20 }
+        mark?.("摇花缎水", u)
+      }
+    }
+
+    // 取全队常驻修正后的面板，避免阮·梅站在提供击破特攻的队友前面时漏算自身。
+    hook share(b, u, v, p, mark) {
+      if u.state.overtone > 0 and traceEnabled(u, "落烛照水燃") {
+        let be = convertibleStat(b, u, "be")
+        let levels = Math.max(0, Math.floor((be - 120) / 10))
+        p.dmg += Math.min(36, levels * 6)
+        mark?.("落烛照水燃", u)
+      }
+    }
+
+    hook modifyHit(b, u, x) {
+      // 二魂只改变命中已破韧敌人时的攻击力，不改技能的生命 / 防御基数或角色的常驻面板。
+      if u.rank >= 2 and x.e.maxTough > 0 and x.e.tough <= 0 and x.src?.white {
+        x.s.atk += x.src.white.atk * 0.4
+      }
+    }
+
+    fn iceBreak(b, u, e, label, mult, be) {
+      b.deal(u, e, mult, {
+        type: "击破", label: label, element: "冰", additional: true,
+        base: 3767.5533 * (0.5 + e.maxTough / 40) * (1 + be / 100)
+      })
+    }
+
+    hook onDefeat(b, u) {
+      for e in b.foes {
+        e.buffs = e.buffs.filter(fn(t) { return t.name != "残梅绽" or t.by != u.uid })
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "turnStart" and x.unit == u and not x.extra {
+        if u.state.overtone > 0 { u.state.overtone -= 1 }
+        if u.state.field > 0 { u.state.field -= 1 }
+        if traceEnabled(u, "日消遐思长") { b.energy(u, 5, false, "日消遐思长") }
+      }
+      if event == "attackStart" {
+        u.breakBatch = {pending: [], parent: u.breakBatch}
+      }
+      if event == "attackEnd" and u.breakBatch {
+        let batch = u.breakBatch
+        u.breakBatch = batch.parent
+        for hit in batch.pending {
+          iceBreak(b, u, hit.enemy, "分型的螺旋", hit.mult, hit.be)
+        }
+      }
+      if event == "attackEnd" and u.state.field > 0 and b.living().includes(x.unit.owner or x.unit) {
+        for e in x.enemies or [] {
+          if e.hp > 0 and not e.plumSpent and not hasEffectFrom(e, "残梅绽", u) {
+            b.buff(e, "残梅绽", 9999, {}, u)
+          }
+        }
+      }
+      if event == "beforeToughnessRecovery" and not x.prevent and hasEffectFrom(x.unit, "残梅绽", u) {
+        let e = x.unit
+        x.prevent = true
+        x.label = "残梅绽"
+        e.plumSpent = true
+        e.buffs = e.buffs.filter(fn(t) { return t.name != "残梅绽" or t.by != u.uid })
+        let delay = u.param("ultimate", "03", 3) + u.param("ultimate", "03", 2) * b.stat(u).be / 100
+        // 本次并未完成行动。下一次韧性恢复只等待延后量，不另等一整轮。
+        e.gauge = 10000 * delay
+        iceBreak(b, u, e, "残梅绽", u.param("ultimate", "03", 4), b.stat(u).be)
+      }
+      if event == "toughnessRecovered" { x.unit.plumSpent = false }
+      if event == "beforeBreak" and u.rank >= 4 {
+        b.buff(u, "寻神铜镜前", 3, {be: 100}, u)
+      }
+      if event == "break" and x.enemy and b.party.includes(x.unit.owner or x.unit) {
+        let mult = u.param("talent", "04", 1) + (u.rank >= 6 ? 2 : 0)
+        let be = b.stat(u).be
+        if u.breakBatch {
+          u.breakBatch.pending.push({enemy: x.enemy, mult: mult, be: be})
+        } else {
+          iceBreak(b, u, x.enemy, "分型的螺旋", mult, be)
+        }
+      }
+    }
+    data auto = {
+      move: fn(b, u) {
+        if u.state.overtone <= 0 and b.world.sp >= 1 { return {move: "skill", reason: "续弦外音"} }
+        return {move: "basic", reason: "弦外音充足，普攻产点"}
+      },
+      ultimate: fn(b, u) {
+        if u.state.field > 0 { return {hold: true, reason: "结界仍在持续，保留终结技"} }
+        return {order: 85, reason: "展开结界提供抗穿与一魂减防"}
+      }
+    }
+
+    basic "一针幽兰" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { return b.deal(u, b.main(), u.param("basic", "01", 0), {label: "一针幽兰", breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "慢捻抹复挑" {
+      kind: "战技",
+      allies: true,
+      run: fn(b, u) { castSkill(b, u, false) }
+    }
+
+    ultimate "摇花缎水，沾衣不摘" {
+      allies: true,
+      run: fn(b, u) {
+        u.state.field = u.param("ultimate", "03", 1) + (u.rank >= 6 ? 1 : 0)
+        for v in teamTargets(b) {
+          b.emit("targetAlly", {unit: u, target: v, kind: "终结技", group: true})
+        }
+        b.energy(u, 5)
+        b.note("阮·梅 · 结界持续 " + u.state.field + " 回合")
+      }
+    }
+  }
+}

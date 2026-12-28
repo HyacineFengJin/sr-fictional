@@ -1,0 +1,265 @@
+use Battle
+
+role R1511 "1511" {
+  identity "1511"
+  name "星神★阿哈"
+  path "欢愉"
+  element "量子"
+  energy 0 start 0
+  technique "ABRACADABRA！"
+  coverage "全队实际伤害的 25% 记为欢愉负债，转阶段最多保留 10%，六魂保底 20%。污染血条按保留原负债比例试算。"
+  baseStats {hp: 1047.816, atk: 679.14, def: 509.355, spd: 94}
+  stats {hp: 1047.816, atk: 679.14, def: 509.355, spd: 94}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击伤害" cd 37.3
+  minor "暴击率" cr 12
+  minor "速度" spd 5
+
+  eidolon 1 "谁在太初噤声时笑场" {}
+  eidolon 2 "在祂的眼睛和你之间" {}
+  eidolon 3 "牌叠起，令悲喜轮回" { boost ultimate 2 boost basic 1 boost show 1 }
+  eidolon 4 "黑箱一个玩笑的命运" {}
+  eidolon 5 "台前幕后，是我非我" { boost skill 2 boost talent 2 boost show 1 }
+  eidolon 6 "因为神说：你就是欢愉" {}
+
+  // 普攻 · 点星，开幕！
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55}
+  skillColumn "01" 1 {1, 1, 1, 1, 1, 1, 1}
+
+  // 战技 · 此乃令使，阿哈认证™
+  skillColumn "02" 0 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "02" 1 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55}
+  skillColumn "02" 2 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "02" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "02" 4 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 终结技 · 啊哈！宇宙笑点大爆炸
+  skillColumn "03" 0 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "03" 1 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16}
+  skillColumn "03" 2 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "03" 3 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648}
+  skillColumn "03" 4 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 5 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 天赋 · 与祂共演，奇迹新篇
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40}
+  skillColumn "04" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 3 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 4 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "04" 5 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "04" 6 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 7 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "04" 8 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44}
+  skillColumn "04" 9 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 10 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+
+  // 秘技 · ABRACADABRA！
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {20}
+
+  // 欢愉技 · 满月，是神在的时间
+  skillColumn "20" 0 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66}
+  skillColumn "20" 1 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+
+  // 固有行迹 · 欢愉万相★无中生有。二魂切换为第二档。
+  skillColumn "29" 0 {0.1, 0.1}
+  skillColumn "29" 1 {0.3, 0.6}
+  skillColumn "29" 2 {0.12, 0.2}
+
+  // 星神权能 · 阿哈正传
+  skillColumn "31" 0 {0.25}
+  skillColumn "31" 1 {1}
+  skillColumn "31" 2 {0.1}
+
+  battle {
+    // @skill 31
+    fn applyDebt(e, ratio) {
+      e.debt = e.base.hp * Math.min(1, ratio)
+      e.hp = Math.max(0, Math.min(e.hp, e.base.hp - e.debt - (e.corrosion?.suppressed or 0)))
+    }
+
+    // @skill 04
+    fn wish(u, amount = talentParam(u, 6)) {
+      u.state.wish = Math.min(talentParam(u, 10), u.state.wish + amount)
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["愚弄众神的玩笑", "戏中人的异想国", "盒中蕴藏的世界", "阿哈正传"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data globalSkill = {
+      triggered: fn(b) { return Boolean(b.aha) },
+      status: fn(b) {
+        return b.aha ? "阿哈时刻的基础速度为 " + b.world.ahaBase + "。实际速度为 " + Number(b.aha.speed().toFixed(3)) + "。" : "获得笑点时生成阿哈时刻，暂无可参演单位时施放要有笑声。"
+      },
+      name: "阿哈时刻在",
+      desc: "将阿哈时刻的基础速度从 80 提高至星神★阿哈的基础速度。出战时读出战实例，场外可选择仓库实例。",
+      setup: fn(b, owner) {
+        b.world.ahaBase = owner?.whiteSpeed ?? whiteSpeed("1511", b.cfg.ahaReserve?.gear or {})
+      }
+    }
+    data order = Infinity
+    data fields = {wish: ["愿力", 10]}
+    data state = {wish: 0}
+
+    hook setup(b, u) {
+      b.world.ascTier = u.rank >= 2 ? 2 : 1
+      b.world.ascRefund = tableParam(u, "29", b.world.ascTier, 0)
+      if traceEnabled(u, "盒中蕴藏的世界") { b.advance(u, 30) }
+      if u.rank >= 1 { wish(u, 5) }
+    }
+
+    hook modifyHit(b, u, {u: dealer, o, type}) {
+      if u == dealer and u.rank >= 4 and type == "欢愉" {
+        o.extraPoints = b.living().reduce(fn(sum, v) { return sum + (v != u ? v.state.good or 0 : 0) }, 0)
+      }
+    }
+
+    // @skill 29
+    hook modifiers(b, u, v, p) {
+      if u.rank >= 1 { p.amplify += 15 }
+      if u == v {
+        if traceEnabled(u, "盒中蕴藏的世界") { p.el += p.spd >= 150 ? 150 : p.spd >= 125 ? 120 : 0 }
+        if b.world.asc {
+          p.cr += tableParam(u, "29", b.world.ascTier, 2) * 100
+          p.ignore += tableParam(u, "29", b.world.ascTier, 1) * 100
+        }
+      }
+    }
+
+    // @skill 02 04 07 29 31
+    hook on(b, u, event, x) {
+      // 激活只补一次释放所需的资源；角色本身的形态限制仍然生效。
+      if event == "activateUltimate" and x.unit == u {
+        u.state.wish = Math.max(talentParam(u, 7), u.state.wish)
+        x.handled = true
+      }
+      let g = b.world
+      let s = u.state
+      let floor = u.rank >= 6 ? 0.2 : 0
+      let debt = traceEnabled(u, "阿哈正传")
+      if (debt or floor > 0) and (event == "boot" or event == "waveStart" or event == "phaseStart" or event == "enemyEnter") {
+        for e in x.enemies or b.targets() {
+          let carry = event == "phaseStart" and debt ? Math.min(tableParam(u, "31", 1, 2), x.carriedDebt or 0) : 0
+          applyDebt(e, Math.max(floor, carry))
+        }
+      }
+      if event == "damagedHP" and debt and (b.party.includes(x.unit) or b.party.includes(x.unit?.owner)) and x.taken > 0 {
+        let e = x.enemy
+        let before = e.debt or 0
+        applyDebt(e, (before + tableParam(u, "31", 1, 0) * x.taken) / e.base.hp)
+        x.debtAdded = e.debt - before
+      }
+      if event == "boot" and u.tech { performance(b, tableParam(u, "07", 1, 0)) }
+      if event == "turnStart" and not x.extra {
+        if x.unit == u and g.asc > 0 { g.asc -= 1 }
+        if x.unit.uid == s.envoy { wish(u, u.param("skill", "02", 5)) }
+      }
+      if (event == "healed" or event == "shield") and traceEnabled(u, "戏中人的异想国") and x.unit == u and not s.received and x.from != u and (b.party.includes(x.from) or b.party.includes(x.from?.owner)) {
+        s.received = true
+        wish(u, 1)
+        b.note("星神受到治疗或护盾 · 愿力 +1")
+      }
+      if event == "joy" and g.joy >= talentParam(u, 1) and not g.threshold {
+        g.threshold = true
+        b.enqueue(u, "天赋", "与祂共演，奇迹新篇", fn() {
+          wish(u, talentParam(u, 2))
+          for v in b.living() {
+            b.buff(v, "奇迹新篇", talentParam(u, 9), {cd: talentParam(u, 8) * 100}, u).teamAura = true
+          }
+        }, 12)
+      }
+    }
+
+    basic "点星，开幕！" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { return elHit(b, u, b.main(), u.param("basic", "01"), "开幕", {breakPower: 10}) })
+        b.sp(1)
+        wish(u)
+      }
+    }
+
+    skill "此乃令使，阿哈认证™" {
+      kind: "战技",
+      ready: fn(b, u) { return b.world.sp > 0 and b.first(u) },
+      run: fn(b, u) {
+        let v = b.first(u)
+        b.pay(u)
+        for a in b.party {
+          a.buffs = a.buffs.filter(fn(t) { return t.name != "欢愉令使" })
+        }
+        u.state.envoy = v.uid
+        b.buff(v, "欢愉令使", 9999, {el: u.param("skill", "02") * 100}, u)
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        wish(u)
+        b.enqueue(u, "追加攻击", "愚弄众神的玩笑", fn() {
+          b.strike(u, "追加攻击", fn() {
+            let ts = b.targets()
+            for e in ts {
+              elHit(b, u, e, u.param("skill", "02", 1), "星神追击", {breakPower: 10})
+            }
+            if traceEnabled(u, "愚弄众神的玩笑") and v.hp > 0 {
+              for e in ts {
+                elHit(b, v, e, 0.2, "令使附伤", {additional: true})
+              }
+            }
+          })
+          if traceEnabled(u, "愚弄众神的玩笑") {
+            b.sp(1)
+            b.note("令使附伤不另计攻击 · 战技点 +1")
+          }
+        }, 5)
+      }
+    }
+
+    ultimate "啊哈！宇宙笑点大爆炸" {
+      ready: fn(b, u) { return u.state.wish >= talentParam(u, 7) },
+      run: fn(b, u) {
+        u.state.wish -= u.param("ultimate", "03", 0)
+        b.world.asc = u.param("ultimate", "03", 5)
+        b.advance(b.aha, 100 * u.param("ultimate", "03", 4))
+        b.note("欢愉升格 · 持续 " + b.world.asc + " 个星神回合")
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            elHit(b, u, e, u.param("ultimate", "03", 1), "宇宙笑点大爆炸", {breakPower: 20})
+          }
+          repeat u.param("ultimate", "03", 2) as i {
+            if not (b.targets().length) { break }
+            elHit(b, u, b.pick(b.targets()), u.param("ultimate", "03", 3), "星神弹射", {breakPower: 5})
+          }
+        })
+        u.state.received = false
+        if u.rank >= 6 and not u.state.firstUltimate {
+          u.state.firstUltimate = true
+          b.advance(b.aha, 100)
+          b.joy(100)
+        }
+      }
+    }
+    data show = {
+      name: "满月，是神在的时间",
+      run: fn(b, u, n) {
+        b.strike(u, "欢愉技", fn() {
+          for t in b.targets() {
+            elHit(b, u, t, u.param("show", "20"), "满月", {points: n, breakPower: 10})
+          }
+          let pool = b.world.stageDamage
+          let ts = b.targets()
+          for t in ts {
+            b.deal(
+              u,
+              t,
+              u.param("show", "20", 1) * (u.rank >= 4 ? 1.25 : 1) / ts.length,
+              {type: "真实", label: "满月 · 全队非真实伤害结算", base: pool, additional: true, crit: false}
+            )
+          }
+        })
+        wish(u)
+      }
+    }
+  }
+}

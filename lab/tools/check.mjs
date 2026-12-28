@@ -14,10 +14,20 @@ function trial(lab,cfg,key){
 try{
  const {additions}=await import('../content.mjs')
  const target=process.argv[1]?.endsWith('check.mjs')?process.argv[2]:null
- const jobs=additions.filter(p=>!target||p.key===target)
- ok(jobs.length,'未找到生成文件 '+(target||'Content/'))
  const {create}=await import('../simulator.mjs')
+ const {nativeRoles}=await import('../sre/files.mjs')
  const lab=create(),all=lab.builtStages()
+ // The original roster predates per-role Content files. Both sources get
+ // the same rank, loadout and live action checks, exactly once per ID.
+ const jobs=additions.filter(p=>!target||p.key===target)
+ for(const id of Object.keys(nativeRoles)){
+   const key='role-'+id
+   if(target&&target!==key||jobs.some(job=>job.key===key))continue
+   const r=lab.roles.get(id)
+   ok(r&&r.sourceFile===nativeRoles[id],key+' 未从本地 SRE 装载')
+   jobs.push({key,id,profile:r,kit:r.kit,native:true})
+ }
+ ok(jobs.length,'未找到对应的内容或角色脚本 '+(target||'Content/'))
  const ids=new Set()
  for(const s of all){
    ok(!ids.has(s.stageId),'关卡重复 '+s.stageId)
@@ -29,12 +39,12 @@ try{
  }
  for(const job of jobs){
    const {key,id}=job
-   const src=JSON.parse(readFileSync(file('Sources/'+key+'.json'),'utf8'))
+   const src=job.native?{}:JSON.parse(readFileSync(file('Sources/'+key+'.json'),'utf8'))
    if(src.notes?.startsWith('WIP'))console.warn(key,src.notes)
    let summary=''
    if(job.profile){
      const r=lab.catalog[id]
-     ok(r&&r.gear&&r.maxRank===6&&lab.roles.get(id).kit===lab.kits[id],key+' 需要 Roles/'+id+'.js 绑定 importedProfiles')
+     ok(r&&r.gear&&r.maxRank===6&&lab.roles.get(id).kit===lab.kits[id],key+' 需要 sre/roster/'+id+'.sre 提供角色与配装')
      ok(r.name===job.profile.name&&r.path===job.profile.path&&r.element===job.profile.element,key+' 角色信息不匹配')
      ok(job.kit.ranks.length===6&&job.kit.white.every(n=>n>0),key+' 星魂或白值不全')
      const u=lab.defaultBuild(r)
@@ -58,8 +68,20 @@ try{
        cfg.team=[u,...cfg.team.filter(v=>v.id!==u.id).slice(0,3)]
        trial(lab,cfg,key)
      }
-     ok(existsSync(file('Effects/'+key+'.js'))||src.panelOnly===true,key+' 缺少被动脚本。纯面板光锥可标记 panelOnly')
+     ok(lab.sre.systems.includes('cone/'+id)||existsSync(file('Effects/'+key+'.js'))||src.panelOnly===true,key+' 缺少被动脚本。纯面板光锥可标记 panelOnly')
      summary=job.cone.name+' S1–S5'
+   }else if(job.relic){
+     const inner=+id>=300,slots=inner?[4,5]:[0,1,2,3]
+     for(const slot of slots)ok(job.relic.pieces[id+(slot+1)],key+' 缺少部件 '+slot)
+     ok(job.relic.params[2]&&(inner||job.relic.params[4]),key+' 套装效果数据缺失')
+     ok(lab.sre.systems.includes('relic/'+id)||src.panelOnly===true,key+' 缺少套装规则')
+     const r=Object.values(lab.catalog).find(x=>x.gear&&x.gear[inner?'inner':'outer']!==id)
+     const u=lab.swapGear(lab.defaultBuild(r),{...r.gear,[inner?'inner':'outer']:id})
+     ok(u.pieces.filter(p=>p?.set===id).length===slots.length,key+' 换装失败')
+     const cfg=lab.fresh()
+     cfg.team=[u,...cfg.team.filter(v=>v.id!==u.id).slice(0,3)]
+     trial(lab,cfg,key)
+     summary=job.relic.name+' '+slots.length+' 件'
    }else if(job.foe){
      if(job.binding)ok(lab.enemies.has(id),key+' 缺少 defineEnemy 脚本')
      const foe=lab.importedFoes.find(e=>e.monsterId===id)

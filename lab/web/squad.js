@@ -32,6 +32,9 @@ function teamModal(){
 function sqName(id){return id==='1224'?'三月七·巡猎':catalog[id].name.replace(' LV.999','')}
 function squadDraw(){
  const {team,slot,view}=squad
+ const head=$('#dialog .modalhead')
+ if(!head.querySelector('.sqGold'))head.querySelector('.end').insertAdjacentHTML('beforebegin','<span class="sqGold" title="仅统计所选队员和光锥，场外仓库技按试算结果另计"></span>')
+ head.querySelector('.sqGold').textContent=squadGold(team)
  const selected=view==='roles'
  $('#sqTop').innerHTML=Array.from({length:4},(_,i)=>{
    const u=team[i],active=selected&&slot===i?' isCurrent':''
@@ -100,7 +103,7 @@ function squadInstances(){
    list.map(({u,i})=>{
      const same=pos===slot&&(i===-1||list[0].i!==-1&&sameBuild(u,current))
      return btn('squadEquip:'+i,(swap?'换位并使用':'使用')+u.instance,'<b>'+esc(u.instance)+'</b><em>'+u.rank+' 魂</em>'+
-       '<small>'+esc(coneName(u))+(u.gear.super?' · 叠 '+u.gear.super:'')+'</small>'+
+       '<small>'+esc(coneName(u))+(u.gear.cone?' · 叠 '+u.gear.super:'')+'</small>'+
        '<small>速度 '+n(u.stats.spd,1)+'　暴击 '+n(u.stats.cr,1)+'%　暴伤 '+n(u.stats.cd,1)+'%</small>'+
        (same?icon('Check',17):icon('ArrowRight',16)),'sqBuild'+(same?' on':''))
    }).join('')

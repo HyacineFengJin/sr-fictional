@@ -1,0 +1,431 @@
+use Battle
+use Equipment
+use Relics
+
+// 单体装备规则。倍率由装备者 u.lc 在当前叠影取值。静态面板不在此重复计算。
+// 时序核对见 EquipmemtAbility.json 中相应 MEquip_<编号>_Main。
+library Foundations {
+  battle {
+    // 天倾
+    system "cone/20002" {
+      wearer: ["20002"],
+      hit: fn(b, {u, tag, family, s}) {
+        if family == "直伤" and (isBasicHit(tag) or ["战技", "强化战技"].includes(tag)) { s.dmg += u.lc[0] * 100 }
+      }
+    }
+
+    // 离弦
+    system "cone/20007" {
+      equipped: ["20007"], events: ["kill"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "20007" { b.buff(u, "离弦", u.lc[1], {atk: u.white.atk * u.lc[0]}) }
+      }
+    }
+
+    // 乐圮
+    system "cone/20009" {
+      wearer: ["20009"],
+      hit: fn(b, {u, e, s}) {
+        if hpFraction(e) > u.lc[0] { s.dmg += 100 * u.lc[1] }
+      }
+    }
+
+    // 戍御
+    system "cone/20010" {
+      equipped: ["20010"], events: ["ultimate"],
+      on: fn(b, event, {unit: u}) {
+        if u.gear.cone == "20010" { restoreGearHp(b, u, u, b.stat(u).hp * u.lc[0]) }
+      }
+    }
+
+    // 渊环。仅延后行动不会给敌人附加减速。
+    system "cone/20011" {
+      wearer: ["20011"],
+      hit: fn(b, {u, e, s}) {
+        if e.speed < e.base.spd or e.buffs.some(fn(t) { return t.mods.slow > 0 or t.mods.spd < 0 }) { s.dmg += 100 * u.lc[0] }
+      }
+    }
+
+    // 相抗
+    system "cone/20014" {
+      equipped: ["20014"], events: ["kill"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "20014" { b.buff(u, "相抗", u.lc[1], {spd: u.whiteSpeed * u.lc[0]}) }
+      }
+    }
+
+    // 俱殁
+    system "cone/20016" {
+      wearer: ["20016"],
+      finishStats: fn(b, u, p, mark) {
+        if u.hp < p.hp * u.lc[0] {
+          p.cr += 100 * u.lc[1]
+          mark?.("俱殁", u)
+        }
+      }
+    }
+
+    // 开疆
+    system "cone/20017" {
+      equipped: ["20017"], events: ["break"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "20017" { restoreGearHp(b, u, u, b.stat(u).hp * u.lc[0]) }
+      }
+    }
+
+    // 匿影。强化普攻仍属普攻，攻击中间插入其他技能不消耗等待状态。
+    system "cone/20018" {
+      equipped: ["20018"], events: ["moveEnd", "attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.cone != "20018" { stop }
+        if event == "moveEnd" and ["战技", "强化战技"].includes(x.move.kind) { u.eq.shadow = true }
+        if event == "attackEnd" and isBasicHit(x.tag) and u.eq.shadow {
+          u.eq.shadow = false
+          let e = b.pick([...x.enemies].filter(fn(v) { return b.targetable(v) }), "匿影")
+          if e {
+            b.deal(u, e, u.lc[0], {label: "匿影", additional: true})
+          }
+        }
+      }
+    }
+
+    // 调和
+    system "cone/20019" {
+      equipped: ["20019"],
+      ready: fn(b) {
+        for u in sameGear(b, "20019") {
+          for v in teamTargets(b) { b.buff(v, "调和", u.lc[1], {spd: u.lc[0]}, u) }
+        }
+      }
+    }
+
+    // 睿见
+    system "cone/20020" {
+      equipped: ["20020"], events: ["ultimate"],
+      on: fn(b, event, {unit: u}) {
+        if u.gear.cone == "20020" { b.buff(u, "睿见", u.lc[1], {atk: u.white.atk * u.lc[0]}) }
+      }
+    }
+
+    // 焚影
+    system "cone/20021" {
+      equipped: ["20021"], events: ["summon"],
+      on: fn(b, event, {unit: u, memo}) {
+        if u?.gear?.cone != "20021" or not memo or u.eq.firstSprite { stop }
+        u.eq.firstSprite = true
+        b.sp(u.lc[0], u)
+        b.energy(u, u.lc[1], false, "焚影")
+      }
+    }
+
+    // 溯忆。通过面板层处理忆师和独立取面板的忆灵，避免重复继承。
+    system "cone/20022" {
+      equipped: ["20022"], events: ["summon", "memoTurnStart", "memoDefeat", "memoLeave", "dismiss"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone != "20022" { stop }
+        u.eq.recall = event == "memoTurnStart" ? Math.min(u.lc[1], (u.eq.recall or 0) + 1) : 0
+      },
+      stats: fn(b, v, p, mark) {
+        let u = v.owner or v
+        if u?.gear?.cone == "20022" and u.memosprite?.active and u.eq.recall {
+          p.dmg += 100 * u.lc[0] * u.eq.recall
+          mark?.("缅怀", u, null, null, u.eq.recall)
+        }
+      }
+    }
+
+    // 晚安与睡颜
+    system "cone/21001" {
+      wearer: ["21001"],
+      hit: fn(b, {u, e, s}) { s.dmg += 100 * u.lc[0] * Math.min(u.lc[1], negativeCount(e)) }
+    }
+
+    // 记忆中的模样。单次行动回合内的多次攻击不刷新，回合结束后允许再次触发。
+    system "cone/21004" {
+      equipped: ["21004"], events: ["attackEnd", "turnEnd", "memoTurnEnd", "actionResolved"],
+      on: fn(b, event, {unit: u}) {
+        if event != "attackEnd" {
+          if event != "actionResolved" or b.foes.includes(u) {
+            for v in sameGear(b, "21004") { v.eq.lastMemTurn = null }
+          }
+          stop
+        }
+        if u?.gear?.cone == "21004" and u.eq.lastMemTurn != b.turnIndex {
+          u.eq.lastMemTurn = b.turnIndex
+          b.energy(u, u.lc[1], false, "记忆中的模样")
+        }
+      }
+    }
+
+    // 鼹鼠党欢迎你
+    system "cone/21005" {
+      equipped: ["21005"], events: ["attackEnd"],
+      on: fn(b, event, {unit: u, tag, enemies}) {
+        if u?.gear?.cone != "21005" or not enemies.size { stop }
+        let type = isBasicHit(tag) ? "普攻" : tag == "强化战技" ? "战技" : tag
+        if not ["普攻", "战技", "终结技"].includes(type) { stop }
+        if not u.eq.moles { u.eq.moles = bag() }
+        if u.eq.moles.has(type) { stop }
+        u.eq.moles.add(type)
+        countGrant(b, u, "淘气值", 9999, "atk", u.white.atk * u.lc[0], 3)
+      }
+    }
+
+    // 朗道的选择
+    system "cone/21009" {
+      equipped: ["21009"], events: ["beforeHurt"],
+      stats: fn(b, u, p, mark) {
+        if u.gear.cone == "21009" {
+          p.aggro += 100 * u.lc[0]
+          mark?.("朗道的选择", u)
+        }
+      },
+      on: fn(b, event, x) {
+        if x.unit?.gear?.cone == "21009" { x.amount *= 1 - x.unit.lc[1] }
+      }
+    }
+
+    // 论剑。OnBeforeHit 换目标先移除旧增益，OnAfterHit 才叠层。
+    system "cone/21010" {
+      equipped: ["21010"], events: ["damage"],
+      stats: fn(b, u, p, mark) {
+        if u.gear.cone == "21010" and u.eq?.sword {
+          p.dmg += u.eq.sword * u.lc[0] * 100
+          mark?.("论剑", u, null, null, u.eq.sword)
+        }
+      },
+      hit: fn(b, {u, e, s, attack, o}) {
+        if u.gear.cone != "21010" or attack?.unit != u or o.additional { stop }
+        if u.eq.swordTarget != e.uid {
+          // 换目标时本段已读取原面板，按 OnBeforeHit 扣回旧层数。
+          s.dmg -= (u.eq.sword or 0) * u.lc[0] * 100
+          u.eq.swordTarget = e.uid
+          u.eq.sword = 0
+        }
+      },
+      on: fn(b, event, {unit: u, enemy: e, hit}) {
+        if u?.gear?.cone == "21010" and hit.attack and u.eq.swordTarget == e.uid {
+          u.eq.sword = Math.min(u.lc[1], (u.eq.sword or 0) + 1)
+        }
+      }
+    }
+
+    // 与行星相会。按本段属性判定，伤害类别仍按对应公式处理。
+    system "cone/21011" {
+      equipped: ["21011"],
+      stats: fn(b, u, p, mark, holders) {
+        for v in holders {
+          if v.hp > 0 {
+            p[v.element] = (p[v.element] or 0) + 100 * v.lc[0]
+            mark?.("与行星相会", v)
+          }
+        }
+      }
+    }
+
+    // 秘密誓心
+    system "cone/21012" {
+      wearer: ["21012"],
+      hit: fn(b, {u, e, s}) {
+        if hpFraction(e) >= u.hp / s.hp { s.dmg += 100 * u.lc[1] }
+      }
+    }
+
+    // 此时恰好。转化时排除已被转化的效果抵抗，结果不进行二次转化。
+    system "cone/21014" {
+      wearer: ["21014"],
+      sharedStats: fn(b, u, p, mark) {
+        p.healing += Math.min(100 * u.lc[2], b.stat(u, true).effectRes * u.lc[1])
+        mark?.("此时恰好", u)
+      }
+    }
+
+    // 宇宙市场趋势
+    system "cone/21016" {
+      equipped: ["21016"], events: ["hurt"],
+      on: fn(b, event, {unit: u, from}) {
+        if u?.gear?.cone != "21016" or not from or not b.foes.includes(from) or not b.targetable(from) { stop }
+        if statusLands(b, u, from, u.lc[1], "宇宙市场趋势") {
+          applyDot(b, u, from, "宇宙市场趋势 · 灼烧", u.lc[3], {kind: "灼烧", element: "火", multiplier: u.lc[2], baseStat: "def"})
+        }
+      }
+    }
+
+    // 点个关注吧！
+    system "cone/21017" {
+      wearer: ["21017"],
+      hit: fn(b, {u, tag, s, attack, direct}) {
+        let kind = attack?.originKind or tag
+        if direct and (isBasicHit(kind) or ["战技", "强化战技"].includes(kind)) {
+          s.dmg += 100 * (u.lc[0] + (u.maxEnergy > 0 and u.energy >= u.maxEnergy ? u.lc[1] : 0))
+        }
+      }
+    }
+
+    // 在蓝天下
+    system "cone/21019" {
+      equipped: ["21019"], events: ["kill"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "21019" { b.buff(u, "在蓝天下", u.lc[2], {cr: u.lc[1] * 100}) }
+      }
+    }
+
+    // 等价交换。按可用队员现有能量池判定，零上限特殊资源不参与抽取。
+    system "cone/21021" {
+      equipped: ["21021"], events: ["turnStart"],
+      on: fn(b, event, {unit: u, extra}) {
+        if extra or u?.gear?.cone != "21021" { stop }
+        let target = b.pick(b.available().filter(fn(v) { return v != u and v.energy < v.maxEnergy * u.lc[0] }), "等价交换")
+        if target { b.energy(target, u.lc[1], false, "等价交换") }
+      }
+    }
+
+    // 延长记号
+    system "cone/21022" {
+      wearer: ["21022"],
+      hit: fn(b, {u, e, s}) {
+        if dotPresent(e, ["触电", "风化"]) { s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 我们是地火。先独立保留每位队员的剩余回合，减伤按受击者判定。
+    system "cone/21023" {
+      equipped: ["21023"], events: ["beforeHurt", "beforeMemoHurt", "turnStart", "memoTurnStart"],
+      ready: fn(b) {
+        for u in sameGear(b, "21023") {
+          for v in teamTargets(b) {
+            b.buff(v, "我们是地火", u.lc[2], {wildfireReduction: u.lc[1] * 100}, u)
+            restoreGearHp(b, u, v, (b.stat(v).hp - v.hp) * u.lc[0])
+          }
+        }
+      },
+      on: fn(b, event, x) {
+        // ModifierPhase1End：在每位受益者的回合开始阶段计时，避免回合结束重复扣时。
+        if event == "turnStart" or event == "memoTurnStart" {
+          if x.extra { stop }
+          let v = x.memo or x.unit
+          for f in v.buffs {
+            if f.mods.wildfireReduction and f.born != v.turn {
+              f.born = v.turn
+              f.turns -= 1
+            }
+          }
+          v.buffs = v.buffs.filter(fn(f) { return not f.mods.wildfireReduction or f.turns > 0 })
+          stop
+        }
+        for f in x.unit.buffs {
+          if f.mods.wildfireReduction { x.amount *= 1 - f.mods.wildfireReduction / 100 }
+        }
+      }
+    }
+
+    // 春水初生。护盾全部吸收时没有受到伤害。
+    system "cone/21024" {
+      equipped: ["21024"], events: ["hurt", "turnEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.cone != "21024" { stop }
+        if event == "hurt" and x.loss > 0 { u.eq.springLost = true }
+        if event == "turnEnd" and not x.extra { u.eq.springLost = false }
+      },
+      stats: fn(b, u, p, mark) {
+        if u.gear.cone == "21024" and not u.eq?.springLost {
+          p.spd += u.whiteSpeed * u.lc[0]
+          p.dmg += u.lc[1] * 100
+          mark?.("春水初生", u)
+        }
+      }
+    }
+
+    // 汪！散步时间！
+    system "cone/21026" {
+      wearer: ["21026"],
+      hit: fn(b, {u, e, s}) {
+        if dotPresent(e, ["灼烧", "裂伤"]) { s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+
+    // 暖夜不会漫长
+    system "cone/21028" {
+      equipped: ["21028"], events: ["moveEnd"],
+      on: fn(b, event, {unit: u, move}) {
+        if u?.gear?.cone != "21028" or not (isBasicHit(move.kind) or ["战技", "强化战技"].includes(move.kind)) { stop }
+        for v in teamTargets(b) { restoreGearHp(b, u, v, b.stat(v).hp * u.lc[1]) }
+      }
+    }
+
+    // 后会有期
+    system "cone/21029" {
+      equipped: ["21029"], events: ["attackEnd"],
+      on: fn(b, event, {unit: u, tag, enemies}) {
+        if u?.gear?.cone != "21029" or not (isBasicHit(tag) or ["战技", "强化战技"].includes(tag)) { stop }
+        let e = b.pick([...enemies].filter(fn(v) { return b.targetable(v) }), "后会有期")
+        if e { b.deal(u, e, u.lc[0], {additional: true, label: "后会有期"}) }
+      }
+    }
+
+    // 这就是我啦！只在本次终结技每个目标的首段加入固定基础伤害。
+    system "cone/21030" {
+      equipped: ["21030"], events: ["ultimate", "ultimateEnd"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "21030" { u.eq.thisIsMe = event == "ultimate" ? bag() : null }
+      },
+      hit: fn(b, {u, e, n, o, s, attack, family, tag}) {
+        if tag != "终结技" or not u.eq?.thisIsMe or attack?.unit != u or o.additional or family != "直伤" or n <= 0 { stop }
+        if u.eq.thisIsMe.has(e.uid) { stop }
+        u.eq.thisIsMe.add(e.uid)
+        o.base = (o.base ?? s.atk) + s.def * u.lc[1] / n
+      }
+    }
+
+
+    // 重返幽冥。暴击均值模式用同一命中的暴击样本决定是否尝试驱散。
+    system "cone/21031" {
+      equipped: ["21031"], events: ["damage"],
+      on: fn(b, event, {unit: u, enemy: e, hit, attack}) {
+        if u?.gear?.cone != "21031" or not hit.attack or attack?.dispelled { stop }
+        if not hit.crit and not (b.cfg.meanCrit and hit.roll != null and hit.roll * 100 < hit.cr) { stop }
+        if b.random("重返幽冥") >= u.lc[1] { stop }
+        attack.dispelled = true
+        let old = e.buffs.filter(fn(f) { return f.beneficial and not f.undispellable and f.dispellable != false }).at(-1)
+        if old { e.buffs = e.buffs.filter(fn(f) { return f != old }) }
+      }
+    }
+
+    fn moonChoice(b, u) {
+      u.eq.moon = b.pick(["atk", "cd", "err"].filter(fn(k) { return k != u.eq.moon }), "镂月裁云之意")
+    }
+
+    // 镂月裁云之意。同类效果取最大的一份，分别保留每个装备者的抽取历史。
+    system "cone/21032" {
+      equipped: ["21032"], events: ["turnStart"],
+      ready: fn(b) { for v in sameGear(b, "21032") { moonChoice(b, v) } },
+      on: fn(b, event, {unit: u, extra}) {
+        if not extra and u?.gear?.cone == "21032" { moonChoice(b, u) }
+      },
+      stats: fn(b, u, p, mark, holders) {
+        let best = {atk: 0, cd: 0, err: 0}
+        for v in holders {
+          if v.hp <= 0 or not v.eq?.moon { continue }
+          let k = v.eq.moon
+          let value = v.lc[k == "atk" ? 0 : k == "cd" ? 1 : 2]
+          best[k] = Math.max(best[k], value)
+          mark?.("镂月裁云之意 · " + (k == "atk" ? "攻击" : k == "cd" ? "暴伤" : "充能"), v)
+        }
+        p.atk += best.atk * (u.white?.atk or 0)
+        p.cd += best.cd * 100
+        p.err += best.err * 100
+      }
+    }
+
+    // 无处可逃
+    system "cone/21033" {
+      equipped: ["21033"], events: ["kill"],
+      on: fn(b, event, {unit: u}) {
+        if u?.gear?.cone == "21033" { restoreGearHp(b, u, u, b.stat(u).atk * u.lc[1]) }
+      }
+    }
+  }
+}

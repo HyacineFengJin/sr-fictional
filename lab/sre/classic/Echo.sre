@@ -1,0 +1,67 @@
+// 旧演算的单人示例。保留 echo 编号，便于重放原行动轴。
+// 回响层数在发动追击前记录。期间即使施放终结技，已排队的追击仍使用记录值。
+role Echo "echo" {
+  name "回响观测员"
+  path "实验"
+  element "风"
+  energy 100 start 50
+  stats {hp: 3200, atk: 2700, def: 1200, spd: 146, cr: 60, cd: 125}
+
+  battle {
+    data rank = 0
+    data maxRank = 2
+    data traces = {basic: 6, skill: 10, ultimate: 10}
+    data state = {layers: 0}
+    data fields = {layers: ["回响层数", 4]}
+
+    basic "轻叩" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), 40% + 10% * u.traces.basic, {label: "轻叩", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "共鸣" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          b.deal(u, b.main(), 50% + u.traces.skill * 10%, {label: "共鸣", breakPower: 20})
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if event != "attackEnd" or x.unit != u { stop }
+      if not ["普攻", "战技"].includes(x.tag) { stop }
+      let count = Math.min(4, u.state.layers + 1)
+      u.state.layers = count
+      b.enqueue(u, "追加攻击", "余响 × " + count, fn() {
+        let scale = (u.rank >= 1 ? 40% : 25%) * count
+        b.strike(u, "追加攻击", fn() {
+          b.deal(u, b.main(), scale, {label: "余响", breakPower: 5})
+        })
+        b.note("脚本读取层数 " + count + "，本次倍率 " + scale)
+      }, 5)
+    }
+
+    ultimate "回声过载" {
+      run: fn(b, u) {
+        let scale = u.traces.ultimate * 10% + u.state.layers * 80%
+        u.state.layers = 0
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, scale, {label: "过载", breakPower: 20})
+          }
+        })
+        b.advance(u, u.rank >= 2 ? 100 : 50)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

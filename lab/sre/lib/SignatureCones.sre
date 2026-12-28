@@ -1,0 +1,532 @@
+use Battle
+use Relics
+
+// Nanoka 4.7.55，叠影倍率均取装备者的 u.lc，常驻面板由装备表计入。
+library SignatureCones {
+  battle {
+    fn wears(u, id) { return u?.gear?.cone == id }
+    fn regular(tag) { return ["普攻", "强化普攻", "战技", "强化战技", "终结技"].includes(tag) }
+    fn basicTag(tag) { return ["普攻", "强化普攻"].includes(tag) }
+    fn skillTag(tag) { return ["战技", "强化战技"].includes(tag) }
+    fn ownDot(e, u) { return e.buffs.some(fn(f) { return f.by == u.uid and f.dot }) }
+    fn liveHits(b, x) { return [...x.enemies].filter(fn(e) { return b.targetable(e) }) }
+
+    // 银河铁道之夜
+    system "cone/23000" {
+      equipped: ["23000"],
+      events: ["weaknessBroken"],
+      stats: fn(b, u, p) {
+        if wears(u, "23000") { p.atk += u.white.atk * u.lc[1] * Math.min(5, b.targets().length) }
+      },
+      on: fn(b, event, x) {
+        for u in b.living() {
+          if wears(u, "23000") { b.buff(u, "银河铁道之夜", 1, {dmg: u.lc[0] * 100}, u) }
+        }
+      }
+    }
+
+    // 无可取代的东西
+    system "cone/23002" {
+      equipped: ["23002"],
+      events: ["hurt", "kill"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23002") or u.hp <= 0 or u.eq.claraTurn == u.turn { stop }
+        u.eq.claraTurn = u.turn
+        let p = b.stat(u)
+        b.heal(u, p.atk * u.lc[1] * (1 + p.healing / 100), u)
+        b.buff(u, "无可取代的东西", 1, {dmg: u.lc[2] * 100}, u)
+      }
+    }
+
+    // 以世界之名。战技内的状态命中读取同一面板。
+    system "cone/23004" {
+      equipped: ["23004"],
+      events: ["attackStart", "attackEnd"],
+      on: fn(b, event, x) {
+        if wears(x.unit, "23004") and skillTag(x.tag) { x.unit.eq.worldSkill = event == "attackStart" }
+      },
+      stats: fn(b, u, p) {
+        if wears(u, "23004") and u.eq.worldSkill {
+          p.ehr += u.lc[1] * 100
+          p.atk += u.white.atk * u.lc[2]
+        }
+      },
+      hit: fn(b, {u, e, s}) {
+        if wears(u, "23004") and negativeCount(e) { s.dmg += u.lc[0] * 100 }
+      }
+    }
+
+    // 只需等待
+    system "cone/23006" {
+      equipped: ["23006"],
+      events: ["damage", "attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23006") { stop }
+        if event == "attackEnd" {
+          if x.enemies.size {
+            let n = Math.min(u.lc[3], (effectFrom(u, "只需等待", u)?.count or 0) + 1)
+            b.buff(u, "只需等待", 999, {spd: n * u.white.spd * u.lc[2]}, u).count = n
+          }
+        } else if x.hit.attack and not hasEffectFrom(x.enemy, "游丝") and statusLands(b, u, x.enemy, 1, "游丝") {
+          applyDot(b, u, x.enemy, "游丝", u.lc[4], {kind: "触电", element: "雷", multiplier: u.lc[0]})
+        }
+      }
+    }
+
+    // 雨一直下
+    system "cone/23007" {
+      equipped: ["23007"],
+      events: ["attackEnd"],
+      hit: fn(b, {u, e, s}) {
+        if wears(u, "23007") and negativeCount(e) >= u.lc[3] { s.cr += 100 * u.lc[2] }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23007") or not regular(x.tag) { stop }
+        let e = b.pick(liveHits(b, x).filter(fn(v) { return not hasEffectFrom(v, "以太编码") }), "以太编码")
+        if e and statusLands(b, u, e, u.lc[1], "以太编码") {
+          applyDebuff(b, u, e, "以太编码", 1, {vul: u.lc[4] * 100})
+        }
+      }
+    }
+
+    // 到不了的彼岸
+    system "cone/23009" {
+      equipped: ["23009"],
+      events: ["hurt", "hpLoss", "attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23009") or event == "hpLoss" and x.from != u { stop }
+        if event != "attackEnd" or x.enemies.size { u.state.shore = event != "attackEnd" }
+      },
+      stats: fn(b, u, p) {
+        if wears(u, "23009") and u.state.shore { p.dmg += u.lc[2] * 100 }
+      }
+    }
+
+    // 拂晓之前。梦身在追击开始时消耗，同一攻击内全段生效。
+    system "cone/23010" {
+      equipped: ["23010"],
+      events: ["attackStart", "attackEnd", "moveEnd", "ultimateEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23010") { stop }
+        if event == "attackStart" and b.isFollow(x.tag or "") and u.state.dream {
+          x.beforeDawn = true
+          u.state.dream = false
+        }
+        if event == "ultimateEnd" or event == "moveEnd" and skillTag(x.move.kind) or event == "attackEnd" and (skillTag(x.tag) or x.tag == "终结技") {
+          u.state.dream = true
+        }
+      },
+      hit: fn(b, {u, tag, attack, s}) {
+        if not wears(u, "23010") { stop }
+        if skillTag(tag) or tag == "终结技" { s.dmg += u.lc[1] * 100 }
+        if attack?.beforeDawn and b.isFollow(tag or "") { s.dmg += u.lc[2] * 100 }
+      }
+    }
+
+    // 她已闭上双眼
+    system "cone/23011" {
+      equipped: ["23011"],
+      events: ["boot", "waveStart", "hurt", "hpLoss"],
+      on: fn(b, event, x) {
+        if event == "boot" or event == "waveStart" {
+          for u in b.living() {
+            if not wears(u, "23011") { continue }
+            for v in fieldTargets(b) {
+              let gap = b.stat(v).hp - v.hp
+              if gap > 0 { b.heal(v, gap * u.lc[2] * (1 + b.stat(u).healing / 100), u) }
+            }
+          }
+        } else if x.loss > 0 and wears(x.unit, "23011") {
+          let u = x.unit
+          for v in teamTargets(b) { b.buff(v, "她已闭上双眼", u.lc[4], {dmg: u.lc[1] * 100}, u) }
+        }
+      }
+    }
+
+    // 如泥酣眠。均值模式仍沿用每段暴击抽样，不重复消耗随机数，不改变伤害均值算法。
+    system "cone/23012" {
+      equipped: ["23012"],
+      events: ["damage"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        let h = x.hit
+        if not wears(u, "23012") or h.crit or h.roll == null or h.roll * 100 < h.cr or h.type != "直伤" { stop }
+        let kind = h.attack and x.attack?.originKind or h.tag
+        if not (basicTag(kind) or skillTag(kind)) { stop }
+        if u.turn < (u.eq.sleepReady or 0) { stop }
+        u.eq.sleepReady = u.turn + u.lc[3]
+        b.buff(u, "如泥酣眠", u.lc[2], {cr: u.lc[1] * 100}, u)
+      }
+    }
+
+    // 时节不居。OnPhase1 恢复结算资格，清零只发生在实际结算时。WIP · 开局允许首次攻击结算，累计含溢出治疗量。
+    system "cone/23013" {
+      equipped: ["23013"],
+      events: ["turnStart", "healed", "memoHeal", "attackEnd"],
+      on: fn(b, event, x) {
+        if event == "turnStart" {
+          if not x.extra and wears(x.unit, "23013") { x.unit.eq.seasonSpent = false }
+          stop
+        }
+        if event != "attackEnd" {
+          if wears(x.from, "23013") and x.raw > 0 and b.party.includes(x.unit) {
+            x.from.state.seasonHeal = (x.from.state.seasonHeal or 0) + x.raw
+          }
+          stop
+        }
+        if not b.party.includes(x.unit.owner or x.unit) { stop }
+        for u in b.living() {
+          if not wears(u, "23013") or not u.state.seasonHeal or u.eq.seasonSpent { continue }
+          let e = b.pick(liveHits(b, x), "时节不居")
+          if e {
+            let n = u.state.seasonHeal
+            u.state.seasonHeal = 0
+            u.eq.seasonSpent = true
+            b.deal(u, e, u.lc[2], {base: n, label: "时节不居", additional: true, crit: false, type: "真实"})
+          }
+        }
+      }
+    }
+
+    // 此身为剑
+    system "cone/23014" {
+      equipped: ["23014"],
+      events: ["hurt", "hpLoss", "memoHurt", "memoLoss", "attackStart"],
+      on: fn(b, event, x) {
+        if event == "attackStart" {
+          if wears(x.unit, "23014") {
+            x.eclipse = x.unit.state.eclipse or 0
+            x.unit.state.eclipse = 0
+          }
+          stop
+        }
+        if event == "memoLoss" and x.from and b.foes.includes(x.from) { stop }
+        for u in b.living() {
+          if wears(u, "23014") and (x.memo or x.unit) != u {
+            u.state.eclipse = Math.min(u.lc[1], (u.state.eclipse or 0) + 1)
+          }
+        }
+      },
+      hit: fn(b, {u, s, p, attack, direct}) {
+        if not wears(u, "23014") or not attack?.eclipse or not direct { stop }
+        s.dmg += attack.eclipse * u.lc[2] * 100
+        if attack.eclipse >= u.lc[1] { p.ignore += u.lc[3] * 100 }
+      }
+    }
+
+    // 比阳光更明亮的
+    system "cone/23015" {
+      equipped: ["23015"],
+      events: ["attackStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23015") or not basicTag(x.tag) { stop }
+        let n = Math.min(u.lc[2], (effectFrom(u, "龙吟", u)?.count or 0) + 1)
+        b.buff(u, "龙吟", u.lc[1], {atk: u.white.atk * n * u.lc[3], err: n * u.lc[4] * 100}, u).count = n
+      }
+    }
+
+    // 烦恼着，幸福着
+    system "cone/23016" {
+      equipped: ["23016"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23016") or not b.isFollow(x.tag or "") { stop }
+        for e in liveHits(b, x) {
+          let n = Math.min(u.lc[3], (effectFrom(e, "温驯", u)?.count or 0) + 1)
+          applyDebuff(b, u, e, "温驯", 999, {tameCd: u.lc[2] * n * 100}).count = n
+        }
+      },
+      hit: fn(b, {u, e, s, tag}) {
+        if wears(u, "23016") and b.isFollow(tag or "") { s.dmg += u.lc[1] * 100 }
+        for f in e.buffs { if f.mods.tameCd { s.cd += f.mods.tameCd } }
+      }
+    }
+
+    // 纯粹思维的洗礼
+    system "cone/23020" {
+      equipped: ["23020"],
+      events: ["attackStart"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if wears(u, "23020") and x.tag == "终结技" { b.buff(u, "论辩", u.lc[5], {dmg: u.lc[3] * 100}, u) }
+      },
+      hit: fn(b, {u, e, s, p, tag}) {
+        if not wears(u, "23020") { stop }
+        s.cd += Math.min(u.lc[2], negativeCount(e)) * u.lc[1] * 100
+        if b.isFollow(tag or "") and hasEffectFrom(u, "论辩", u) { p.ignore += u.lc[4] * 100 }
+      }
+    }
+
+    // 重塑时光之忆。每种持续伤害整场战斗只提供一层。
+    system "cone/23022" {
+      equipped: ["23022"],
+      events: ["damage"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23022") { stop }
+        if not u.prophecy { u.prophecy = bag() }
+        for f in x.enemy.buffs {
+          if f.allDots { for kind in ["风化", "灼烧", "触电", "裂伤"] { u.prophecy.add(kind) } }
+          if ["风化", "灼烧", "触电", "裂伤"].includes(f.dot?.kind) { u.prophecy.add(f.dot.kind) }
+        }
+        u.state.prophecy = Math.min(u.lc[3], u.prophecy.size)
+      },
+      stats: fn(b, u, p) {
+        if wears(u, "23022") { p.atk += (u.state.prophecy or 0) * u.lc[1] * u.white.atk }
+      },
+      hit: fn(b, {u, p, tag}) {
+        if wears(u, "23022") and tag == "持续伤害" { p.ignore += (u.state.prophecy or 0) * u.lc[2] * 100 }
+      }
+    }
+
+    // 命运从未公平
+    system "cone/23023" {
+      equipped: ["23023"],
+      events: ["shield"],
+      on: fn(b, event, x) {
+        let u = x.from
+        if wears(u, "23023") { b.buff(u, "命运从未公平", u.lc[2], {cd: u.lc[1] * 100}, u) }
+      },
+      hit: fn(b, {u, e, tag, direct}) {
+        if wears(u, "23023") and direct and b.isFollow(tag or "") and statusLands(b, u, e, u.lc[3], "命运从未公平") {
+          applyDebuff(b, u, e, "命运从未公平", u.lc[5], {vul: u.lc[4] * 100})
+        }
+      }
+    }
+
+    // 行于流逝的岸。每名受击目标每次攻击只获得一次泡影。
+    system "cone/23024" {
+      equipped: ["23024"],
+      hit: fn(b, {u, e, tag, s, direct, attack}) {
+        if not wears(u, "23024") { stop }
+        if direct and attack and not attack.enemies.has(e) { applyDebuff(b, u, e, "泡影", 1, {}) }
+        if hasEffectFrom(e, "泡影", u) { s.dmg += 100 * (u.lc[1] + (tag == "终结技" ? u.lc[2] : 0)) }
+      }
+    }
+
+    // 夜色流光溢彩。华彩的全队加成跟随装备者计时。
+    system "cone/23026" {
+      equipped: ["23026"],
+      events: ["attackStart", "ultimate"],
+      on: fn(b, event, x) {
+        if event == "ultimate" {
+          let u = x.unit
+          if wears(u, "23026") {
+            u.state.song = 0
+            b.buff(u, "华彩", u.lc[4], {atk: u.white.atk * u.lc[3]}, u)
+          }
+        } else if b.party.includes(x.unit) {
+          for u in b.living() {
+            if wears(u, "23026") { u.state.song = Math.min(u.lc[1], (u.state.song or 0) + 1) }
+          }
+        }
+      },
+      stats: fn(b, v, p) {
+        for u in b.living() {
+          if not wears(u, "23026") { continue }
+          if v == u { p.err += (u.state.song or 0) * u.lc[0] * 100 }
+          if hasEffectFrom(u, "华彩", u) { p.dmg += u.lc[2] * 100 }
+        }
+      }
+    }
+
+    // 驶向第二次生命
+    system "cone/23027" {
+      equipped: ["23027"],
+      finishStats: fn(b, u, p) {
+        if wears(u, "23027") and p.be >= 100 * u.lc[1] { p.spd += u.white.spd * u.lc[3] }
+      },
+      hit: fn(b, {u, type, p}) {
+        if wears(u, "23027") and ["击破", "超击破"].includes(type) { p.ignore += 100 * u.lc[2] }
+      }
+    }
+
+    // 偏偏希望无价
+    system "cone/23028" {
+      equipped: ["23028"],
+      events: ["boot", "attackEnd"],
+      on: fn(b, event, x) {
+        for u in b.living() {
+          if wears(u, "23028") and (event == "boot" or x.unit == u and basicTag(x.tag)) {
+            b.buff(u, "偏偏希望无价", u.lc[6], {}, u)
+          }
+        }
+      },
+      hit: fn(b, {u, tag, s, p}) {
+        if not wears(u, "23028") { stop }
+        if b.isFollow(tag or "") {
+          let n = Math.max(0, Math.floor((s.cd - u.lc[1] * 100) / (100 * u.lc[2])))
+          s.dmg += Math.min(u.lc[4], n) * u.lc[3] * 100
+        }
+        if (b.isFollow(tag or "") or tag == "终结技") and hasEffectFrom(u, "偏偏希望无价", u) { p.ignore += u.lc[5] * 100 }
+      }
+    }
+
+    // 那无数个春天
+    system "cone/23029" {
+      equipped: ["23029"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23029") or not regular(x.tag) { stop }
+        for e in liveHits(b, x) {
+          if hasEffectFrom(e, "穷寇", u) { continue }
+          if statusLands(b, u, e, u.lc[1], "卸甲") { applyDebuff(b, u, e, "卸甲", u.lc[3], {vul: u.lc[2] * 100}) }
+          let old = effectFrom(e, "卸甲", u)
+          if old and ownDot(e, u) and statusLands(b, u, e, u.lc[4], "穷寇") {
+            e.buffs = e.buffs.filter(fn(f) { return f != old })
+            applyDebuff(b, u, e, "穷寇", u.lc[3], {vul: (u.lc[2] + u.lc[5]) * 100})
+          }
+        }
+      }
+    }
+
+    // 落日时起舞
+    system "cone/23030" {
+      equipped: ["23030"],
+      events: ["ultimateEnd"],
+      stats: fn(b, u, p) {
+        if wears(u, "23030") { p.aggro += u.lc[3] * 100 }
+      },
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23030") { stop }
+        let n = Math.min(u.lc[1], (effectFrom(u, "火舞", u)?.count or 0) + 1)
+        b.buff(u, "火舞", 2, {}, u).count = n
+      },
+      hit: fn(b, {u, tag, s}) {
+        if wears(u, "23030") and b.isFollow(tag or "") { s.dmg += (effectFrom(u, "火舞", u)?.count or 0) * u.lc[2] * 100 }
+      }
+    }
+
+    // 我将，巡征追猎
+    system "cone/23031" {
+      equipped: ["23031"],
+      events: ["attackStart", "turnEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23031") { stop }
+        let n = u.state.radiance or 0
+        if event == "turnEnd" { u.state.radiance = Math.max(0, n - 1) }
+        else if b.isFollow(x.tag or "") { u.state.radiance = Math.min(u.lc[2], n + 1) }
+      },
+      hit: fn(b, {u, tag, p}) {
+        if wears(u, "23031") and tag == "终结技" { p.ignore += (u.state.radiance or 0) * u.lc[1] * 100 }
+      }
+    }
+
+    // 忍法帖•缭乱破魔
+    system "cone/23033" {
+      equipped: ["23033"],
+      events: ["boot", "ultimateEnd", "attackEnd"],
+      on: fn(b, event, x) {
+        if event == "boot" {
+          for v in b.living() {
+            if wears(v, "23033") { b.energy(v, v.lc[1], false, "忍法帖•缭乱破魔") }
+          }
+          stop
+        }
+        let u = x.unit
+        if not wears(u, "23033") { stop }
+        if event == "ultimateEnd" { u.state.raiton = 2 }
+        else if basicTag(x.tag) and u.state.raiton {
+          u.state.raiton -= 1
+          if not u.state.raiton { b.advance(u, u.lc[2] * 100, u) }
+        }
+      }
+    }
+
+    // 回到大地的飞行
+    system "cone/23034" {
+      equipped: ["23034"],
+      events: ["targetAlly"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        let v = x.target
+        if not wears(u, "23034") or x.group or not b.party.includes(v) or not (skillTag(x.kind) or x.kind == "终结技") { stop }
+        b.energy(u, u.lc[0], false, "回到大地的飞行")
+        let n = Math.min(u.lc[3], (effectFrom(v, "圣咏", u)?.count or 0) + 1)
+        b.buff(v, "圣咏", u.lc[2], {dmg: n * u.lc[1] * 100}, u).count = n
+        u.state.hymn = (u.state.hymn or 0) + 1
+        if u.state.hymn >= u.lc[4] {
+          u.state.hymn = 0
+          b.sp(1, u)
+        }
+      }
+    }
+
+    // 金血铭刻的时代
+    system "cone/23048" {
+      equipped: ["23048"],
+      events: ["attackEnd", "targetAlly"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "23048") { stop }
+        if event == "attackEnd" and x.tag == "终结技" and x.enemies.size { b.sp(u.lc[1], u) }
+        if event == "targetAlly" and skillTag(x.kind) and not x.group and b.party.includes(x.target) {
+          b.buff(x.target, "金血铭刻的时代", u.lc[4], {goldSkill: u.lc[3] * 100}, u)
+        }
+      },
+      hit: fn(b, {tag, s}) {
+        if skillTag(tag) { s.dmg += s.goldSkill or 0 }
+      }
+    }
+
+    // 记忆的质料。其他来源新授盾时引擎会解除旧盾计时标记。
+    system "cone/24002" {
+      equipped: ["24002"],
+      events: ["beforeHurt", "hurt"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "24002") { stop }
+        if event == "beforeHurt" {
+          if u.shield > 0 { x.amount *= 1 - u.lc[4] }
+        } else if u.hp > 0 and not u.shield and u.turn >= (u.eq.memoryReady or 0) {
+          u.eq.memoryReady = u.turn + u.lc[3]
+          u.shield = b.stat(u).hp * u.lc[1] * (1 + b.stat(u).shieldBonus / 100)
+          let effect = b.buff(u, "记忆的质料", u.lc[2], {}, u)
+          effect.srShield = true
+          b.emit("shield", {unit: u, from: u, effect: effect})
+        }
+      }
+    }
+
+    // 孤独的疗愈
+    system "cone/24003" {
+      equipped: ["24003"],
+      events: ["ultimate", "kill"],
+      on: fn(b, event, x) {
+        if event == "ultimate" {
+          if wears(x.unit, "24003") { b.buff(x.unit, "孤独的疗愈", x.unit.lc[2], {}, x.unit) }
+        } else {
+          for u in b.living() {
+            if wears(u, "24003") and ownDot(x.enemy, u) { b.energy(u, u.lc[3], false, "孤独的疗愈") }
+          }
+        }
+      },
+      hit: fn(b, {u, tag, s}) {
+        if wears(u, "24003") and tag == "持续伤害" and hasEffectFrom(u, "孤独的疗愈", u) { s.dmg += u.lc[1] * 100 }
+      }
+    }
+
+    // 不息的演算。攻击力在每次攻击后按本次实际命中人数重算。
+    system "cone/24004" {
+      equipped: ["24004"],
+      events: ["attackEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if not wears(u, "24004") { stop }
+        let n = Math.min(5, x.enemies.size)
+        b.buff(u, "不息的演算", 999, {atk: n * u.lc[1] * u.white.atk}, u).count = n
+        if n >= u.lc[2] { b.buff(u, "不息的演算 · 加速", u.lc[4], {spd: u.white.spd * u.lc[3]}, u) }
+      }
+    }
+  }
+}

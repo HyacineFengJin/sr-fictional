@@ -5,6 +5,10 @@ function enemySlots(group){
      const pool={value:d.hp}
      return [skullPalm(d,pool,-1),{...d,pool},skullPalm(d,pool,1)]
    }
+   if(d.group==='theater'){
+     const pool={value:d.hp}
+     return d.members.map(a=>({...d,monsterId:a.monsterId,name:a.name,weak:a.weak,res:a.res,tough:a.tough,speed:a.speed,pool}))
+   }
    if(d.group!=='banana')return [d]
    const pool={value:d.hp}
    const slot=(name,speed,tough,weak,main=false)=>({...d,name:'蕉研组的'+name,speed,tough,weak,pool,
@@ -14,10 +18,11 @@ function enemySlots(group){
  })
 }
 defineSystem({
+ order:-300,
  init(b){b.stage={used:new Set(),first:false}},
  name:'关卡 · 刚毅',
  stats(b,u,p){if(b.cfg.rule==='iron')p.healing-=70;if(b.cfg.quadrant==='laugh')p.el+=50},
- hit(b,{e,o,tag,type,s,u}){
+ hit(b,{e,o,tag,type,family,s,u}){
    const c=b.cfg
    if(type==='真实')return
    if(c.rule==='aa1202'&&(tag==='忆灵技'||o.memo))s.cd-=150
@@ -25,7 +30,7 @@ defineSystem({
    if(c.quadrant==='cleanup'&&['普攻','强化普攻'].includes(tag)){s.pen+=60;o.feastAsElation=true}
    if(c.quadrant==='lead'&&u===b.party[0]&&['战技','强化战技','终结技'].includes(tag))s.pen+=50
    if(c.rule==='armor'||c.rule==='balanceHard')o.mult=(o.mult??1)*(1-(e.scales||0)*(c.rule==='balanceHard'?.03:.02))
-   if(c.rule==='iron'&&['击破','超击破'].includes(type))o.mult=(o.mult??1)*.5
+   if(c.rule==='iron'&&['击破','超击破'].includes(family))o.mult=(o.mult??1)*.5
    if(c.quadrant==='ult'&&['战技','强化战技','终结技'].includes(tag))o.dmg=(o.dmg||0)+40
    const mid=midBonus(c,b.round)
    if(mid){o.mid=mid;o.mult=(o.mult??1)*(1+mid/100)}
@@ -107,6 +112,7 @@ function midBonus(cfg,round){
 }
 
 defineSystem({
+ order:-300,
  name:'逐光捡金 · 4.7',
  hit(b,{tag,type,o}){
    if(type==='真实')return

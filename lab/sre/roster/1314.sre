@@ -1,0 +1,157 @@
+use Battle
+
+// 来自 Content/role-1314.json。Nanoka 4.7.55。
+role R1314 "1314" {
+  identity "1314"
+  name "翡翠"
+  path "智识"
+  element "量子"
+  energy 140 start 70
+  technique "猎手的视界"
+  coverage "收债人和本人分别累计充能，追击不充能。六魂双收债。"
+  baseStats {hp: 1086.624, atk: 659.736, def: 509.355, spd: 103}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "量子属性伤害" quantumDamage 22.4
+  minor "攻击百分比" atkPct 18
+  minor "效果抵抗" effectRes 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "无私？亦可交割" {}
+  eidolon 2 "道德？谨此核押" {}
+  eidolon 3 "坦率？只待典当" { boost skill 2 boost talent 2 }
+  eidolon 4 "真诚？唯凭认沽" {}
+  eidolon 5 "希冀？已然绝卖" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "公平？仍须保荐" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99, 1.08, 1.17, 1.26}
+  skillColumn "01" 1 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}
+  skillColumn "02" 1 {0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02}
+  skillColumn "02" 2 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "02" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {1.2, 1.32, 1.44, 1.56, 1.68, 1.8, 1.95, 2.1, 2.25, 2.4, 2.52, 2.64, 2.76, 2.88, 3}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.012, 0.0132, 0.0144, 0.0156, 0.0168, 0.018, 0.0195, 0.021, 0.0225, 0.024, 0.0252, 0.0264, 0.0276, 0.0288, 0.03}
+  skillColumn "04" 1 {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}
+  skillColumn "04" 2 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "04" 3 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "04" 4 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {0.5}
+  skillColumn "07" 2 {15}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["逆回购", "折牙票", "绝当品"]
+    data state = {pawn: 0, charge: 0, debt: 0, plus: 0}
+    data fields = {pawn: ["当品", 50], debt: ["收债人", 3], charge: ["充能", 8], plus: ["强化追击", 2]}
+
+    fn add(u, n) { u.state.pawn = Math.min(talentParam(u, 1), u.state.pawn + n) }
+    fn collector(u, v) { return u.state.debt and (v == u.client or v == u and u.rank >= 6) }
+    fn chase(b, u) {
+      b.enqueue(u, "追加攻击", "剔烁之牙", fn() {
+        add(u, talentParam(u, 3))
+        let n = talentParam(u, 4) + (u.state.plus ? u.param("ultimate", "03") : 0)
+        if u.state.plus { u.state.plus -= 1 }
+        b.strike(u, "追加攻击", fn() {
+          for e in b.targets() { b.deal(u, e, n, {label: "剔烁之牙", breakPower: 10, dmg: u.rank >= 1 ? 32 : 0}) }
+        })
+        b.energy(u, 10)
+      })
+    }
+    hook setup(b, u) {
+      if traceEnabled(u, "折牙票") { b.advance(u, 50) }
+      if traceEnabled(u, "逆回购") { add(u, b.targets().length) }
+      if u.tech {
+        add(u, 15)
+        b.enqueue(u, "秘技", "猎手的视界", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() { b.deal(u, e, 0.5, {label: "猎手的视界", breakPower: 10}) }
+          })
+        }, 1)
+      }
+    }
+    hook modifiers(b, u, v, p) {
+      if v == u {
+        p.cd += talentParam(u) * 100 * u.state.pawn
+        if traceEnabled(u, "绝当品") { p.atk += 0.005 * u.white.atk * u.state.pawn }
+        if u.rank >= 2 and u.state.pawn >= 15 { p.cr += 18 }
+        if u.rank >= 6 and u.state.debt { p.pen += 20 }
+      } else if collector(u, v) { p.spd += u.param("skill", "02") }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      if ["enemyEnter", "waveStart"].includes(event) and traceEnabled(u, "逆回购") { add(u, x.enemies.length) }
+      if event == "death" and x.unit == u.client { s.debt = 0 }
+      if event == "turnStart" and not x.extra {
+        if x.unit == u and s.debt { s.debt -= 1 }
+        if collector(u, x.unit) and traceEnabled(u, "逆回购") { add(u, 3) }
+      }
+      if event != "attackEnd" or not x.enemies.size or x.tag == "秘技" { stop }
+      let v = x.memo?.isMemo ? x.memo : x.unit
+      let n = x.enemies.size
+      let follow = v == u and x.tag == "追加攻击"
+      if collector(u, v) {
+        for e in x.enemies { b.deal(u, e, u.param("skill", "02", 2), {label: "收债人", additional: true}) }
+        if v != u { b.drain(v, b.stat(v).hp * u.param("skill", "02", 1), u) }
+        if not follow { s.charge += u.rank >= 1 ? Math.max(n, 3) : n }
+      }
+      if v == u and not follow { s.charge += n }
+      if s.charge >= talentParam(u, 2) {
+        s.charge -= talentParam(u, 2)
+        chase(b, u)
+      }
+    }
+
+    basic "挞楚抽薪" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let m = b.main()
+        b.strike(u, "普攻", fn() {
+          for e in aroundTarget(b.targets(), m) { b.deal(u, e, u.param("basic", "01", e == m ? 0 : 1), {label: "挞楚抽薪", breakPower: e == m ? 10 : 5}) }
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "恣肆吞併的担保" {
+      kind: "战技",
+      ready: fn(b, u) { return b.world.sp >= 1 and not u.state.debt },
+      run: fn(b, u) {
+        b.pay(u)
+        let list = fieldTargets(b)
+        u.client = b.chooseAlly(list, list.find(fn(v) { return v != u }) or u)
+        u.state.debt = u.param("skill", "02", 3)
+        b.emit("targetAlly", {unit: u, target: u.client, kind: "战技"})
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "堕此欲渊，立此狱契" {
+      run: fn(b, u) {
+        if u.rank >= 4 { b.buff(u, "四魂", 3, {ignore: 12}) }
+        u.state.plus = u.param("ultimate", "03", 1)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() { b.deal(u, e, u.param("ultimate", "03", 2), {label: "堕此欲渊，立此狱契", breakPower: 20}) }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+use 潮汐
+use Surge
+
+// 任意潮汐角色、光锥和套装都可以调用 addTide。每场战斗各自持有一条潮位。
+library Tides {
+  battle {
+    system "demo/tides" {
+      paths: ["潮汐"],
+      init: fn(b) {
+        b.channel("Tides").keep = b.option("Tides/keep", true, {group: "潮汐", label: "满潮后保留余量"})
+        b.trackResource("潮位", {start: 0, cap: 6, timeline: true})
+        b.registerDamage("潮涌", surgeDamage, "直伤")
+      }
+    }
+
+    // 满 6 点由本次提供潮位的人追加一次潮涌，多余部分留到下次。
+    fn addTide(b, u, amount) {
+      if u.role.path != "潮汐" or amount <= 0 { stop }
+      b.world.潮位 += amount
+      while b.world.潮位 >= 6 and b.targets().length > 0 {
+        b.world.潮位 = b.channel("Tides").keep ? b.world.潮位 - 6 : 0
+        b.deal(u, b.main(), 1, {
+          type: "潮涌", tideSpent: 6, additional: true, crit: false, label: "满潮"
+        })
+      }
+    }
+  }
+}

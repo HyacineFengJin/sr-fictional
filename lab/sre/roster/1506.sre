@@ -1,0 +1,435 @@
+use Battle
+
+// Silver Wolf owns both the drop model and the scoring thresholds.
+role R1506 "1506" {
+  identity "1506"
+  name "银狼 LV.999"
+  path "欢愉"
+  element "虚数"
+  energy 0 start 0
+  technique "怪怪怪味豆"
+  coverage "盲盒按战技点与隐藏分分档，连抽降权，首抽等权为假设。强化普攻清波续射，过场控制顺序和盲盒首抽分布待实测。"
+  baseStats {hp: 1047.816, atk: 388.08, def: 654.885, spd: 110}
+  stats {hp: 1047.816, atk: 388.08, def: 654.885, spd: 110}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "速度" spd 9
+  minor "欢愉度" el 10
+
+  eidolon 1 "以太编辑：星魂+1" {}
+  eidolon 2 "是机制，不是BUG" {}
+  eidolon 3 "只有15级？谁填的" { boost skill 2 boost basic 1 boost show 1 }
+  eidolon 4 "我来，我见，我..秒了" {}
+  eidolon 5 "平A即是大招" { boost ultimate 2 boost talent 2 boost show 1 }
+  eidolon 6 "我独自满级！" {}
+
+  // 普攻 · 拳头硬了！
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+
+  // 战技 · Shoot属性大爆发
+  skillColumn "02" 0 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76}
+  skillColumn "02" 1 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // 终结技 · 无敌玩家，启动！
+  skillColumn "03" 0 {60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
+  skillColumn "03" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "03" 2 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99}
+  skillColumn "03" 3 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 4 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "03" 5 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 6 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 天赋 · 有我在，把把都是顺风局
+  skillColumn "04" 0 {60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
+  skillColumn "04" 1 {240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240, 240}
+  skillColumn "04" 2 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44}
+  skillColumn "04" 3 {0.002, 0.0022, 0.0024, 0.0026, 0.0028, 0.003, 0.00325, 0.0035, 0.00375, 0.004, 0.0042, 0.0044}
+  skillColumn "04" 4 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 5 {0.004, 0.0044, 0.0048, 0.0052, 0.0056, 0.006, 0.0065, 0.007, 0.0075, 0.008, 0.0084, 0.0088}
+
+  // 普攻 · 奖励关：「狼尊时刻」
+  skillColumn "08" 0 {1.2, 1.44, 1.68, 1.92, 2.16, 2.4, 2.64}
+  skillColumn "08" 1 {0, 0, 0, 0, 0, 0, 0}
+  skillColumn "08" 2 {100, 100, 100, 100, 100, 100, 100}
+  skillColumn "08" 3 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+  skillColumn "08" 4 {3, 3, 3, 3, 3, 3, 3}
+  skillColumn "08" 5 {60, 60, 60, 60, 60, 60, 60}
+  skillColumn "08" 6 {2, 2, 2, 2, 2, 2, 2}
+  skillColumn "08" 7 {0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15}
+
+  // 欢愉技 · 殿堂级操作回放
+  skillColumn "20" 0 {15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}
+
+  // 欢愉技 · 崩坏级伤害演示
+  skillColumn "21" 0 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99}
+  skillColumn "21" 1 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+
+  // 秘技与升格两档参数。隐藏分上限使用该档的总上限。
+  skillColumn "07" 0 {99}
+  skillColumn "29" 0 {360, 999}
+  skillColumn "29" 1 {0.2, 0.4}
+  skillColumn "29" 2 {0.4, 0.4}
+
+  battle {
+    fn ascTrace(b, u, i) {
+      return tableParam(u, "29", b.world.ascTier >= 2 ? 2 : 1, i)
+    }
+
+    fn maxScore(b, u) {
+      return b.world.asc ? ascTrace(b, u, 0) : u.param("talent", "04") + u.param("talent", "04", 1)
+    }
+
+    fn bias(scale, strength) {
+      return scale >= 1 ? 1 + (scale - 1) * strength : 1 / (1 + (1 / scale - 1) * strength)
+    }
+
+    fn reward(b, u) {
+      let s = u.state
+      let g = b.world
+      let k = b.cfg.rates
+      // RollItemIndex · 基础权重比可调。命中项以下一抽权重为本次的 1%，其余复原。
+      // 原始配置未给首抽三项的启动值，默认等权。档位系数为 1 时用表值，0 时关闭。
+      let score = u.param("basic", "08", 5)
+      let bonusSP = g.sp <= 1 ? 10 : g.sp >= g.spMax ? 0.001 : g.sp >= 4 ? 0.1 : 1
+      let bonusBean = s.score < score ? 10 : s.score >= maxScore(b, u) ? 0.001 : s.score >= 2 * score ? 0.1 : 1
+      let roll = [
+        u.swordChance ?? 1,
+        (u.bombChance ?? 1) * bias(bonusSP, k.lowSP),
+        (u.beanChance ?? 1) * bias(bonusBean, k.lowScore)
+      ]
+      let weights = [roll[0] * k.sword, roll[1] * k.bomb, roll[2] * k.bean]
+      let total = weights.reduce(fn(a, x) { return a + x }, 0)
+      if not total { fail("银狼盲盒的三项权重不能全为 0") }
+      let n = b.random("盲盒 · 剑 / 蛋 / 豆 " + weights.map(fn(x) { return (x / total * 100).toFixed(1) + "%" }).join(" / ")) * total
+      let i = n < weights[0] ? 0 : n < weights[0] + weights[1] ? 1 : 2
+      u.swordChance = i == 0 ? roll[0] * 0.01 : 1
+      u.bombChance = i == 1 ? roll[1] * 0.01 : 1
+      u.beanChance = i == 2 ? roll[2] * 0.01 : 1
+      return ["超超超大剑", "爆爆爆炸蛋", "怪怪怪味豆"][i]
+    }
+
+    fn live(b) { return b.targets().filter(fn(e) { return e.hp > 0 }) }
+
+    fn box(b, u, opening = false) {
+      let ts = live(b)
+      if not ts.length { stop }
+      let result = opening ? "怪怪怪味豆" : reward(b, u)
+      b.note("头号补给盲盒 · " + result)
+      if result == "怪怪怪味豆" { b.joy(u.param("ultimate", "03", 5)) }
+      let before = b.total
+      for e in ts {
+        elHit(b, u, e, u.param("ultimate", "03", 2) / ts.length, result,
+          {points: opening ? tableParam(u, "07", 1) : u.state.good, breakPower: 10})
+      }
+      if result == "超超超大剑" and live(b).length {
+        b.deal(u, live(b).sort(fn(a, c) { return c.hp - a.hp })[0], u.param("ultimate", "03", 4),
+          {label: "大剑追加", type: "真实", element: "物理", additional: true, base: b.total - before})
+      }
+      if result == "爆爆爆炸蛋" { b.sp(u.param("ultimate", "03", 6), u) }
+    }
+
+    fn extend(b, u) {
+      for f in u.buffs {
+        if not f.control and not f.debuff and not f.dot and not (f.beneficial == false) and f.turns > 0 and f.turns < 999 {
+          f.turns += 1
+        }
+      }
+      for part in u.goodParts { part.left += 1 }
+    }
+
+    fn field(b, u, enemies) {
+      for e in enemies {
+        if u.rank >= 6 and not effectFrom(e, "禁限弱点", u) {
+          let seal = applyDebuff(b, u, e, "禁限弱点", 9999, {})
+          seal.undispellable = true
+          u.resistances ??= []
+          u.resistances.push({enemy: e, res: e.res})
+          e.weak = ["物理", "火", "冰", "雷", "风", "量子", "虚数"]
+          e.res = {...e.res}
+          for element in e.weak {
+            e.res[element] = (e.res[element] ?? e.res.all ?? 0) <= 0 ? -20 : 0
+          }
+        }
+        if u.rank >= 1 and u.state.remaining and not effectFrom(e, "无敌玩家", u) {
+          applyDebuff(b, u, e, "无敌玩家", 9999, {vul: 20}).undispellable = true
+        }
+      }
+    }
+
+    fn leave(b, u, dead = false) {
+      for e in b.foes {
+        e.buffs = e.buffs.filter(fn(f) { return f.by != u.uid or f.name != "无敌玩家" and (not dead or f.name != "禁限弱点") })
+      }
+      if dead {
+        for z in u.resistances or [] {
+          let e = z.enemy
+          e.res = z.res
+          e.weak = e.weak.filter(fn(k) { return e.natural.includes(k) or e.buffs.some(fn(f) { return f.mods.weakness == k }) })
+        }
+        u.resistances = []
+      }
+    }
+
+    fn queueMilestones(b, u) {
+      let s = u.state
+      if not s.remaining or s.continuing or not live(b).length { stop }
+      while (u.scheduled or 0) < (s.milestones or 0) {
+        u.scheduled = (u.scheduled or 0) + 1
+        b.extraTurn(u, "银狼二魂 · " + u.scheduled * 120 + " 分")
+      }
+    }
+
+    fn add(b, u, n) {
+      let s = u.state
+      s.score = Math.min(maxScore(b, u), s.score + n)
+      if u.rank >= 2 and s.remaining > 0 {
+        s.milestones ??= 0
+        while s.score >= (s.milestones + 1) * 120 {
+          s.milestones += 1
+          s.remaining += 1
+          b.note("银狼二魂 · 达到 " + s.milestones * 120 + " 分，强化普攻次数 +1，获得额外回合")
+        }
+        queueMilestones(b, u)
+      }
+    }
+    fn ordinary(b, u, skill) {
+      if skill {
+        b.pay(u)
+        b.joy(u.param("skill", "02", 1))
+      }
+      let ts = skill ? b.targets() : [b.main()]
+      b.strike(u, skill ? "战技" : "普攻", fn() {
+        for t in ts {
+          b.deal(
+            u,
+            t,
+            skill ? u.param("skill", "02") : u.param("basic", "01"),
+            {label: skill ? "战技直伤" : "普攻直伤", breakPower: 10}
+          )
+        }
+        if u.state.good > 0 {
+          for t in ts {
+            elHit(b, u, t, u.param("talent", "04", 2), "顺风局")
+          }
+        }
+      })
+      if not skill { b.sp(1) }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["假结局速通攻略", "真结局解锁条件", "隐藏关卡全成就"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data globalSkill = {
+      triggered: fn(b, s) { return (s.wave != null and s.wave != undefined) },
+      status: fn(b, s) { return (s.wave == b.wave ? "本波已触发。" : "本波还可触发 1 次。") + this.desc },
+      name: "999安全卫士",
+      desc: "敌方首次成功施加控制时，全队获得 1 回合防火墙，抵挡本次和期间的控制。每波一次。",
+      on: fn(b, event, x, s) {
+        if event != "beforeControl" or x.prevent or not b.foes.includes(x.from) { stop }
+        if matchesRole(x.unit, "1506") and x.unit.state.remaining { stop }
+        if x.unit.buffs.some(fn(f) { return f.firewall }) {
+          x.prevent = true
+          stop
+        }
+        if s.wave == b.wave { stop }
+        s.wave = b.wave
+        x.prevent = true
+        b.note("999安全卫士 · 第 " + b.wave + " 波首次控制")
+        for v in b.living() {
+          Object.assign(b.buff(v, "防火墙", 1), {firewall: true, source: "银狼 LV.999 · 仓库技"})
+        }
+      }
+    }
+    data order = 999
+    data state = {score: 0, remaining: 0, proc: 100}
+    data fields = {score: ["隐藏分", 300], remaining: ["强化普攻", 3], proc: ["盲盒触发率", 100], shots: ["剩余弹射", 100], boxes: ["剩余盲盒", 3]}
+
+    hook onDefeat(b, u) {
+      leave(b, u, true)
+      u.state.remaining = 0
+      u.state.continuing = false
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "activateUltimate" and x.unit == u {
+        if not s.remaining { s.score = Math.max(u.param("talent", "04"), s.score) }
+        x.handled = true
+      }
+      if event == "beforeControl" and x.unit == u and s.remaining { x.prevent = true }
+      if event == "turnStart" and x.unit == u {
+        if not x.extra { u.extended = false }
+        if x.extra and x.cause == "银狼二魂 · " + ((u.used or 0) + 1) * 120 + " 分" { u.used = (u.used or 0) + 1 }
+      }
+      if event == "boot" or event == "waveStart" {
+        if event == "boot" { add(b, u, b.world.joy) }
+        if event == "waveStart" { u.scheduled = u.used or 0 }
+        field(b, u, b.targets())
+        if u.tech {
+          b.enqueue(u, "秘技", "怪怪怪味豆", fn() {
+            b.strike(u, "特殊攻击", fn() { box(b, u, true) })
+          }, 0)
+        }
+      }
+      if event == "enemyEnter" or event == "phaseStart" { field(b, u, x.enemies) }
+      if ["waveStart", "phaseStart", "enemyEnter", "pollutionRefill"].includes(event) and live(b).length {
+        if s.continuing and not u.again {
+          u.again = true
+          b.extraTurn(u, "狼尊时刻 · 续射")
+        }
+        queueMilestones(b, u)
+      }
+      if event == "joy" { add(b, u, x.amount) }
+      if event == "charged" and x.unit == u and b.world.asc {
+        add(b, u, Math.floor(x.amount * ascTrace(b, u, 1)))
+      }
+      // 爆点视为消耗战技点。插入攻击在原技能结束后执行，可在换波后重新选敌。
+      if event == "spent" and ["sp", "spark"].includes(x.used) and s.remaining and s.good {
+        if b.random("结界触发 · " + s.proc.toPrecision(3) + "%") * 100 < s.proc {
+          s.proc *= u.param("ultimate", "03", 3)
+          b.enqueue(u, "特殊攻击", "头号补给盲盒", fn() {
+            if s.remaining and u.hp > 0 { b.strike(u, "特殊攻击", fn() { box(b, u) }) }
+          })
+        }
+      }
+    }
+
+    hook modifyHit(b, u, {u: dealer, s, tag, type, o}) {
+      if u != dealer or tag != "强化普攻" { stop }
+      // 每次命中读取当前分数。怪味豆在伤害前给分，跨档从这次盲盒开始生效。
+      let stacks = Math.min(u.param("basic", "08", 6), Math.floor(u.state.score / u.param("basic", "08", 5)))
+      o.mult = (o.mult ?? 1) * (1 + u.param("basic", "08", 7) * stacks)
+      if u.rank >= 6 and type == "欢愉" { s.amplify += 50 }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      let s = u.state
+      if v != u { stop }
+      p.el += u.gear.pairs ? 0 : 10
+
+      let rate = u.param("talent", "04", 3) * 100
+      let used = Math.min(s.score, Math.max(0, Math.ceil((100 - p.cr) / rate - 1e-9)))
+      p.cr += used * rate
+      p.cd += (s.score - used) * u.param("talent", "04", 5) * 100 + (b.world.asc ? 100 * ascTrace(b, u, 2) : 0)
+    }
+
+    hook share(b, u, v, p, mark) {
+      if v == u and p.spd >= 160 and traceEnabled(u, "假结局速通攻略") {
+        p.el += 50 + 2 * cap(Math.floor(convertibleStat(b, u, "spd") - 160), 0, 100)
+        mark?.("假结局速通攻略", u)
+      }
+    }
+
+    basic "拳头硬了！" {
+      kind: "普攻",
+      run: fn(b, u) { return ordinary(b, u, false) }
+    }
+
+    skill "Shoot属性大爆发" {
+      kind: "战技",
+      run: fn(b, u) { return ordinary(b, u, true) }
+    }
+
+    ultimate "无敌玩家，启动！" {
+      ready: fn(b, u) { return u.state.score >= u.param("talent", "04") and not u.state.remaining },
+      run: fn(b, u) {
+        let s = u.state
+        s.score -= u.param("talent", "04")
+        s.remaining = u.param("talent", "04", 4)
+        s.proc = 100
+        s.milestones = 0
+        u.scheduled = 0
+        u.used = 0
+        field(b, u, b.targets())
+        if u.rank >= 2 {
+          extend(b, u)
+          b.note("银狼二魂 · 已有增益与好活延长 1 回合")
+        }
+        // 首次结算也检查施放前的溢出分，不依赖隐藏关卡全成就是否启用。
+        add(b, u, traceEnabled(u, "隐藏关卡全成就") ? 20 : 0)
+        b.emit("selfUltimate", {unit: u})
+        b.advance(u, 100)
+      }
+    }
+
+    enhanced "奖励关：狼尊时刻" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.remaining > 0 },
+      run: fn(b, u) {
+        let s = u.state
+        let count = u.param("basic", "08", 2)
+        let full = u.param("basic", "08", 4)
+        if not s.continuing {
+          s.shots = count
+          s.boxes = full
+        }
+        let shots = s.shots
+        let boxes = s.boxes
+        s.continuing = false
+        u.again = false
+        b.note("狼尊时刻 · 待结算 " + shots + " 段 / " + boxes + " 个盲盒")
+        b.strike(u, "强化普攻", fn() {
+          // Skill11_Shoot 将剩余弹射分到剩余盲盒前。首轮 33 / 33 / 34，最后才是终击。
+          while s.boxes > 0 or s.shots > 0 {
+            let portion = s.boxes <= 1 ? s.shots : Math.min(s.shots, Math.max(1, Math.floor(shots / boxes)))
+            repeat portion as i {
+              let targets = live(b)
+              if not targets.length { break }
+              b.deal(u, b.pick(targets, "弹射 " + (count - s.shots + 1)), u.param("basic", "08") / count,
+                {label: "弹射", type: s.good ? "欢愉" : "直伤", breakPower: 10 / count})
+              s.shots -= 1
+            }
+            if not live(b).length { break }
+            if s.boxes > 0 {
+              s.boxes -= 1
+              box(b, u)
+            }
+            if not live(b).length { break }
+          }
+          let ts = live(b)
+          if not ts.length {
+            s.continuing = true
+            if not u.extended { extend(b, u); u.extended = true }
+            b.note("狼尊时刻 · 剩余 " + s.shots + " 段 / " + s.boxes + " 个盲盒 / 最后一击")
+            stop
+          }
+          for e in ts {
+            b.deal(u, e, u.param("basic", "08", 3) / ts.length,
+              {label: "最后一击", type: s.good ? "欢愉" : "直伤", breakPower: 10})
+          }
+        })
+        if s.continuing { stop }
+        delete s.shots
+        delete s.boxes
+        if not --s.remaining {
+          // UltraEnd_Insert 扣掉向下取整后的 80%。
+          s.score = u.rank >= 1 ? s.score - Math.floor(s.score * 0.8) : 0
+          s.milestones = 0
+          leave(b, u)
+          b.note(u.rank >= 1 ? "结界结束 · 一魂保留 20% 隐藏分" : "结界结束 · 清空隐藏分")
+        } else {
+          queueMilestones(b, u)
+        }
+      }
+    }
+    data show = {
+      name: fn(b, u) { return u.state.remaining ? "崩坏级伤害演示" : "殿堂级操作回放" },
+      run: fn(b, u, n) {
+        if u.state.remaining {
+          b.strike(u, "欢愉技", fn() {
+            repeat u.param("show", "21", 1) as i {
+              if not (b.targets().length) { break }
+              elHit(b, u, b.pick(b.targets()), u.param("show", "21"), "崩坏级演示", {points: n * (u.rank >= 4 ? 6 : 1), breakPower: 10})
+            }
+          })
+          u.state.proc = 100
+        } else {
+          add(b, u, u.param("show", "20"))
+        }
+        if traceEnabled(u, "真结局解锁条件") { add(b, u, Math.min(2, Math.floor(n / 20)) * 20) }
+      }
+    }
+  }
+}

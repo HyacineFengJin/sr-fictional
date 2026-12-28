@@ -1,0 +1,241 @@
+use Battle
+
+role R1509 "1509" {
+  identity "1509"
+  name "吉尔伽美什"
+  path "毁灭"
+  element "雷"
+  energy 360 start 180
+  technique "天之锁"
+  coverage "兴致按其他目标的普攻、战技、终结技、追加攻击和忆灵行动计数，首次叠满后永久锁定战技。与 Saber 累计八次攻击，双方可行动时于攻击结束后发动连携，强化 Saber 下次终结技。"
+  baseStats {hp: 1125.432, atk: 717.948, def: 509.355, spd: 97}
+  stats {hp: 3200, atk: 3000, def: 1000, spd: 100, cr: 70, cd: 150}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击率" cr 18.7
+  minor "攻击百分比" atkPct 18
+  minor "雷属性伤害" lightningDamage 8
+
+  eidolon 1 "见证一切之人" {}
+  eidolon 2 "通晓万物之智" {}
+  eidolon 3 "跋涉千里之旅" { boost skill 2 boost basic 1 }
+  eidolon 4 "唯我独尊之王" {}
+  eidolon 5 "人神诀别之剑" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "挚友淬锻之魂" {}
+
+  // 普攻 · 漫不经心
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 王之财宝
+  skillColumn "02" 0 {1.4, 1.54, 1.68, 1.82, 1.96, 2.1, 2.275, 2.45, 2.625, 2.8, 2.94, 3.08, 3.22, 3.36, 3.5}
+  skillColumn "02" 1 {0.7, 0.77, 0.84, 0.91, 0.98, 1.05, 1.1375, 1.225, 1.3125, 1.4, 1.47, 1.54, 1.61, 1.68, 1.75}
+  skillColumn "02" 2 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+  skillColumn "02" 3 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "02" 4 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "02" 5 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 6 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 终结技 · 天地乖离•开辟之星
+  skillColumn "03" 0 {2, 2.2, 2.4, 2.6, 2.8, 3, 3.25, 3.5, 3.75, 4, 4.2, 4.4, 4.6, 4.8, 5}
+  skillColumn "03" 1 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "03" 2 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+
+  // 天赋 · 「尽情取悦本王吧」
+  skillColumn "04" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 1 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "04" 2 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  skillColumn "04" 3 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // 天赋 · 「本王允许你进攻」
+  skillColumn "05" 0 {2, 2.2, 2.4, 2.6, 2.8, 3, 3.25, 3.5, 3.75, 4, 4.2, 4.4, 4.6, 4.8, 5}
+  skillColumn "05" 1 {3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.875, 5.25, 5.625, 6, 6.3, 6.6, 6.9, 7.2, 7.5}
+  skillColumn "05" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "05" 3 {120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120}
+  skillColumn "05" 4 {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
+  skillColumn "05" 5 {1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.7, 1.8, 1.9, 2, 2.08, 2.16, 2.24, 2.32, 2.4}
+
+  // 秘技 · 天之锁
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {3}
+
+  // 参数表 09
+  skillColumn "09" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  battle {
+    fn interest(u, n) {
+      let s = u.state
+      s.earned += n
+      let cap = talentParam(u, 1)
+      s.interest = Math.min(cap, s.interest + n)
+      if s.interest >= cap { s.excited = true }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["史诗的源头", "英雄的孤傲", "王霸的竞逐"]
+    data fields = {interest: ["兴致", 10], gold: ["黄金律", 3], strikes: ["连携攻击计数", 8], permit: ["本王允许你进攻", 1]}
+    data state = {earned: 0, interest: 0, excited: false, gold: 0, strikes: 0, permit: 0}
+
+    hook setup(b, u) {
+      if u.rank >= 2 { interest(u, 5) }
+      if u.tech {
+        b.enqueue(u, "秘技", "天之锁", fn() {
+          interest(u, tableParam(u, "07", 1, 2))
+          for e in b.targets() {
+            b.deal(u, e, tableParam(u, "07", 1, 1), {label: "天之锁"})
+          }
+        })
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if traceEnabled(u, "王霸的竞逐") {
+        let bonus = 20 + cap((v.maxEnergy or 0) - 140, 0, 100)
+        p.atk += v.white.atk * bonus / 100
+        p.cd += bonus
+      }
+      if u.rank >= 6 { p.pen += 20 }
+      if (v == u or u.rank >= 1) and u.buffs.some(fn(z) { return z.mods.recognition }) {
+        p.ignore += 100 * u.param("skill", "02", 4)
+        if v == u and u.rank >= 1 { p.atk += 0.6 * u.white.atk }
+      }
+      if v == u {
+        p.spd += u.white.spd * u.state.interest * u.param("talent", "04", 3)
+        if traceEnabled(u, "英雄的孤傲") { p.cd += 25 * Math.min(6, u.state.earned) }
+        if u.rank >= 4 { p.err += 20 }
+      }
+    }
+
+    // @skill 05
+    fn canLink(b, actor) {
+      return b.available().includes(actor) and not actor.buffs.some(fn(f) { return f.control })
+    }
+
+    // @skill 05
+    fn permitAttack(b, u) {
+      if u.waitingLink or u.state.strikes < talentParam(u, 4, "05") { stop }
+      let saber = b.available().find(fn(v) { return matchesRole(v, "1014") })
+      if not saber or not canLink(b, u) or not canLink(b, saber) { stop }
+      u.waitingLink = true
+      b.enqueue(u, "追加攻击", "「本王允许你进攻」", fn() {
+        u.waitingLink = false
+        if not canLink(b, u) or not canLink(b, saber) or not b.targets().length { stop }
+        u.state.strikes = 0
+        b.strike(u, "追加攻击", fn() {
+          splitHits(b, b.targets(), [2,2,2,4], fn(e, weight) {
+            b.deal(u, e, talentParam(u, 0, "05") * weight, {label: "本王允许你进攻 · 吉尔伽美什", breakPower: 20 * weight})
+          })
+          for e in b.targets() {
+            b.deal(saber, e, talentParam(u, 1, "05"), {label: "本王允许你进攻 · Saber", element: "风"})
+          }
+        }, {royalLink: true})
+        interest(u, talentParam(u, 2, "05"))
+        b.energy(u, 10)
+        b.energy(saber, talentParam(u, 3, "05"), true, "本王允许你进攻")
+        u.state.permit = 1
+      }, 20)
+    }
+
+    // @skill 04 05
+    hook on(b, u, event, x) {
+      // 两人的攻击开始时累计一次，任意攻击结束时检查就绪。受控不作废已满计数。
+      if event == "attackStart" and not x.royalLink and (x.unit == u or matchesRole(x.unit, "1014")) {
+        if b.party.some(fn(v) { return matchesRole(v, "1014") }) {
+          u.state.strikes = Math.min(talentParam(u, 4, "05"), u.state.strikes + 1)
+        }
+      }
+      if event == "attackEnd" and not x.royalLink { permitAttack(b, u) }
+      if event == "ultimateEnd" and u.saberCast == x.unit {
+        u.state.permit = 0
+        u.saberCast = null
+      }
+      if event == "memoTurnStart" and not x.memo.buffs.some(fn(f) { return f.control and f.skip }) {
+        interest(u, 1)
+      }
+      if (event == "moveStart" and x.unit != u) or (event == "attackStart" and x.unit != u and b.isFollow(x.tag) and x.tag != "终结技") {
+        interest(u, 1)
+      }
+      if event == "ultimate" {
+        if x.unit == u {
+          interest(u, (traceEnabled(u, "史诗的源头") ? 2 : 0) + (u.rank >= 2 ? 5 : 0))
+        } else {
+          if matchesRole(x.unit, "1014") and u.state.permit { u.saberCast = x.unit }
+          interest(u, 1)
+          if traceEnabled(u, "史诗的源头") {
+            interest(u, 2)
+            b.energy(u, 0.3 * (x.unit.energyPaid or 0), true, "史诗的源头")
+          }
+          b.buff(u, "王来背负", talentParam(u), {kingUlt: 100 * talentParam(u, 2)})
+          if u.rank >= 6 { u.state.gold = Math.min(3, u.state.gold + 1) }
+        }
+      }
+    }
+
+    hook modifyHit(b, u, {u: v, tag, s, o}) {
+      if u.saberCast == v and tag == "终结技" {
+        o.mult = (o.mult ?? 1) * talentParam(u, 5, "05")
+      }
+      if u == v and tag == "终结技" {
+        s.dmg += s.kingUlt or 0
+        s.cd += 100 * u.state.gold
+      }
+    }
+
+    basic "漫不经心" {
+      kind: "普攻",
+      ready: fn(b, u) { return not u.state.excited },
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          let main = b.main()
+          splitHits(b, [main], [3,3,4], fn(e, weight) {
+            b.deal(u, e, u.param("basic", "01", 0, 1) * weight, {label: "漫不经心", breakPower: 10 * weight})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "王之财宝" {
+      kind: "战技",
+      ready: fn(b, u) { return u.state.excited },
+      run: fn(b, u) {
+        let main = b.main()
+        b.strike(u, "战技", fn() {
+          if u.rank >= 1 { b.energy(u, 40, true, "见证一切之人") }
+          b.buff(u, "王来承认", u.param("skill", "02", 5), {recognition: 1})
+          let group = [main, ...b.targets().filter(fn(e) { return Math.abs(e.slot - main.slot) == 1 })]
+          splitHits(b, group, [1,1,2,2,4], fn(e, weight) {
+            let center = e == main
+            b.deal(
+              u,
+              e,
+              (u.param("skill", "02", center ? 0 : 1) + (u.rank >= 2 ? (center ? 1 : 0.5) : 0)) * weight,
+              {label: "王之财宝", breakPower: (center ? 20 : 10) * weight}
+            )
+          })
+          u.state.interest = 0
+          b.energy(u, 30)
+        })
+      }
+    }
+
+    ultimate "天地乖离•开辟之星" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("ultimate", "03"), {label: "天地乖离", breakPower: 40})
+          }
+          repeat u.param("ultimate", "03", 2) as i {
+            if not (b.targets().length) { break }
+            b.deal(u, b.pick(b.targets()), u.param("ultimate", "03", 1) + (u.rank >= 6 ? 0.8 : 0), {label: "开辟之星", breakPower: 2})
+          }
+        })
+        u.state.gold = 0
+        b.energy(u, 5)
+      }
+    }
+  }
+}

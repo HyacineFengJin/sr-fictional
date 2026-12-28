@@ -38,4 +38,20 @@ library Combat {
     let before = stackValues(byStacks(list, effect), effect)
     repeat count(list) as i { setStacks(at(targets,i),effect,valueAt(before,i),limit) }
   }
+  fn otherAllies() -> group {
+    return without(available, self)
+  }
+  fn lowestHpRatio(list: group) -> unit {
+    return at(byHpRatio(living(list)), 0)
+  }
+  fn applyToAll(list: group, effect: status, layers: num) {
+    for member in living(list) { applyStatus(member, effect, layers) }
+  }
+  fn atStackCap(target: unit, effect: status) -> bool {
+    return statusStacks(target, effect) == effect.cap
+  }
+  fn consumeAll(target: unit, effect: status) {
+    let remaining = statusStacks(target, effect)
+    if remaining > 0 { consumeStacks(target, effect, remaining) }
+  }
 }

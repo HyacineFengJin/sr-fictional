@@ -1,0 +1,139 @@
+use Battle
+
+// 来自 Content/role-1107.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1107 "1107" {
+  identity "1107"
+  name "克拉拉"
+  path "毁灭"
+  element "物理"
+  energy 110 start 55
+  technique "胜利的小小代价"
+  coverage "独立敌方攻击分开反击，群攻仅一次。WIP · 六魂按每次攻击判定一次，特殊免反击攻击未区分。"
+  baseStats {hp: 1241.856, atk: 737.352, def: 485.1, spd: 90}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "物理属性伤害" physicalDamage 14.4
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "高大的背影" {}
+  eidolon 2 "紧紧的拥抱" {}
+  eidolon 3 "冰冷的钢甲" { boost skill 2 boost basic 1 }
+  eidolon 4 "家人的温暖" {}
+  eidolon 5 "小小的承诺" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "长久的陪伴" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+  skillColumn "02" 1 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+  skillColumn "03" 1 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+  skillColumn "03" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 3 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "03" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76, 1.84, 1.92, 2}
+  skillColumn "04" 2 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {5}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["家人", "守护", "复仇"]
+    data state = {counter: 0, guard: false}
+    data fields = {counter: ["强化反击", 3]}
+
+    hook setup(b, u) {
+      if u.tech {
+        b.buff(u, "胜利的小小代价", 2, {aggro: 500}, u)
+        b.enqueue(u, "秘技", "胜利的小小代价", fn() { b.shave(u, b.main(), 20) }, 0)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if x.unit == u {
+        if event == "turnStart" { u.state.guard = false }
+        if event == "beforeControl" and not x.prevent and traceEnabled(u, "守护") and b.random("守护") < 0.35 { x.prevent = true }
+        if event == "beforeHurt" {
+          x.amount *= 1 - u.param("talent", "04", 2)
+          if hasEffectFrom(u, "是约定不是命令", u) { x.amount *= 1 - u.param("ultimate", "03", 3) }
+          if u.state.guard { x.amount *= 0.7 }
+        }
+        if event == "hurt" {
+          if traceEnabled(u, "家人") and b.random("家人") < 0.35 { cleanseDebuffs(b, u, false, 1, true) }
+          if u.rank >= 4 { u.state.guard = true }
+        }
+      }
+      if event != "enemyAttackStepEnd" or not b.foes.includes(x.unit) { stop }
+      let m = x.unit
+      let marked = x.victims.includes(u) or u.rank >= 6 and b.random("六魂 · 反击") < 0.5
+      if marked { b.buff(m, "反击标记", 999, {}, u) }
+      if not marked and not u.state.counter { stop }
+      b.enqueue(u, "反击", "因为我们是家人", fn() {
+        if not b.available().includes(u) or not b.targetable(m) or u.buffs.some(fn(f) { return f.control and f.skip }) { stop }
+        let boost = u.state.counter > 0
+        if not boost and not marked { stop }
+        if boost { u.state.counter -= 1 }
+        let n = u.param("talent", "04", 1) + (boost ? u.param("ultimate", "03", 1) : 0)
+        b.strike(u, "反击", fn() {
+          for e in aroundTarget(b.targets(), m, boost ? 1 : 0) {
+            b.deal(u, e, e == m ? n : n * 0.5, {label: boost ? "强化反击" : "反击", breakPower: 10, dmg: traceEnabled(u, "复仇") ? 30 : 0})
+          }
+        })
+        b.energy(u, 5)
+      })
+    }
+
+    basic "我也想帮上忙" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0), {label: "我也想帮上忙", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "史瓦罗在看着你" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, u.param("skill", "02", 0), {label: "史瓦罗在看着你", breakPower: 10})
+            let mark = effectFrom(e, "反击标记", u)
+            if mark {
+              b.deal(u, e, u.param("skill", "02", 1), {label: "反击标记"})
+              if u.rank < 1 { e.buffs = e.buffs.filter(fn(f) { return f != mark }) }
+            }
+          }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "是约定不是命令" {
+      run: fn(b, u) {
+        u.state.counter = u.param("ultimate", "03", 4) + (u.rank >= 6 ? 1 : 0)
+        b.buff(u, "是约定不是命令", u.param("ultimate", "03", 2), {aggro: u.param("ultimate", "03", 0) * 100}, u)
+        if u.rank >= 2 { b.buff(u, "二魂 · 攻击提高", 2, {atk: u.white.atk * 0.3}, u) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

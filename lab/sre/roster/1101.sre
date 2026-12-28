@@ -1,0 +1,150 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1101.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Bronya_00_Ability.json
+// 战技对其他目标执行 SetActionDelay(0)，对自身不执行。二魂监听 OnAfterSkillUse，四魂检查普攻的目标列表，复数目标时从场上风弱敌人中随机选取。
+
+role R1101 "1101" {
+  identity "1101"
+  name "布洛妮娅"
+  path "同谐"
+  element "风"
+  energy 120 start 60
+  technique "在旗帜下"
+  coverage "战技可手动选自己，只有其他队友会立即行动。二魂在受益者下一次施放技能后加速，插入的终结技也能触发。四魂按普攻主目标或全体普攻判定风弱点。"
+  baseStats {hp: 1241.856, atk: 582.12, def: 533.61, spd: 99}
+  stats {hp: 3800, atk: 1750, def: 1200, spd: 134, cr: 5, cd: 170, dmg: 22.4, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "风属性伤害" windDamage 22.4
+  minor "暴击伤害" cd 24
+  minor "效果抵抗" effectRes 10
+
+  eidolon 1 "养精蓄锐" {}
+  eidolon 2 "快速行军" {}
+  eidolon 3 "鼓炮齐鸣" { boost ultimate 2 boost talent 2 }
+  eidolon 4 "攻其不备" {}
+  eidolon 5 "所向克捷" { boost skill 2 boost basic 1 }
+  eidolon 6 "气贯长虹" {}
+
+  // 普攻 · 驭风的子弹
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+
+  // 战技 · 作战再部署
+  skillColumn "02" 0 {0.33, 0.363, 0.396, 0.429, 0.462, 0.495, 0.53625, 0.5775, 0.61875, 0.66, 0.693, 0.726}
+  skillColumn "02" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 终结技 · 贝洛伯格进行曲
+  skillColumn "03" 0 {0.33, 0.352, 0.374, 0.396, 0.418, 0.44, 0.4675, 0.495, 0.5225, 0.55, 0.572, 0.594}
+  skillColumn "03" 1 {0.12, 0.124, 0.128, 0.132, 0.136, 0.14, 0.145, 0.15, 0.155, 0.16, 0.164, 0.168}
+  skillColumn "03" 2 {0.12, 0.128, 0.136, 0.144, 0.152, 0.16, 0.17, 0.18, 0.19, 0.2, 0.208, 0.216}
+  skillColumn "03" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 天赋 · 先人一步
+  skillColumn "04" 0 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33}
+
+  // 秘技 · 在旗帜下
+  skillColumn "07" 0 {0.15}
+  skillColumn "07" 1 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["号令", "阵地", "军势"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {refundReady: 0, followUsed: false}
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "turnStart" and x.unit == u and not x.extra { s.followUsed = false }
+      let actor = event == "memoTurnEnd" ? x.memo : x.unit
+      if ["moveEnd", "ultimateEnd", "memoTurnEnd"].includes(event) and actor.state?.bronyaSpeedOwner == u.uid {
+        b.buff(actor, "快速行军", 1, {spd: actor.white.spd * 0.3}, u)
+        delete actor.state.bronyaSpeedOwner
+      }
+      if u.rank >= 4 and event == "attackEnd" and x.unit != u and x.tag == "普攻" and not x.copy and not s.followUsed {
+        if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) { stop }
+        let list = [...x.enemies]
+        let e = x.primary or list[0]
+        if not x.primary and list.length > 1 {
+          e = b.pick(b.targets().filter(fn(t) { return t.weak.includes("风") }), "攻其不备 · 风弱点目标")
+        }
+        if e and e.hp > 0 and e.weak.includes("风") {
+          s.followUsed = true
+          b.enqueue(u, "追加攻击", "攻其不备", fn() {
+            if not b.targetable(e) or u.buffs.some(fn(f) { return f.control }) {
+              s.followUsed = false
+              stop
+            }
+            b.strike(u, "追加攻击", fn() { return b.deal(u, e, u.param("basic", "01") * 0.8, {label: "攻其不备", breakPower: 10}) })
+            b.energy(u, 5)
+          }, 5)
+        }
+      }
+    }
+
+    hook setup(b, u) {
+      for v in teamTargets(b) {
+        if traceEnabled(u, "阵地") { b.buff(v, "阵地", 2, {def: v.white.def * 0.2}, u) }
+        if u.tech { b.buff(v, "在旗帜下", tableParam(u, "07", 1, 1), {atk: v.white.atk * tableParam(u, "07", 1, 0)}, u) }
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if traceEnabled(u, "军势") {
+        p.dmg += 10
+        mark?.("军势", u)
+      }
+      if v == u and u.state.basicCrit { p.cr = Math.max(100, p.cr) }
+    }
+
+    basic "驭风的子弹" {
+      kind: "普攻",
+      run: fn(b, u) {
+        u.state.basicCrit = traceEnabled(u, "号令")
+        b.strike(u, "普攻", fn() { return b.deal(u, b.main(), u.param("basic", "01"), {label: "驭风的子弹", breakPower: 10}) })
+        u.state.basicCrit = false
+        b.energy(u, 20)
+        b.sp(1)
+        b.advance(u, u.param("talent", "04") * 100)
+      }
+    }
+
+    skill "作战再部署" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let list = fieldTargets(b)
+        let preferred = list.find(fn(t) { return String(t.slot + 1) == String(b.cfg.auto?.ally) }) or list.find(fn(t) { return t != u }) or u
+        let v = b.chooseAlly(list, preferred)
+        if u.rank >= 1 and u.turn >= u.state.refundReady and b.random("养精蓄锐") < 0.5 {
+          b.sp(1)
+          u.state.refundReady = u.turn + 2
+        }
+        if u.rank >= 2 { v.state.bronyaSpeedOwner = u.uid }
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        cleanseDebuffs(b, v, false, 1, true)
+        b.buff(v, "作战再部署", u.param("skill", "02", 2) + (u.rank >= 6 ? 1 : 0), {dmg: u.param("skill", "02") * 100}, u)
+        if v != u { b.actNow(v) }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "贝洛伯格进行曲" {
+      allies: true,
+      run: fn(b, u) {
+        let atk = u.param("ultimate", "03")
+        let cd = b.stat(u, true).cd / 100 * u.param("ultimate", "03", 1) + u.param("ultimate", "03", 2)
+        for v in teamTargets(b) {
+          b.emit("targetAlly", {unit: u, target: v, kind: "终结技", group: true})
+          let boost = b.buff(v, "贝洛伯格进行曲", u.param("ultimate", "03", 3), {atk: v.white.atk * atk, cd: cd * 100}, u, ["cd"])
+          // LifeStepImmediately 为真，在已进入行动选择的队友身上本回合即扣层。
+          if b.choosing == v { boost.born = -1 }
+        }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

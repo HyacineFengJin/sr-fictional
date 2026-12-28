@@ -1,0 +1,179 @@
+use Battle
+
+// 来自 Content/role-1304.json。Nanoka 4.7.55。
+role R1304 "1304" {
+  identity "1304"
+  name "砂金"
+  path "存护"
+  element "虚数"
+  energy 110 start 55
+  technique "红黑之间"
+  coverage "盲注按受击目标和队友追击累计。WIP · 秘技未公布各档概率，默认采用大概率档。共用护盾池。"
+  baseStats {hp: 1203.048, atk: 446.292, def: 654.885, spd: 106}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "防御百分比" defPct 35
+  minor "虚数属性伤害" imaginaryDamage 14.4
+  minor "效果抵抗" effectRes 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "囚徒博弈" {}
+  eidolon 2 "有限理性" {}
+  eidolon 3 "最高倍率" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "意外绞刑" {}
+  eidolon 5 "模糊厌恶" { boost skill 2 boost talent 2 }
+  eidolon 6 "猎鹿游戏" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.16, 0.17, 0.18, 0.19, 0.2, 0.208, 0.216, 0.224, 0.232, 0.24, 0.248, 0.256, 0.264, 0.272, 0.28}
+  skillColumn "02" 1 {80, 128, 164, 200, 224, 248, 266, 284, 302, 320, 338, 356, 374, 392, 410}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}
+  skillColumn "03" 1 {1.62, 1.728, 1.836, 1.944, 2.052, 2.16, 2.295, 2.43, 2.565, 2.7, 2.808, 2.916, 3.024, 3.132, 3.24}
+  skillColumn "03" 2 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "03" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 1 {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}
+  skillColumn "04" 2 {0.125, 0.1375, 0.15, 0.1625, 0.175, 0.1875, 0.203125, 0.21875, 0.234375, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.3125}
+  skillColumn "04" 3 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "04" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.24}
+  skillColumn "07" 1 {0.36}
+  skillColumn "07" 2 {0.6}
+  skillColumn "07" 3 {3}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["杠杆", "热手", "宾果！"]
+    data state = {chips: 0, limit: 0, cd: 0}
+    data fields = {chips: ["盲注", 10], cd: ["免控冷却", 2], limit: ["宾果！", 3]}
+
+    fn held(v, u) { return v.shield > 0 and effectFrom(v, "坚垣筹码", u) }
+    fn protect(b, u, small = false) {
+      let p = b.stat(u)
+      let factor = 1 + p.shieldBonus / 100
+      let full = (p.def * u.param("skill", "02") + u.param("skill", "02", 1)) * factor
+      let list = fieldTargets(b)
+      let low = list.slice().sort(fn(a, c) { return a.shield - c.shield })[0]
+      for v in list {
+        let old = v.shield
+        let add = small ? (p.def * 0.072 + 96) * factor * (v == low ? 2 : 1) : full
+        v.shield = Math.min(full * 2, old + add)
+        let effect = b.buff(v, "坚垣筹码", 3, {}, u)
+        effect.srShield = true
+        b.emit("shield", {unit: v, from: u, effect: effect, amount: v.shield - old})
+      }
+    }
+    fn earn(b, u, n) {
+      u.state.chips = Math.min(10, u.state.chips + n)
+      if u.state.chips < 7 or u.waiting { stop }
+      u.waiting = true
+      b.enqueue(u, "追加攻击", "枪口以右", fn() {
+        u.waiting = false
+        u.state.chips -= 7
+        if u.rank >= 4 { b.buff(u, "四魂", 2, {def: 0.4 * u.white.def}) }
+        b.strike(u, "追加攻击", fn() {
+          repeat talentParam(u, 1) + (u.rank >= 4 ? 3 : 0) as i {
+            if not b.targets().length { break }
+            b.deal(u, b.pick(b.targets(), "枪口以右"), talentParam(u, 2), {base: b.stat(u).def, label: "枪口以右", breakPower: 10 / 3})
+            b.energy(u, 1)
+          }
+        })
+        if traceEnabled(u, "宾果！") { protect(b, u, true) }
+      })
+    }
+    hook setup(b, u) {
+      if u.tech {
+        for v in fieldTargets(b) { b.buff(v, "红黑之间", 3, {def: v.white.def * 0.36}, u) }
+      }
+      if traceEnabled(u, "热手") { protect(b, u) }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "turnStart" and x.unit == u and not x.extra {
+        s.limit = 0
+        if s.cd { s.cd -= 1 }
+      }
+      if event == "beforeControl" and x.unit == u and not x.prevent and not s.cd and held(u, u) {
+        x.prevent = true
+        s.cd = talentParam(u, 4)
+      }
+      if event == "enemyAttackStepEnd" {
+        for v in x.shielded {
+          if effectFrom(v, "坚垣筹码", u) { earn(b, u, v == u ? 2 : 1) }
+        }
+      }
+      if event == "attackEnd" and x.unit != u and b.isFollow(x.tag) and held(x.unit, u) and s.limit < 3 and traceEnabled(u, "宾果！") {
+        s.limit += 1
+        earn(b, u, 1)
+      }
+    }
+    hook modifiers(b, u, v, p) {
+      if held(v, u) {
+        p.effectRes += 100 * talentParam(u, 3)
+        if u.rank >= 1 { p.cd += 20 }
+      }
+      if u == v and u.rank >= 6 { p.dmg += Math.min(150, 50 * b.available().filter(fn(a) { return a != u and a.shield > 0 }).length) }
+    }
+    hook share(b, u, v, p) {
+      if v == u and traceEnabled(u, "杠杆") { p.cr += Math.min(48, Math.max(0, Math.floor((b.stat(u, true).def - 1600) / 100) * 2)) }
+    }
+    hook modifyHit(b, u, x) {
+      if effectFrom(x.e, "惊惶", u) { x.s.cd += 100 * u.param("ultimate", "03", 2) }
+    }
+
+    basic "直观投注" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let e = b.main()
+        b.strike(u, "普攻", fn() {
+          if u.rank >= 2 {
+            let mods = {}
+            for a in ["火", "物理", "风", "冰", "雷", "虚数", "量子"] { mods[a + "ResDown"] = 12 }
+            applyDebuff(b, u, e, "二魂", 3, mods)
+          }
+          b.deal(u, e, u.param("basic", "01"), {base: b.stat(u).def, label: "直观投注", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "繁荣基石" {
+      kind: "战技",
+      prefer: fn(b, u) { return fieldTargets(b).some(fn(v) { return v.shield < 400 }) },
+      run: fn(b, u) {
+        b.pay(u)
+        protect(b, u)
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "轮盘勋爵" {
+      run: fn(b, u) {
+        earn(b, u, 1 + Math.floor(b.random("盲注") * u.param("ultimate", "03")))
+        let e = b.main()
+        b.strike(u, "终结技", fn() {
+          applyDebuff(b, u, e, "惊惶", 3, {})
+          b.deal(u, e, u.param("ultimate", "03", 1), {base: b.stat(u).def, label: "轮盘勋爵", breakPower: 30})
+        })
+        if u.rank >= 1 { protect(b, u) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

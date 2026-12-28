@@ -6,6 +6,7 @@ function applyDebt(e,ratio){
 const wish=u=>{u.state.wish=Math.min(10,u.state.wish+1)}
 defineRole({
  globalSkill:{
+   triggered(b){return !!b.aha},
    status(b){return b.aha?'阿哈时刻的基础速度为 '+b.world.ahaBase+'。实际速度为 '+Number(b.aha.speed().toFixed(3))+'。':'获得笑点时生成阿哈时刻，暂无可参演单位时施放要有笑声。'},
    name:'阿哈时刻在',desc:'将阿哈时刻的基础速度从 80 提高至星神★阿哈的基础速度。出战时读出战实例，场外可选择仓库实例。',
    setup(b,owner){

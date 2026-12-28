@@ -29,7 +29,7 @@ function skullPalm(d,pool,side){
  function rescue(b,e){
    clear(b,e,true)
    b.joy(20)
-   for(const u of b.living())b.buff(u,'魔术助理的提示',2,{pen:20})
+   for(const u of b.living())b.buff(u,'魔术助理的提示',2,{pen:20}).teamAura=true
  }
  function grab(b,e){
    const team=b.available()

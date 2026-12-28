@@ -1,0 +1,273 @@
+use Battle
+
+role R1501 "1501" {
+  identity "1501"
+  name "火花"
+  path "欢愉"
+  element "火"
+  energy 160 start 80
+  technique "流量变现"
+  coverage "互动按每次直播重置奖池、连空跨轮累计。初始保底计数以实例为准，抽取模型可调整。手动改轴可指定本次直播的互动次数上限。"
+  baseStats {hp: 1047.816, atk: 640.332, def: 460.845, spd: 107}
+  stats {hp: 1047.816, atk: 640.332, def: 460.845, spd: 107}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "欢愉度" el 28
+  minor "暴击率" cr 12
+  minor "暴击伤害" cd 13.3
+
+  eidolon 1 "#全网热搜：她是谁？" {}
+  eidolon 2 "#观众的眼睛是雪亮的" {}
+  eidolon 3 "#请点击：心跳超链接" { boost skill 2 boost basic 1 boost show 1 }
+  eidolon 4 "#硬控！顶级表情管理" {}
+  eidolon 5 "#世界破烂，小花缝补" { boost ultimate 2 boost talent 2 boost show 1 }
+  eidolon 6 "#锵锵，即将绝版的我" {}
+
+  // 普攻 · 哑火了吗
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+
+  // 战技 · 尖叫！火花花连线中
+  skillColumn "02" 0 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "02" 1 {28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 3 {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7}
+  skillColumn "02" 4 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+
+  // 终结技 · 万我狂欢，镜头不要停
+  skillColumn "03" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 1 {0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.425, 0.45, 0.475, 0.5, 0.52, 0.54}
+  skillColumn "03" 2 {0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6}
+
+  // 天赋 · 幕后花手
+  skillColumn "04" 0 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "04" 1 {0.24, 0.264, 0.288, 0.312, 0.336, 0.36, 0.39, 0.42, 0.45, 0.48, 0.504, 0.528}
+  skillColumn "04" 2 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44}
+  skillColumn "04" 3 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+
+  // 普攻 · 百花齐放，胜者独享！
+  skillColumn "08" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+  skillColumn "08" 1 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55}
+
+  // 战技 · 互动陷阱
+  skillColumn "09" 0 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "09" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "09" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "09" 3 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22}
+  skillColumn "09" 4 {0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08125, 0.0875, 0.09375, 0.1, 0.105, 0.11}
+
+  // 参数表 10
+  skillColumn "10" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1}
+  skillColumn "10" 1 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55}
+
+  // 欢愉技 · 信号溢出：好戏返场！
+  skillColumn "20" 0 {0.125, 0.1375, 0.15, 0.1625, 0.175, 0.1875, 0.203125, 0.21875, 0.234375, 0.25, 0.2625, 0.275}
+  skillColumn "20" 1 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55}
+  skillColumn "20" 2 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+  skillColumn "20" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {0.5}
+  skillColumn "07" 2 {10}
+  skillColumn "29" 0 {0.15, 0.2}
+  skillColumn "29" 1 {10, 10}
+  skillColumn "29" 2 {1, 1}
+  skillColumn "29" 3 {8, 12}
+  skillColumn "29" 4 {0.5, 1.2}
+
+  battle {
+    fn ascTrace(b, u, i) {
+      return tableParam(u, "29", b.world.ascTier >= 2 ? 2 : 1, i)
+    }
+
+    fn interact(b, u) {
+      let s = u.state
+      let k = b.cfg.rates
+      let count = 0
+      let wins = 0
+      let ceiling = u.param("skill", "02")
+      let refund = u.param("skill", "09", 0)
+      let options = [{id: "auto", label: "自动 · 尽量互动"}]
+      repeat ceiling as i {
+        options.push({id: "" + (i + 1), label: "最多互动 " + (i + 1) + " 次",
+          enabled: i < s.spark + b.world.sp + k.cap * refund})
+      }
+      let input = b.command("move", "直播连线 · 互动次数上限", options, "auto", "战技点和爆点用完时提前结算", false)
+      if input != "auto" { ceiling = Number(input) }
+      let draws = 0
+      while count < ceiling and (s.spark > 0 or b.world.sp > 0) and b.targets().length {
+        count += 1
+        let use = s.spark ? "爆点" : "战技点"
+        b.pay(u, "spark")
+        // MinorPrize 即使已无大奖仍增加连空。Skill11 仅重置奖池，不重置连空。
+        if draws >= k.pool { wins = 0; draws = 0 }
+        let remaining = k.pool - draws
+        draws += 1
+        let hard = s.misses + 1 >= k.pity
+        let p = wins >= k.cap ? 0 : k.model == "curve" ? k.curve[Math.min(k.curve.length - 1, s.misses)] : hard ? 100 : 100 * (k.cap - wins) / remaining
+        let red = b.random("互动 " + count + " · 红红火火 " + Number(p.toFixed(3)) + "%" + (p == 100 ? " · 保底" : "")) * 100 < p
+        if red {
+          wins += 1
+          s.misses = 0
+          b.sp(refund, u)
+        } else { s.misses += 1 }
+        let gain = u.param("skill", "09", red ? 2 : 1)
+        if red and b.world.asc {
+          gain += Math.min(ascTrace(b, u, 3), ascTrace(b, u, 2) * Math.floor(s.good / ascTrace(b, u, 1)))
+        }
+        b.joy(gain)
+        b.note("第 " + count + " 次 · " + use + " → " + (red ? "红红火火" : "恍恍惚惚") + " +" + gain + " · 剩 " + b.world.sp + " 点")
+      }
+      return count
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["甜蜜！笑点签售会", "炫目！人设万花筒", "沸腾！真伪调色盘"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, show: 10}
+    data order = 144
+    data state = {spark: 0, misses: 4}
+    data fields = {spark: ["爆点", 30], misses: ["保底计数", 100]}
+
+    hook on(b, u, event, x) {
+      if event == "boot" and u.tech {
+        b.enqueue(u, "秘技", "流量变现", fn() {
+          let old = b.world.sp
+          b.strike(u, "秘技", fn() {
+            for t in b.targets() {
+              b.deal(u, t, tableParam(u, "07", 1, 1), {label: "拉黑 · 火属性直伤"})
+            }
+          })
+          let gain = tableParam(u, "07", 1)
+          b.sp(gain, u)
+          b.note("主动攻击被拉黑目标 · 恢复 " + (b.world.sp - old) + " 战技点，溢出 " + (old + gain - b.world.sp))
+        }, 0)
+      }
+      if event == "showEnd" and u.rank >= 1 {
+        b.joy(5)
+        b.note("火花一魂 · 笑点 +5")
+        if u.rank >= 2 {
+          u.state.spark += 2
+          u.pendingSpark = (u.pendingSpark or 0) + 1
+          b.extraTurn(u, "火花二魂")
+          b.note("火花二魂 · 爆点 +2，获得额外回合")
+        }
+      }
+      if event == "turnStart" and x.unit == u and x.cause == "火花二魂" {
+        u.pendingSpark = Math.max(0, (u.pendingSpark or 0) - 1)
+      }
+      if event == "waveStart" and u.pendingSpark {
+        repeat u.pendingSpark as i { b.extraTurn(u, "火花二魂") }
+      }
+      if event == "spent" and x.unit == u and u.rank >= 2 and x.used == "spark" {
+        let old = u.buffs.find(fn(f) { return f.name == "观众的眼睛是雪亮的" })
+        let stacks = Math.min(4, (old?.count or 0) + 1)
+        b.buff(u, "观众的眼睛是雪亮的", 2, {cd: 10 * stacks}).count = stacks
+      }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if u.rank >= 1 { p.pen += Math.min(15, 1.5 * b.world.joy) }
+      if traceEnabled(u, "沸腾！真伪调色盘") { p.cd += Math.min(80, 8 * b.world.joy) }
+      if b.world.asc { p.ignore += 100 * ascTrace(b, u, 0) }
+      if v == u {
+        if u.rank >= 6 { p.pen += 20 }
+        p.el += u.gear.pairs ? 0 : 28
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if v == u and traceEnabled(u, "甜蜜！笑点签售会") {
+        p.el += cap(5 * Math.floor((convertibleStat(b, u, "atk") - 2000) / 100), 0, 80)
+        mark?.("甜蜜！笑点签售会", u)
+      }
+    }
+
+    basic "哑火了吗" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "哑火了吗", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "百花齐放，胜者独享！" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return b.world.sp or u.state.spark },
+      run: fn(b, u) {
+        let count = interact(b, u)
+        let main = b.main()
+        let ts = [main, ...b.targets().filter(fn(e) { return Math.abs(e.slot - main.slot) == 1 })]
+        b.strike(u, "强化普攻", fn() {
+          for e in ts {
+            b.deal(
+              u,
+              e,
+              u.param("basic", "08", e == main ? 0 : 1) + count * u.param("skill", "09", e == main ? 3 : 4),
+              {label: "直播连线", breakPower: e == main ? 10 : 5}
+            )
+          }
+          if u.state.good {
+            for e in ts {
+              elHit(b, u, e, u.param("talent", "04", e == main ? 2 : 3), "幕后花手")
+            }
+            repeat count as i {
+              elHit(b, u, b.pick(ts.filter(fn(t) { return t.hp > 0 })), u.param("talent", "04", 0), "互动追加", {breakPower: 5})
+            }
+          }
+        }, {primary: main})
+        b.sp(1)
+        b.energy(u, 40)
+      }
+    }
+
+    ultimate "万我狂欢，镜头不要停" {
+      run: fn(b, u) {
+        if u.rank >= 4 {
+          b.joy(5)
+          b.buff(u, "顶级表情管理", 3, {el: 36})
+        }
+        let bonus = traceEnabled(u, "炫目！人设万花筒") ? Math.min(3, memberCount(b)) : 0
+        b.joy(u.param("ultimate", "03") + [0, 2, 4, 8][bonus])
+        u.state.spark += [0, 1, 1, 4][bonus]
+        b.strike(u, "终结技", fn() {
+          for t in b.targets() {
+            b.deal(
+              u,
+              t,
+              u.param("ultimate", "03", 1) + u.param("ultimate", "03", 2) * b.stat(u).el / 100,
+              {label: "终结技直伤", breakPower: 20}
+            )
+          }
+          if u.state.good {
+            for t in b.targets() {
+              elHit(b, u, t, u.param("talent", "04", 1), "幕后花手")
+            }
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+    data show = {
+      name: "信号溢出：好戏返场！",
+      run: fn(b, u, n) {
+        let m = b.world.asc ? 1 + ascTrace(b, u, 4) : 1
+        let hits = u.param("show", "20", 2)
+        if u.rank >= 6 { hits = Math.min(40, hits + Math.floor(n)) }
+        b.strike(u, "欢愉技", fn() {
+          for e in b.targets() {
+            elHit(b, u, e, u.param("show", "20", 1) * m, "好戏返场", {points: n, breakPower: 20 / 3})
+          }
+          u.state.spark += u.param("show", "20", 3)
+          repeat hits as i {
+            if not (b.targets().length) { break }
+            elHit(b, u, b.pick(b.targets()), u.param("show", "20", 0) * m, "随机追加", {points: n, breakPower: 5 / 3})
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

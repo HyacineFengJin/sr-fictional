@@ -1,0 +1,144 @@
+use Battle
+
+// 来自 Content/role-1202.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1202 "1202" {
+  identity "1202"
+  name "停云"
+  path "同谐"
+  element "雷"
+  energy 130 start 65
+  technique "惠风和畅"
+  coverage "赐福只保留最新目标，攻击力按施放时快照。赐福附伤从本次攻击命中的存活目标中随机选一个。二魂冷却按赐福持有者独立记录，在其行动时刷新。"
+  baseStats {hp: 846.72, atk: 529.2, def: 396.9, spd: 112}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "防御百分比" defPct 22.5
+  minor "雷属性伤害" lightningDamage 8
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "春风得意，时运驰骋" {}
+  eidolon 2 "君子惠渥，晏笑承之" {}
+  eidolon 3 "青丘遗泽" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "鸣火机变，度时察势" {}
+  eidolon 5 "绥绥狐魅" { boost skill 2 boost talent 2 }
+  eidolon 6 "和气生财，泽盈四方" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  skillColumn "02" 1 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 3 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.3875, 0.425, 0.4625, 0.5, 0.53, 0.56, 0.59, 0.62, 0.65}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {50}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["驻晴", "止厄", "亨通"]
+    data state = {used: false}
+    data fields = {}
+
+    fn blessed(b, u) {
+      return fieldTargets(b).find(fn(v) { return hasEffectFrom(v, "赐福", u) })
+    }
+
+    fn partner(b, u, list) {
+      let allies = list.filter(fn(v) { return v != u })
+      return allies.sort(fn(a, d) { return b.stat(d).atk - b.stat(a).atk })[0] or u
+    }
+
+    hook setup(b, u) {
+      u.benedictionCD = bag()
+      if u.tech { b.energy(u, 50, true, "惠风和畅") }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "turnStart" and x.unit == u and traceEnabled(u, "亨通") { b.energy(u, 5) }
+      let v = blessed(b, u)
+      if not v { stop }
+      // Rank02_CD 挂在获得赐福的目标上，OnAllowAction 才移除。
+      if event == "turnStart" and x.unit == v or event == "memoTurnStart" and x.memo == v {
+        u.benedictionCD.delete(v)
+        u.state.used = false
+      }
+      if x.unit == v {
+        if event == "ultimateEnd" and u.rank >= 1 { b.buff(v, "一魂 · 速度提高", 1, {spd: v.white.spd * 0.2}, u) }
+        if event == "kill" and u.rank >= 2 and not u.benedictionCD.has(v) {
+          u.benedictionCD.add(v)
+          u.state.used = true
+          b.energy(v, 5, false, "二魂 · 赐福击杀")
+        }
+      }
+      if event == "attackEnd" and x.enemies.size {
+        if x.unit == u {
+          for e in x.enemies { b.deal(v, e, u.param("talent", "04", 0), {element: "雷", additional: true, label: "紫电扶摇"}) }
+        }
+        if x.unit == v {
+          let available = [...x.enemies].filter(fn(t) { return b.targetable(t) })
+          if not available.length { stop }
+          let e = b.pick(available, "赐福 · 附伤目标")
+          b.deal(v, e, u.param("skill", "02", 0) + (u.rank >= 4 ? 0.2 : 0), {element: "雷", additional: true, label: "赐福"})
+        }
+      }
+    }
+
+    basic "逐客令" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [3, 7], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01") * w, {label: "逐客令", breakPower: 10 * w, dmg: traceEnabled(u, "止厄") ? 40 : 0})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "祥音和韵" {
+      kind: "战技",
+      prefer: fn(b, u) { return not blessed(b, u) },
+      run: fn(b, u) {
+        b.pay(u)
+        let list = fieldTargets(b)
+        let v = b.chooseAlly(list, partner(b, u, list))
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        for t in list { t.buffs = t.buffs.filter(fn(f) { return f.name != "赐福" or f.by != u.uid }) }
+        u.state.used = u.benedictionCD.has(v)
+        let atk = Math.min(v.white.atk * u.param("skill", "02", 1), b.stat(u).atk * u.param("skill", "02", 3))
+        b.buff(v, "赐福", u.param("skill", "02", 2), {atk: atk}, u, ["atk"])
+        if traceEnabled(u, "驻晴") { b.buff(u, "驻晴", 1, {spd: u.white.spd * 0.2}, u) }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "庆云光覆仪祷" {
+      allies: true,
+      run: fn(b, u) {
+        let list = b.available()
+        let ally = blessed(b, u)
+        let v = b.chooseAlly(list, list.includes(ally) ? ally : partner(b, u, list))
+        b.emit("targetAlly", {unit: u, target: v, kind: "终结技"})
+        b.energy(v, u.param("ultimate", "03", 0) + (u.rank >= 6 ? 10 : 0), true, "庆云光覆仪祷")
+        b.buff(v, "庆云光覆仪祷", u.param("ultimate", "03", 1), {dmg: u.param("ultimate", "03", 2) * 100}, u)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

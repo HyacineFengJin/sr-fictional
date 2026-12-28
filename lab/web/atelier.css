@@ -1,0 +1,435 @@
+/* Workshop · code remains a quiet ink surface. Definition types use the
+   same physical symbols in the outline and the reader, in either language. */
+body.studio,body.studio.editing{
+ --stroke:#a7c2ff33;--ink:#b4bfdc;--muted:#aab4d0;--sub:#bcc6df;--editor-bg:#0f1322;
+ --violet:#c6b7ff;--txt:#f0f3ff;--soft:#262d48;--card:#181e33;
+ background:#0e1223;color:#eef0fb
+}
+#studioHead .headTools .link{color:#d0d7ea}
+#studioHead .headTools :is(.enterSim,.stdlib){color:var(--starlight)}
+#studioHead .headTools .link:hover{color:white}
+#studioHead .secondary,.studio .modalfoot .secondary,.studio .atlasActions .secondary{
+ color:#e3e9fd;background:#202740a8;border:1px solid #aebfe063;border-radius:22px
+}
+#studioHead .secondary:hover,.studio .modalfoot .secondary:hover,.studio .atlasActions .secondary:hover{background:#343c58;border-color:#cad6f8}
+.studio #studioHead .headTools .link{white-space:nowrap}
+@media(max-width:1060px){#studioHead .headTools .stdlib{display:none}}
+.studio.editing .sideLeft{
+ background:linear-gradient(165deg,#222a45c9 0,#171d30f9 35%,#151a2bf5 78%,#1d213af2),
+  var(--atlas-orb) right -140px bottom -138px / 415px auto no-repeat,#131a2f
+}
+.studio.editing .sideTitle,#skillText .textTop{
+ position:relative;color:#f6f6ff;letter-spacing:.05em;
+ background:linear-gradient(100deg,#292e4c73,#1a2035ed 55%),var(--track) center center/360px auto no-repeat
+}
+.studio.editing .sideTitle>svg,#skillText .textTop>svg{color:var(--starlight);filter:drop-shadow(0 0 5px #fcd08044)}
+.studio.editing .sideLeft .icon:hover,.studio.editing .editorTools .icon:hover,#skillText button.proseTool:hover{background:#a2b4ee26}
+.studio.editing #srProject,.studio.editing #filterSymbols{
+ background-color:#0f1528bd;border-color:#9db4ed47;box-shadow:inset 0 1px 6px #0b122b38;
+ color:#eff3ff;font-size:13px;border-radius:3px 10px 3px 3px
+}
+.studio.editing #srProject:hover,.studio.editing #srProject:focus{border-color:#f9dc99bb}
+.sideLeft .projectTag{color:#b9c2df}
+.sideLeft .projectTag .link{color:#f5d69a}
+.sideLeft .leaf,.workTab{color:#bac6e5}
+.sideLeft .leaf{position:relative;border-radius:3px 10px 3px 3px;gap:10px}
+.sideLeft .leaf svg,.workTab svg{color:#aebcff}
+.sideLeft .leaf:not(.chosen):hover,#outline .symbol:hover{background:#8aa6f31a;color:#f4f6ff}
+.sideLeft .leaf.chosen{
+ color:#24243c;background:linear-gradient(109deg,#fffcf2,#e2e6f1 80%,#d0d6ed);
+ box-shadow:inset 0 0 0 1px #ffffffad,0 3px 9px #07091533;font-weight:650
+}
+.sideLeft .leaf.chosen svg{color:#434978;stroke-width:2}
+.sideLeft .leaf.chosen:after{content:"";background:#716ba4;width:10px;height:12px;clip-path:var(--spark-shape);margin-left:auto;flex:none}
+.sideLeft .leaf.chosen .fileDot{background:#934d27}
+.studio.editing .outlineHead{border-block:1px solid var(--stroke);margin-bottom:6px}
+
+[data-skill]{
+ --skill:#b9c7ea;
+ --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1 22 12 12 23 2 12ZM12 5 6 12l6 7 6-7ZM12 8l3 4-3 4-3-4Z'/%3E%3C/svg%3E")
+}
+[data-skill=普攻]{
+ --skill:#89e1db;
+ --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 2 20 9 12 17 9 14ZM2 22l1-4 4-3-2-4 8 8-4-2-3 4ZM7 12l1-3 7-6-5 8Z'/%3E%3C/svg%3E")
+}
+[data-skill=战技],[data-skill^=强化]{
+ --skill:#94caff;
+ --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m13 1 2 8 8 2-8 3-4 9-2-8-8-2 8-3ZM5 3l1 3 3 1-3 1-2 3-1-3-3-1 3-1Zm15 11 1 3 3 1-3 1-1 4-1-4-3-1 3-1Z'/%3E%3C/svg%3E")
+}
+[data-skill^=强化]{--skill:#afb2ff}
+[data-skill^=终结],[data-skill=终技]{
+ --skill:#ffdc96;
+ --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 0 2 8 6-4-4 6 8 2-8 2 4 6-6-4-2 8-2-8-6 4 4-6-8-2 8-2-4-6 6 4Z'/%3E%3C/svg%3E")
+}
+[data-skill=秘技],[data-skill=天赋],[data-skill*=忆灵]{--skill:#c5b5ff}
+[data-skill=行迹],[data-skill=额外能力]{--skill:#a7c6e2;--cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 1 4 4-4 4-4-4ZM4 9l4 4-4 4-4-4Zm16 0 4 4-4 4-4-4ZM12 15l4 4-4 4-4-4Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='m4 13 8-8 8 8-8 6Z'/%3E%3C/svg%3E")}
+[data-skill^=E],[data-skill^=星魂]{
+ --skill:#e4b8fa;
+ --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='m12 0 9 8-9 16L3 8Zm0 3-5 5h10Zm-5 7 4 9-1-9zm10 0h-3l-1 9Z'/%3E%3C/svg%3E")
+}
+[data-skill=资源],[data-skill=状态]{--skill:#ffc394}
+[data-skill=事件],[data-skill=信号],[data-skill=函数],[data-skill=回调]{--skill:#80dac5}
+[data-skill=方法]{--skill:#afbfda}
+[data-skill=欢愉技],[data-skill=特殊技能]{--skill:#ffb1cc}
+#outline .symbol small,#skillText .proseEntry .skillBlock small{
+ color:var(--skill);display:inline-flex;align-items:center;gap:4px;justify-content:center;
+ background:color-mix(in srgb,var(--skill) 11%,#171d30);border-radius:2px 6px 2px 2px
+}
+#outline .symbol small{min-width:48px;line-height:19px;font-size:11px;font-weight:540;padding-inline:5px}
+#outline .symbol small:before,#skillText .proseEntry .skillBlock small:before{
+ content:"";display:block;width:13px;height:13px;mask:var(--cut) center / contain no-repeat;background:currentColor;flex:none
+}
+#outline .symbol{font-size:13px;color:#cbd2e8;gap:8px;padding-inline:7px;border-radius:3px 9px 3px 3px}
+#outline .symbol.current{
+ background:linear-gradient(105deg,#e5bc6740,#fbd37c12);color:#ffe8b7;
+ box-shadow:inset 0 0 0 1px #ebcb805c
+}
+#outline .symbol.current:before{background:#ffe19c}
+#outline .symbol.current small{color:#1e2636;background:#f5da9e}
+#outline .symbol .srSymbolSource{display:block;font:11px/16px ui-monospace,monospace;opacity:.74;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1160px){#outline .symbol small{min-width:34px}#outline .symbol small:before{display:none}}
+@media(min-width:1161px){.studio .sideLeft{container:outline / inline-size}}
+@container outline (max-width:203px){#outline .symbol small{min-width:34px}#outline .symbol small:before{display:none}}
+
+/* Source workspace */
+.studio.editing .tabStrip{background:#151a2d;border-color:var(--stroke)}
+.workTab{border-right-color:var(--stroke)}
+.workTab.chosen{
+ color:#f9f4e9;background:linear-gradient(180deg,#f1c58713,transparent),var(--editor-bg);
+ border-top-color:#f4d58c;font-weight:650
+}
+.workTab.chosen svg{color:var(--starlight)}
+.workTab:hover:not(.chosen){background:#202744;color:white}
+.srEditor,.srBread{background:var(--editor-bg)}
+.studio.editing .srBread{color:#a6b1cf;background:#14192a;border-color:#9fb7ff20}
+.studio.editing .srBread b{color:#e4e9ff;font-weight:600}
+.studio.editing .srBread .convert{color:#acdfeb}
+.studio.editing .srBread svg,.studio.editing .srBread .link{color:#bbc7df}
+.studio.editing .srBread :is(.link,.convert):hover{color:#ffdf96}
+.studio.editing .srCodeHost .srCode .cm-gutters{background:#111729;color:#8091b4}
+.studio.editing .srCodeHost .srCode .cm-activeLine{background:linear-gradient(90deg,#343b5a88,#252c4773 78%,transparent)}
+.studio.editing .srCodeHost .srCode .cm-activeLineGutter{color:#ffe5ac;background:#33334a}
+.studio.editing .srCodeHost .srCode .cm-lineNumbers .cm-activeLineGutter{box-shadow:inset 2px 0 #f7d592}
+.studio.editing .srCodeHost .srCode .cm-selectionBackground{background-color:#4c5481}
+.studio .srCodeComment{color:#899eb9;font-style:italic}
+.studio .srCodeKeyword{color:#c7affe}
+.studio .srCodeString{color:#98dfcd}
+.studio .srCodeNumber,.studio .srCodeBool{color:#ffce86}
+.studio .srCodeRef,.studio .srCodeField{color:#90d3ff}
+.studio .srCodeFunction{color:#76e4e3}
+.studio .srCodeType{color:#e2dbff}
+.studio .srCodeBrace{color:#9caed3}
+.studio .srGrip:is(:hover,:active):after{background:#f2d69c}
+
+/* Action description follows the selected definition. */
+.studio.editing #skillText{
+ --read-ink:#f0f3ff;--read-gold:#ffda93;--read-line:#aec6fa2b;--read-bg:#161b2e;
+ background:linear-gradient(180deg,#1d243f 0,var(--read-bg) 40%);color:var(--read-ink)
+}
+.studio #skillText .textTop .textState{font-size:11px;color:#9adfcf;letter-spacing:0;display:flex;align-items:center;gap:5px}
+.studio #skillText .textTop .textState:before{content:"";width:5px;height:5px;background:currentColor;transform:rotate(45deg);flex:none}
+.studio #skillText .textProfile{
+ background:linear-gradient(110deg,#11162aa6 10%,transparent 82%),radial-gradient(ellipse 57% 146% at 97% 58%,color-mix(in srgb,var(--hue) 55%,white),transparent 99%),linear-gradient(118deg,#282951 2%,color-mix(in srgb,var(--hue) 50%,#211b36) 90%);
+ border:1px solid color-mix(in srgb,var(--hue) 58%,#363b68);border-radius:3px 16px 3px 3px;
+ box-shadow:inset 0 0 0 2px #ffffff0b,0 5px 11px #05051b36
+}
+.studio #skillText .textProfile:before{
+ width:auto;aspect-ratio:auto;inset:0;border:0;border-radius:0;opacity:.45;box-shadow:none;
+ background:var(--atlas-orb) 86% 49% / auto 238% no-repeat,var(--stars) left center/280px auto;mask-image:linear-gradient(90deg,#0005,black)
+}
+.studio #skillText .textProfile:after{
+ content:"";height:2px;position:absolute;left:0;bottom:0;width:78%;
+ background:linear-gradient(90deg,#ffebb6,var(--hue),transparent)
+}
+.studio #skillText .textProfile :is(img,.drawAvatar){mask-image:linear-gradient(100deg,transparent 4%,#000 47%)}
+.studio #skillText .textProfile small{display:flex;align-items:center;gap:6px;color:#fff0d2}
+.studio #skillText .textProfile small svg{color:var(--tone)}
+.studio #skillText .textProfile b{letter-spacing:.055em;font-size:21px;text-shadow:0 2px 7px #110d2f90}
+.studio #skillText .textProfile img{object-position:center 31%}
+.studio #skillText .proseSourceNote{
+ color:#bbcae6;font-size:12px;line-height:1.65;padding:9px 0 9px 12px;
+ border-bottom:1px solid var(--read-line);background:linear-gradient(90deg,#b9b8f712,transparent)
+}
+.studio #skillText .proseEntry .proseLink{color:#bcd7fc}
+.studio #skillText .proseEntry .proseLink:hover{color:#ffdc9b}
+.studio #skillText .proseLinks{display:flex;flex-wrap:wrap;gap:3px 10px;margin:3px 0 10px}
+.studio #skillText .proseLinks .proseLink{margin:0}
+.studio #skillText .proseLevels{
+ background:linear-gradient(180deg,#191f35,#181e33);border-color:var(--read-line);
+ box-shadow:0 4px 8px #0f142220
+}
+.studio #skillText .proseLevels label{
+ background:#0f1425a6;color:#cbd6ea;border:1px solid #acbfee45;border-radius:4px 9px 4px 4px
+}
+.studio #skillText .proseLevels label:hover,.studio #skillText .proseLevels label:focus-within{border-color:#f3d59f99}
+.studio #skillText .proseLevels select{color:#ffdc9b}
+.studio #skillText .proseEntry{border-color:#a2b9e42b}
+.studio #skillText .skillBlock{padding-block:13px}
+.studio #skillText .skillBlock>span:first-child{align-items:center;gap:8px}
+.studio #skillText .skillBlock b{color:#f6f8ff;letter-spacing:.025em}
+.studio #skillText .skillBlock small{padding:2px 6px}
+.studio #skillText .skillBlock i{color:#acb9d8}
+.studio #skillText .skillBlock.located{
+ background:linear-gradient(110deg,#ecbc6919,transparent 87%);
+ box-shadow:inset 0 1px #f2c97d33,inset 0 -1px #f2c97d33
+}
+.studio #skillText .skillBlock:not(:disabled):hover{background-color:#90a7f30b}
+.studio #skillText .skillBlock.located:before{background:#f6d798;top:16px;left:-2px}
+.studio #skillText .skillBlock.located b{color:#ffe5ad}
+.studio #skillText .proseEntry p{color:#c9d2e8;line-height:1.8}
+.studio #skillText .proseEntry p strong{color:#b7c7ff}
+.studio #skillText .isLocked .skillBlock small{color:#a5aec4;background:#69759320}
+.studio #skillText .isLocked .skillBlock b{color:#c0c7d9}
+
+/* Assistant, status and review dialogs */
+.studio #srAssist{
+ border-top:1px solid #a3bfff4d;background:linear-gradient(112deg,#302e56e6,#1a223cf2 64%,#151a30e8),var(--track) 95% 66%/560px auto no-repeat,var(--stars),#171c2e
+}
+.studio #srAssist .assistantNav b{color:#f5f3ff;letter-spacing:.04em}
+.studio #srAssist .assistantNav>svg{color:var(--starlight)}
+.studio #srAssist .assistantNav span{color:#b5c1de;font-weight:500}
+.studio #srAssist .assistantNav .link{color:#c5d2f1}
+.studio #srAssist .askBox{background:#0d1226cc;border-color:#96b0ed59;border-radius:4px 15px 4px 4px}
+.studio #srAssist .askBox:focus-within{border-color:#9dacf1;box-shadow:0 0 0 2px #98adfe12}
+.studio #srAssist .askBox .sendPatch{border-radius:50%;color:#202038;background:linear-gradient(145deg,#fff3ce,#eec57f)}
+.studio #srAssist .askBox .sendPatch:hover{background:#fff5d6}
+.studio #assistantPrompt::placeholder{color:#a4b2d1}
+.studio #srAssist .assistantExamples button{
+ color:#cbd7f1;border-radius:13px;padding:2px 10px;background:#27345495;border:1px solid #94b6fe33
+}
+.studio #srAssist .assistantExamples button:hover{border-color:#ffdb8999;color:#fff0c9}
+.studio #studioStatus{
+ background:linear-gradient(95deg,#232c49,#1c2440 75%);border-top:1px solid #9cb4fc3d;color:#bcc7e0
+}
+.studio #studioStatus .link,.studio #studioStatus b{color:#d3dcf7}
+.studio #srStatus{color:#9be7d3}
+.studio #studioStatus b{letter-spacing:.06em}
+@container readback (max-width:305px){
+ .studio #skillText .skillBlock small:before{display:none}
+ .studio #skillText .textProfile b{font-size:19px}
+ .studio #skillText .textTop .textState{display:none}
+}
+
+/* Dictionary and linked source examples */
+.studio #dialog:has(.srAtlas){width:min(972px,95vw)}
+.studio .srAtlas{--rule:var(--stroke);height:min(735px,77dvh)}
+.srAtlas .atlasQuery{background:#0c1223a3;border-color:#9cb9e756;color:#c3cde6;border-radius:4px 12px 4px 4px}
+.srAtlas .atlasQuery #srFind{outline:none}
+.srAtlas .atlasQuery #srFind::placeholder{color:#9daac7}
+.srAtlas .atlasQuery:focus-within{border-color:#f4d38d92}
+.atlasTabs{gap:3px;flex-wrap:wrap}
+.atlasTabs button{padding-inline:10px;white-space:nowrap;color:#c7d3ed;font-size:13px;gap:6px;border-radius:3px 9px 3px 3px}
+.atlasTabs button span{font:500 11px/1.35 var(--sr-mono,monospace);opacity:.82}
+.atlasTabs button[aria-pressed=true]{background:var(--shine);color:#151b31;font-weight:660}
+#atlasList{background:#0d142575;border-color:var(--stroke)}
+#atlasList button{color:#e4eafe;border-radius:3px 10px 3px 3px}
+#atlasList button small{color:#a9badd}
+#atlasList button[data-group="标准库"] small{color:#f7ce89}
+#atlasList button[data-group="事件"] small{color:#8be1db}
+#atlasList button[data-group="变量"] small{color:#b9abfd}
+#atlasList button code{color:#aab8d7}
+#atlasList button:hover{background:#91b0fe14}
+#atlasList button[aria-pressed=true]{
+ background:linear-gradient(97deg,#c79b483b,#5d4b4644);
+ color:#ffedbd;box-shadow:inset 0 0 0 1px #ebc47478,inset 3px 0 #f1ce85
+}
+#atlasList button[aria-pressed=true] code{color:#f8e4bb}
+#atlasDetail{background:linear-gradient(120deg,#192038fa,#161c30ef),var(--atlas-orb) right -214px bottom -202px / 590px auto no-repeat}
+.atlasHeading{gap:10px;flex-wrap:wrap;color:#fff6df;font-size:18px}
+.atlasHeading span{font:14px var(--sr-mono,monospace);color:#bcceea}
+.atlasHeading i{color:#a5dfd0;letter-spacing:.03em}
+.atlasImport{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.atlasImport code{padding:4px 8px;white-space:nowrap;font-size:12px;background:#edcf8921;border-radius:3px 7px 3px 3px;color:#ffdf9e}
+.atlasImport span{font-size:12px;line-height:1.6;color:#c5d1ef}
+.srAtlas pre{border-radius:4px 11px 4px 4px;background:#0d1324bf;color:#bad4ff;border:1px solid #94b1ee26}
+.srAtlas pre.atlasCode{background:#0d1525;color:#abdfd9;border-left:2px solid #8bdccb8f}
+#atlasDetail p{color:#d1daef}
+.atlasSub{color:#ffdfa1}
+.atlasSub:before{content:"";display:block;width:10px;height:13px;background:#f7da98;clip-path:var(--spark-shape)}
+.atlasSub:has(svg):before{display:none}
+.atlasProp b{color:#e5ebff}
+.atlasProp span{color:#acbcdc}
+#atlasDetail .atlasError{font-size:12px;color:#ffc0b4;margin:6px 12px;max-height:80px;overflow:auto;overflow-wrap:anywhere}
+.studio .atlasActions{flex-wrap:wrap;gap:6px;font-size:12px}
+.studio .atlasActions button{font-size:13px}
+#atlasDetail[data-busy] .atlasActions{opacity:.55;pointer-events:none}
+@media(max-width:930px){
+ .atlasTabs button{padding-inline:9px}
+ .atlasTabs button span{display:none}
+ #atlasList button{gap:7px}
+ #atlasList button small{display:none}
+ .studio .atlasActions{padding:10px 12px}
+ .studio .atlasActions button{font-size:12px;padding-inline:9px;gap:4px}
+}
+@media(max-width:670px){
+ .atlasTabs{gap:1px}
+ .atlasTabs button{font-size:12px;padding-inline:6px}
+ .studio .atlasActions{padding:6px 10px}
+ .studio .atlasActions button{font-size:12px;padding:6px 10px;min-height:31px}
+ .atlasTabs svg,.studio .atlasActions button svg{display:none}
+ .atlasImport{margin-top:8px}
+ #atlasDetail p{margin:9px 0}
+ .srAtlas pre{margin:9px 0}
+ .atlasHeading{font-size:16px;gap:6px}
+ .atlasHeading span{font-size:12px}
+}
+@media(max-width:390px){
+ .atlasTabs{justify-content:space-between}
+ .atlasTabs button{font-size:11px;padding-inline:3px}
+ .studio .atlasActions button{font-size:11px;padding-inline:7px}
+}
+/* Front desk and the shared character catalog. */
+body.studio.lobby{
+ background:
+ radial-gradient(ellipse 78% 59% at 24% 13%,#4f4b893f,transparent),
+ radial-gradient(ellipse 55% 78% at 95% 45%,#24385b50,transparent),
+ linear-gradient(120deg,#0d1423cf,#0b1122d4),var(--stars),#0b1022;
+ background-attachment:fixed
+}
+.lobby #studioHead .simJump{color:#f5d796;background:#dbc3800c;border-color:#ffe8aa63}
+.lobby #studioHead .simJump:hover{background:#dab98725;border-color:#ffe2a0}
+.lobby .cover{
+ border:1px solid color-mix(in srgb,var(--hue) 59%,#5c688b);border-radius:5px 28px 5px 5px;
+ background:radial-gradient(ellipse 60% 155% at 82% 5%,color-mix(in srgb,var(--hue) 79%,#f8ede5),transparent 71%),
+ linear-gradient(128deg,#202447 0%,color-mix(in srgb,var(--hue) 19%,#191c39) 32%,color-mix(in srgb,var(--hue) 51%,#171d3c) 73%,#33355b);
+ box-shadow:inset 0 1px #fefaff30,0 8px 28px #05091a50
+}
+.lobby .cover:before{background:var(--stars),var(--atlas-orb) 80% 46% / auto 199% no-repeat;opacity:.55}
+.lobby .cover:after{
+ background:linear-gradient(100deg,#11162e80,transparent 52%),linear-gradient(transparent 76%,#100f292b);
+ border:1px solid #e6d4fa46;inset:6px;border-radius:2px 22px 2px 2px
+}
+.lobby .cover .orbits{background:var(--track) center 50%/110% auto no-repeat;background-blend-mode:overlay}
+.lobby .cover .orbits:before{content:"";position:absolute;inset:0;background:linear-gradient(106deg,#1b1e3d 0%,#1e2142db 24%,transparent 66%)}
+.lobby .cover .orbits i{border-color:#fff0cb59}
+.lobby .cover .orbits i:before,.lobby .cover .orbits i:after{background:#ffebc0}
+.lobby .cover .orbits i:first-child:after{width:28px;height:30px}
+.lobby .cover .orbits i:nth-child(3){border-color:#d9def52e}
+.lobby .cover .coverArt{width:55%;mask-image:linear-gradient(105deg,transparent,black 21%)}
+.lobby .coverArt img{object-position:center 31%;filter:drop-shadow(-12px 7px 10px #100e3826)}
+.lobby .coverArt .drawAvatar{color:#fff0bf8a}
+.lobby .coverCopy h1{font-weight:750;letter-spacing:.055em;color:#fffcf5}
+.lobby .introMark{color:#ffdf9b;font-weight:600;letter-spacing:.06em}
+.lobby .introMark:after{content:"";height:1px;width:clamp(36px,8vw,140px);background:linear-gradient(90deg,#f8d78888,transparent)}
+.lobby .coverMeta{color:#e4e6fd;line-height:1.55}
+.lobby .coverCopy .editHero{font-weight:700}
+.lobby .quickStarts{border-radius:4px 20px 4px 4px}
+.lobby .jumpRow{position:relative;isolation:isolate;color:#f0f5ff}
+.lobby .jumpRow small{color:#b6c3df}
+.lobby .jumpRow .jumpGlyph{
+ --glyph:#ebd39d;background:color-mix(in srgb,var(--glyph) 10%,#181d34);
+ border-radius:50%;border:1px solid color-mix(in srgb,var(--glyph) 61%,transparent);color:var(--glyph)
+}
+.lobby .jumpRow:nth-child(2) .jumpGlyph{--glyph:#a8ceff}
+.lobby .jumpRow:nth-child(3) .jumpGlyph{--glyph:#a4dfd6}
+.lobby .jumpRow:hover b,.lobby .jumpRow:hover>svg{color:#ffdd9c}
+.lobby .jumpRow+.jumpRow{border-color:#b2c6ff2b}
+@media(min-width:801px){
+ .lobby .quickStarts{
+  border-color:#a5bde350;background:linear-gradient(119deg,#202741fa,#1a2036df),var(--atlas-orb) right -185px bottom -161px/425px auto no-repeat,#141c32;
+  box-shadow:inset 0 1px #eaf2ff12,0 8px 20px #07071b3b
+ }
+ .lobby .jumpRow:before{content:"";position:absolute;inset:3px 0;border-radius:4px 13px 4px 4px;z-index:-1}
+ .lobby .jumpRow:hover:before{background:linear-gradient(95deg,#ffe5aa16,transparent)}
+ .lobby .jumpRow .jumpGlyph{margin-inline:6px;position:relative;box-shadow:inset 0 0 0 3px #161b2f}
+ .lobby .jumpRow .jumpGlyph:before{
+  content:"";position:absolute;inset:2px;border:1px solid currentColor;opacity:.42;
+  transform:rotate(45deg);z-index:-1
+ }
+ .lobby .jumpRow .jumpGlyph:after{
+  content:"";position:absolute;width:7px;height:10px;top:-10px;left:calc(50% - 3.5px);background:var(--glyph);clip-path:var(--spark-shape)
+ }
+}
+.lobby .catalogHead h2{color:#f8f7ff;letter-spacing:.045em}
+.lobby .catalogHead h2 svg,.lobby .allRoles{color:#f3d592}
+.lobby .allRoles:hover{color:#fff7db}
+.lobby #roleCount{color:#ffde9c;background:#28283a;border:1px solid #eac27f5c;border-radius:14px}
+.lobby .catalogHead:before{content:"";height:1px;flex:1;order:1;background:linear-gradient(90deg,#a7bdff4f,#a7bcff0e)}
+.lobby .catalogHead>:last-child{order:2}
+.lobby .catalogControls .scope{background:#0d1326b8;border:1px solid #9eb5eb49;border-radius:24px}
+.lobby .scope button{color:#c0cae1;border-radius:19px}
+.lobby .scope button[aria-pressed=true]{background:var(--shine);color:#1a2034;box-shadow:0 1px 4px #081027b3}
+.lobby .scope button[aria-pressed=false]:hover{background:#8291c62e;color:white}
+.lobby .searchTools label,.lobby .searchTools select{background:#151d32c9;border-color:#9db9eb4a;color:#dbe2f4;border-radius:4px 12px 4px 4px}
+.lobby .searchTools label:focus-within,.lobby .searchTools select:hover{border-color:#f5d596}
+.lobby .searchTools input::placeholder{color:#9aa9c8}
+.lobby .libraryActions button{border-radius:22px}
+.lobby .libraryActions .primary{background:var(--shine);color:#212339}
+.lobby .roleTile{
+ border-radius:3px 22px 3px 3px;border:1px solid color-mix(in srgb,var(--tone) 39%,#313c58);
+ background:radial-gradient(ellipse 120% 68% at 75% 40%,color-mix(in srgb,var(--hue) 78%,#ecf4ff),transparent 97%),
+  linear-gradient(105deg,#1e2846,color-mix(in srgb,var(--hue) 47%,#161733));
+ box-shadow:0 6px 13px #04091c5e;transition:transform .19s,border-color .19s,box-shadow .19s
+}
+.lobby .roleTile:before{content:"";position:absolute;inset:0;z-index:-3;background:var(--atlas-orb) center 8%/130% auto no-repeat;opacity:.55}
+.lobby .roleTile:after{
+ background:linear-gradient(0deg,#0c1326fa 0%,#11182be8 15%,#13162b61 35%,transparent 52%);
+ box-shadow:inset 0 -2px var(--tone),inset 0 0 0 2px #fef4ff0d;border-radius:inherit
+}
+.lobby .roleTile .tileArt{bottom:3%}
+.lobby .roleTile .tileArt img{object-position:center 16%;filter:drop-shadow(0 2px 4px #1e244780)}
+.lobby .roleTile .tileElement{border-color:color-mix(in srgb,var(--tone) 70%,transparent);background:#10182bda;border-radius:50%;box-shadow:0 0 0 2px #1a1e356e}
+.lobby .roleTile .tileBadge{background:#111729d9;color:#ffdfa0;border-radius:3px 9px 3px 3px;border-color:#f7cf824a}
+.lobby .roleTile .tileText{left:10px}
+.lobby .roleTile .tileText b{color:#f6f8ff;text-shadow:0 1px 4px #030713}
+.lobby .roleTile .tileText small{color:#cad2e5}
+.lobby .roleTile .tileEdit{color:#282637;background:#fff0cb;border-radius:50%}
+.lobby .roleTile:is(:hover,:focus-visible){border-color:#fff7e0;box-shadow:0 0 0 2px #fff8df94,0 7px 18px #05091bc2}
+@media(max-width:800px){
+ .lobby .jumpRow{background:linear-gradient(120deg,#212a45,#191f36);border-radius:3px 12px 3px 3px;border-color:#a4bced48}
+ .lobby .jumpRow .jumpGlyph{background:none;border:0}
+}
+@media(max-width:590px){
+ .lobby .cover{border-radius:3px 20px 3px 3px}
+ .lobby .cover .coverArt{width:61%}
+ .lobby .cover:after{inset:4px;border-radius:1px 16px 1px 1px}
+ .lobby .cover .orbits{opacity:.55}
+ .lobby .introMark:after{display:none}
+ .lobby .roleTile{border-radius:3px 16px 3px 3px}
+ .lobby .roleTile .tileText{left:7px;bottom:8px}
+ .lobby .roleTile .tileEdit{bottom:5px;right:5px;width:20px;height:20px}
+ .lobby .roleTile .tileText b{font-size:12.5px}
+}
+@media(max-width:385px){
+ .lobby .catalogHead:before{display:none}
+ .lobby .catalogHead{gap:6px}
+ .lobby .roleTile .tileText b{font-size:12px}
+}
+/* Use existing indentation, including tab stops. No generated text in the editor. */
+.srCodeHost .srCodeIndent{
+ background:repeating-linear-gradient(90deg,#b9ccff29 0 1px,transparent 1px 2ch);
+ padding-block:.27em;pointer-events:none
+}
+.srCodeHost .cm-activeLine .srCodeIndent{
+ background:repeating-linear-gradient(90deg,#f6d89669 0 1px,transparent 1px 2ch)
+}
+body.studio .cm-tooltip{
+ background:linear-gradient(135deg,#252e49,#182037);border:1px solid #8294bc89;border-radius:4px 12px 4px 4px;
+ box-shadow:0 8px 30px #010516a6,inset 0 1px #ffffff0f
+}
+body.studio .cm-tooltip.cm-tooltip-autocomplete>ul>li[aria-selected]{
+ background:linear-gradient(90deg,#775c3880,#69584238);color:#ffebc1;box-shadow:inset 2px 0 #fada98
+}
+body.studio .cm-tooltip .cm-completionDetail{color:#bcc9e4}
+body.studio .cm-tooltip li[aria-selected] .cm-completionDetail{color:#ffe9bb}
+body.studio .cm-tooltip .cm-completionMatchedText{color:#ffdb91;text-decoration:none}
+body.studio .srCodeHost .cm-panels{border-color:#91a9d34a;background:#1b2340}
+body.studio .srCodeSearch .srCodeQuery{background:#101729;border-color:#9db1d45e}
+body.studio .srCodeSearch button:is([aria-pressed=true],:enabled:hover){background:#384360;color:#ffe0a5}
+
+/* Match the colors of the editor even when the example is read-only. */
+.srAtlas pre.atlasCode{color:#dce4f8}
+.atlasCode .lit-key{color:#d0b4ff}
+.atlasCode .lit-num{color:#ffdb9e}
+.atlasCode .lit-str{color:#84dfcc}
+.atlasCode .lit-fn{color:#9fd2fc}
+.atlasSource{font-size:13px;margin:12px 0;color:#cbd9f3}
+.atlasSource summary{cursor:pointer;color:#b9cbee}
+.atlasSource summary:hover,.atlasSource[open] summary{color:#ffe0a2}
+.atlasSource pre.atlasCode{border-left-color:#ccb3ff91}
+.srAtlas .atlasBody:focus-visible{outline:1px solid #ffda926b;outline-offset:-2px}
+@media(max-width:670px){
+ .srAtlas pre.atlasCode{padding:8px;line-height:1.6}
+ .atlasBody .atlasSub,.atlasBody .atlasImport{margin-top:9px}
+ .atlasBody .atlasSig{padding:8px 10px;margin:9px 0}
+}

@@ -1,0 +1,73 @@
+// 跨角色触发的光锥。是否装备由入场配置决定，角色可以单独替换。
+library AuraCones {
+  battle {
+    system "cone/23058" {
+      equipped: ["23058"],
+      events: ["showStart"],
+      stats: fn(b, v, p) {
+        if v.gear.cone == "23058" {
+          p.err += 100 * v.lc[5] * Math.floor(cap(v.maxEnergy - v.lc[4], 0, v.lc[6]) / 10)
+        }
+      },
+      on: fn(b, event, {unit: v}) {
+        if event == "showStart" and v.gear.cone == "23058" {
+          for e in b.targets() {
+            let name = cones["23058"].name
+            e.buffs = e.buffs.filter(fn(z) { return z.name != name })
+            b.buff(e, name, v.lc[2], {vul: 100 * v.lc[1]}, v)
+          }
+        }
+      }
+    }
+
+    system "cone/23061" {
+      equipped: ["23061"],
+      events: ["turnStart", "spent"],
+      on: fn(b, event, x) {
+        if not ["turnStart", "spent"].includes(event) or not b.party.some(fn(a) { return a.gear.cone == "23061" }) {
+          stop
+        }
+        if event == "turnStart" { x.unit.state.crownSpent = 0 }
+        if event == "spent" and x.used == "sp" {
+          let s = x.unit.state
+          s.crownSpent = (s.crownSpent or 0) + 1
+          for v in b.living() {
+            if v.gear.cone == "23061" and s.crownSpent >= v.lc[2] { b.buff(v, "闪耀王冠", v.lc[3], {crown: 1}) }
+          }
+        }
+      },
+      stats: fn(b, v, p) {
+        let holders = b.living().filter(fn(a) { return a.gear.cone == "23061" and a.buffs.some(fn(f) { return f.mods.crown }) })
+        if holders.length { p.ignore += 100 * Math.max(...holders.map(fn(a) { return a.lc[4] })) }
+      },
+      hit: fn(b, {u, tag, s}) {
+        if tag == "战技" and u.gear.cone == "23061" and u.buffs.some(fn(f) { return f.mods.crown }) {
+          s.dmg += 100 * u.lc[1]
+        }
+      }
+    }
+
+    system "cone/23062" {
+      equipped: ["23062"],
+      events: ["ultimate"],
+      ready: fn(b) {
+        for v in b.living() {
+          if v.gear.cone == "23062" { b.buff(v, "王之娱乐", v.lc[3], {kingCd: 100 * v.lc[4]}) }
+        }
+      },
+      on: fn(b, event, {unit: v}) {
+        if event == "ultimate" and v.gear.cone == "23062" {
+          b.buff(v, "王之娱乐", v.lc[3], {kingCd: 100 * v.lc[4]})
+        }
+      },
+      stats: fn(b, v, p) {
+        p.cd += Math.max(0, ...b.living().map(fn(a) { return a.buffs.find(fn(f) { return f.mods.kingCd })?.mods.kingCd or 0 }))
+      },
+      hit: fn(b, {u, tag, s}) {
+        if tag == "终结技" and u.gear.cone == "23062" {
+          s.dmg += 100 * Math.min(u.lc[5], u.lc[2] * u.energyPaid)
+        }
+      }
+    }
+  }
+}

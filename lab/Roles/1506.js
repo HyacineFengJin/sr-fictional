@@ -42,6 +42,7 @@ function ordinary(b,u,skill){
 }
 defineRole({
  globalSkill:{
+   triggered(b,s){return s.wave!=null},
    status(b,s){return (s.wave===b.wave?'本波已触发。':'本波还可触发 1 次。')+this.desc},
    name:'999安全卫士',desc:'敌方首次成功施加控制时，全队获得 1 回合防火墙，抵挡本次和期间的控制。每波一次。',
    on(b,event,x,s){

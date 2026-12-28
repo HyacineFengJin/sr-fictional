@@ -24,7 +24,7 @@ function subRow(s,old){
 }
 function inspectPiece(p,prev){
  return '<div class="relicSpot"><div class="rOrbit">'+relicArt(p)+'</div><div><small>'+slots[p.slot]+'　·　'+esc(relics[p.set])+'</small><h2>'+esc(pieceTitle(p))+'</h2><div class="rarity">★★★★★ <b>+'+p.level+'</b></div><div class="mainAffix">'+affixNames[p.main]+'<b>'+propText(p.main,mainRoll(p.main,p.slot,p.level))+'</b></div></div></div>'+
- '<div class="rollBody"><div class="rollTip">副属性 · 初始 '+p.start+' 条 <small>'+(prev?'相对原件的变化':'档位　<i data-tier="0"></i>低　<i data-tier="1"></i>中　<i data-tier="2"></i>高')+'</small></div>'+
+ '<div class="rollBody"><div class="rollTip">副属性 · 初始 '+p.start+' 条 '+(p.archive?'<small>实装 · 档位按总值还原</small>':'')+'<small>'+(prev?'相对原件的变化':'档位　<i data-tier="0"></i>低　<i data-tier="1"></i>中　<i data-tier="2"></i>高')+'</small></div>'+
  p.subs.map(s=>subRow(s,prev?.subs.find(v=>v.k===s.k))).join('')+
  (p.subs.length===3?'<div class="subLine muted">强化至 +3 时解锁第四条</div>':'')+
  '<details class="rollMore"><summary>'+icon('ChevronRight',13)+'数值明细与套装效果</summary>'+p.subs.map(s=>'<p>'+affixNames[s.k]+'　'+s.rolls.map(t=>propText(s.k,subRoll(s.k,t))).join(' ＋ ')+'</p>').join('')+'<p>'+esc(relicHelp[p.set])+'</p></details></div>'
@@ -36,7 +36,7 @@ function writeStock(list){
 function keepPieces(items,title=''){
  const group=title?crypto.randomUUID():null
  const entries=items.map(p=>({key:crypto.randomUUID(),group,title,p:structuredClone(checkPiece(p))}))
- writeStock([...entries,...stock]);shop.filter='all'
+ writeStock([...entries,...stock]);shop.filter='all';shop.owner='';shop.offset=0
  toast('已存入 '+items.length+' 件遗器')
 }
 function stockGroups(){
@@ -50,7 +50,7 @@ function pickerPiece(p,op,label){
 function openWear(slot){
  const t=wearTarget.u,p=t.pieces[slot],list=stock.filter(v=>v.p.slot===slot)
  modal('导入遗器 · '+slots[slot],(p?'<div class="insetPiece">'+inspectPiece(p)+'</div>':'')+
- '<div class="preset">'+(p?btn('relicPocket:'+slot,'复制当前遗器到遗器仓库',icon('Copy',15)+'存入仓库','secondary')+btn('relicUnequip:'+slot,'卸下',icon('Minus',14)+'卸下','secondary'):'')+btn('relicRestore:'+slot,'使用角色预设','使用预设','secondary')+'</div><h4>同部位藏品 <small>'+list.length+' 件</small></h4>'+
+ '<div class="preset">'+(p?btn('relicPocket:'+slot,'复制当前遗器到遗器仓库',icon('Copy',15)+'存入仓库','secondary')+btn('relicUnequip:'+slot,'卸下',icon('Minus',14)+'卸下','secondary'):'')+(kits[t.id]?.srBlank?'':btn('relicRestore:'+slot,'使用角色预设','使用预设','secondary'))+'</div><h4>同部位藏品 <small>'+list.length+' 件</small></h4>'+
  (list.length?list.map(v=>pickerPiece(v.p,'relicTake:'+v.key,v.title)).join(''):'<p>尚未收藏这个部位的遗器。可以在遗器工坊抽取，或将其他角色穿戴的单件存入仓库。</p>'+btn('relicVisit:'+slot,'去遗器工坊','去遗器工坊 '+icon('ArrowRight',14),'link')))
 }
 function bulkPicker(){
@@ -58,7 +58,7 @@ function bulkPicker(){
  modal('导入整套遗器','<p>替换当前编辑中的六件遗器，保留光锥、额外增幅和开局资源。保存角色后生效。</p>'+
  groups.map((g,i)=>btn('relicGroup:'+i,'导入 '+g[0].title,'<strong>'+esc(g[0].title)+'</strong><span>'+g.map(x=>relicArt(x.p)).join('')+'</span>'+icon('ChevronRight',15),'groupPick')).join('')+
  (groups.length?'':'<p>还没有整套藏品。在工坊生成后点「整套入库」即可导入。</p>')+
- '<div class="preset">'+btn('relicVisit:opt','前往整套生成',icon('WandSparkles')+'前往整套生成','secondary')+btn('relicDefault','恢复六件预设','恢复六件预设','secondary')+'</div>')
+ '<div class="preset">'+btn('relicVisit:opt','前往整套生成',icon('WandSparkles')+'前往整套生成','secondary')+(kits[wearTarget.u.id]?.srBlank?'':btn('relicDefault','恢复六件预设','恢复六件预设','secondary'))+'</div>')
 }
 function wheelRandom(){return rollStream(shop.seed+'-'+shop.index++)}
 function loadPiece(p){
@@ -106,10 +106,18 @@ function singlePage(){
  btn('relicKeep','存入遗器仓库',icon('Plus',17)+'存入遗器仓库','primary rKeep'))+'</div></section>'
 }
 function stockPage(){
- const items=stock.filter(v=>shop.filter==='all'||v.p.slot===+shop.filter)
- return '<section class="panel scroll rStock"><div class="sectionTitle">'+icon('Box',18)+'遗器仓库 <small class="count">'+stock.length+'</small><div class="end">'+btn('relicExport','备份遗器',icon('Download',16))+btn('relicImport','导入备份',icon('Upload',16))+'</div></div><input type="file" accept=".json" hidden id="relicFile">'+
- selectBox('rFilter','部位筛选',{all:'全部部位',...slots},shop.filter)+
- '<div class="stockRows">'+(items.map(v=>'<div>'+gearTile(v.p,v.p.slot,'relicView:'+v.key)+btn('relicDelete:'+v.key,'移出仓库',icon('X',14))+'</div>').join('')||'<div class="rEmpty">'+icon('Box',32)+'<strong>暂无收藏</strong><small>存入后，在实例仓库点对应部位<br>就能换上这件遗器。</small></div>')+'</div>'+
+ const owners=[...new Set(stock.filter(v=>v.archiver).map(v=>v.title))].sort()
+ const filters={'':'全部来源',local:'本地制作',all:'Archiver',...Object.fromEntries(owners.map(t=>[t,t.replace(/^实装 · /,'')]))}
+ if(!Object.hasOwn(filters,shop.owner))shop.owner=''
+ const items=stock.filter(v=>(shop.filter==='all'||v.p.slot===+shop.filter)&&(!shop.owner||(shop.owner==='all'?v.archiver:shop.owner==='local'?!v.archiver:v.title===shop.owner)))
+ const size=36,pages=Math.ceil(items.length/size)
+ shop.offset=Math.max(0,Math.min(pages-1,shop.offset||0))
+ const pager=pages>1?'<div class="raPager">'+btn('relicPager:-1','上一页',icon('ChevronLeft',16))+'<small>'+items.length+' 件　'+(shop.offset+1)+' / '+pages+'</small>'+btn('relicPager:1','下一页',icon('ChevronRight',16))+'</div>':''
+ return '<section class="panel scroll rStock"><div class="sectionTitle">'+icon('Box',18)+'遗器仓库 <small class="count">'+stock.length+'</small><div class="end">'+btn('relicExport','备份遗器',icon('Download',16))+btn('relicImport','导入备份或 Archiver JSON',icon('Upload',16))+'</div></div><input type="file" accept=".json" hidden id="relicFile">'+
+ '<div class="raTools">'+btn('relicArchiver','从 Reliquary Archiver 导入',icon('ArrowRight',15)+'从 Archiver 导入','link')+'</div>'+
+ '<div class="'+(owners.length?'rTwo':'')+'">'+selectBox('rFilter','部位筛选',{all:'全部部位',...slots},shop.filter)+
+ (owners.length?selectBox('rOwner','穿戴角色',filters,shop.owner):'')+'</div>'+pager+
+ '<div class="stockRows">'+(items.slice(shop.offset*size,(shop.offset+1)*size).map(v=>'<div>'+gearTile(v.p,v.p.slot,'relicView:'+v.key,v.archiver?' · '+v.title:'')+btn('relicDelete:'+v.key,'移出仓库',icon('X',14))+'</div>').join('')||'<div class="rEmpty">'+icon('Box',32)+'<strong>暂无收藏</strong><small>存入后，在实例仓库点对应部位<br>就能换上这件遗器。</small></div>')+'</div>'+
  '<details class="rollMore"><summary>'+icon('ChevronRight',13)+'从角色实例取出副本</summary>'+selectBox('rFrom','角色',roleChoices(),shop.from||'1401')+selectBox('rCopy','实例',instanceChoices(shop.from||'1401'),shop.copy||0)+
  '<div class="rSlots">'+slots.map((s,i)=>btn('relicSource:'+i,s,s,'secondary')).join('')+'</div></details></section>'
 }
@@ -118,9 +126,13 @@ const instanceChoices=id=>Object.fromEntries(getBuilds(id).map((v,i)=>[i,v.insta
 function optimizerPage(){
  const t=shop,id=t.role,w=t.weights??=weightsFor(id),result=t.result?.stale?null:t.result
  const u=getBuilds(id)[t.build]||teamSpec(id),v=result?.build||u
+ const fill=kits[id]?.srBlank&&u.pieces.includes(null)
+ const chooseSet=(key,slot,title)=>selectBox(key,title,{'':'请选择套装',...setOpts(slot)},t[key]||'')
  return '<section class="rOpt panel scroll"><div class="sectionTitle">'+icon('WandSparkles')+'整套生成</div>'+
  selectBox('rRole','目标角色',roleChoices(),id)+selectBox('rBuild','配装基础',instanceChoices(id),t.build)+
- '<p>沿用该实例的套装和主属性，空位按推荐补齐。</p>'+
+ (fill?'<p>只补空位的套装。已穿戴部位沿用原套装和主属性，空位使用通用主属性。</p>'+
+   (u.pieces.slice(0,4).includes(null)?chooseSet('rMissingOuter',0,'空位 · 隧洞遗器'):'')+
+   (u.pieces.slice(4).includes(null)?chooseSet('rMissingInner',4,'空位 · 位面饰品'):''):'<p>沿用该实例的套装和主属性，空位按推荐补齐。</p>')+
  btn('relicBest:full','理论最优遗器',icon('Sparkles')+'理论最优遗器','primary rDraw')+
  '<div class="rBudget">'+num('rBudget','有效词条数',t.budget,0,54,1)+btn('relicBest:budget','按指定有效词条数优化','指定词条最优','secondary')+'</div>'+
  '<details class="rollMore"><summary>'+icon('ChevronRight',14)+'有效词条与权重</summary><div class="rTwo">'+Object.keys(subTable).map(k=>num('weight_'+k,affixNames[k],w[k]||0,0,999)).join('')+'</div>'+btn('relicWeights','恢复角色权重','恢复推荐','link')+'</details>'+
@@ -152,8 +164,10 @@ function workshopChange(el){
  case 'rLevel':t.level=+v;return
  case 'rLock0':case 'rLock1':t.locked[+key.at(-1)]=v;break
  case 'rBlock':t.blocked=v;return
- case 'rFilter':t.filter=v;break
- case 'rRole':t.role=v;t.build=0;t.result=null;t.weights=null;break
+ case 'rFilter':t.filter=v;t.offset=0;break
+ case 'rOwner':t.owner=v;t.offset=0;break
+ case 'rMissingOuter':case 'rMissingInner':t[key]=v;t.result=null;break
+ case 'rRole':t.role=v;t.build=0;t.result=null;t.weights=null;t.rMissingOuter=t.rMissingInner='';break
  case 'rBuild':t.build=+v;t.result=null;t.weights={...(getBuilds(t.role)[t.build]?.weights||weightsFor(t.role))};break
  case 'rFrom':t.from=v;t.copy=0;updateSource();return
  case 'rCopy':t.copy=+v;return
@@ -165,15 +179,111 @@ function updateSource(){
  const el=$('[name=rCopy]')
  el.closest('label').outerHTML=selectBox('rCopy','实例',instanceChoices(shop.from),0)
 }
+// IceDynamix/reliquary-archiver src/export/fribbels/{models,utils,converters}.rs
+// Only consume current relic stats. Archive data does not encode their order.
+const archiveSlots=['Head','Hands','Body','Feet','Planar Sphere','Link Rope']
+const archiveStats={
+ HP:'hp',ATK:'atk',DEF:'def',HP_:'hpPct',ATK_:'atkPct',DEF_:'defPct',SPD:'spd',
+ 'CRIT Rate_':'cr','CRIT DMG_':'cd','Effect Hit Rate_':'ehr','Effect RES_':'effectRes','Break Effect_':'be'
+}
+function archivePiece(row){
+ if(row?.rarity!==5)throw Error('非五星')
+ const set=String(row.set_id),slot=archiveSlots.indexOf(row.slot),level=row.level
+ if(!/^[1-9]\d{2}$/.test(set)||!Object.hasOwn(relics,set))throw Error('未收录的套装')
+ const mains={HP:slot===0?'hp':'hpPct',ATK:slot===1?'atk':'atkPct',DEF:'defPct',SPD:'spd','CRIT Rate':'cr','CRIT DMG':'cd',
+   'Effect Hit Rate':'ehr','Outgoing Healing Boost':'healing','Energy Regeneration Rate':'err','Break Effect':'be',
+   'Physical DMG Boost':'物理','Fire DMG Boost':'火','Ice DMG Boost':'冰','Wind DMG Boost':'风','Quantum DMG Boost':'量子',
+   'Imaginary DMG Boost':'虚数','Lightning DMG Boost':'雷'}
+ if(!Object.hasOwn(mains,row.mainstat)||slot<0||!Number.isInteger(level)||level<0||level>15||!Array.isArray(row.substats)||![3,4].includes(row.substats.length))throw Error('部位或词条异常')
+ const subs=row.substats.map(({key,count,step,value})=>{
+   if(!Object.hasOwn(archiveStats,key)||!Number.isInteger(count)||count<1||count>6||!Number.isInteger(step)||step<0||step>2*count)throw Error('缺失或非法的档位数据')
+   const k=archiveStats[key]
+   const rolls=Array.from({length:count},(_,i)=>Math.max(0,Math.min(2,step-2*i)))
+   if(!Number.isFinite(value)||Math.abs(subTotal({k,rolls})-value)>.002)throw Error('副词条数值不符')
+   return {k,rolls}
+ })
+ const start=subs.reduce((n,s)=>n+s.rolls.length,0)-Math.floor(level/3)
+ return checkPiece({slot,set,main:mains[row.mainstat],level,start,subs,archive:true})
+}
+function archivePlan(rows,existing,roster){
+ if(!Array.isArray(rows)||rows.length>10000)throw Error('无法读取 Archiver 遗器清单')
+ const rejected=new Map(),batches=new Map(),seen=new Set(),items=[]
+ const old=new Map()
+ const identity=(id,p)=>JSON.stringify([id,p.set,p.slot,p.level,p.main,p.subs.map(s=>[s.k,s.rolls.length,s.rolls.reduce((a,b)=>a+b,0)]).sort()])
+ for(const v of existing)if(v.archiver)old.set(identity(v.archiver,v.p),v)
+ let skipped=0,total=0,sets=0
+ for(const row of rows){
+   try{
+     const p=archivePiece(row),serial=String(row._uid),owner=String(row.location||'')
+     if(!/^\d{1,12}$/.test(serial)||owner&&!/^\d{1,9}$/.test(owner))throw Error('编号无效')
+     if(seen.has(serial))throw Error('文件内重复编号')
+     seen.add(serial)
+     const prior=old.get(identity(serial,p))
+     const title=owner?'实装 · '+(roster[owner]?.name||'角色 '+owner):'实装 · 未装备'
+     const v=prior?{...prior,title,group:null}:{key:crypto.randomUUID(),group:null,title,p,archiver:serial}
+     if(prior)skipped++
+     else total++
+     if(owner){
+       if(!batches.has(owner))batches.set(owner,[])
+       batches.get(owner).push(v)
+     }
+     items.push(v)
+   }catch(e){
+     const reason=e instanceof TypeError?'遗器字段异常':e.message
+     rejected.set(reason,(rejected.get(reason)||0)+1)
+   }
+ }
+ for(const batch of batches.values()){
+   if(batch.length===6&&new Set(batch.map(v=>v.p.slot)).size===6){
+     const group=crypto.randomUUID()
+     for(const v of batch)v.group=group
+     sets++
+   }
+ }
+ const refreshed=new Set(items.map(v=>v.key))
+ return {items,total,skipped,sets,rejected,next:[...items,...existing.filter(v=>!refreshed.has(v.key))]}
+}
+function openArchiver(){
+ const online=/^https?:$/.test(location.protocol)
+ modal('从 Reliquary Archiver 导入','<p>已保存 archive_output 文件时，选择 JSON 即可预览。只处理遗器，原文件不会上传。</p>'+
+   btn('relicFilePick','选择 Archiver JSON',icon('Upload',15)+'选择 JSON','secondary')+
+   (online?'<h4>从本机读取</h4><p>先打开本机 Archiver，等到 Archive ready。点击下方按钮允许读取一次账户快照，仅传入遗器，收到后立即断开。默认端口 23313。</p><iframe id="raFrame" title="本机 Archiver" style="width:100%;height:98px;border:0"></iframe>':'<p>单文件离线版支持 JSON 导入。在网页中还可连接本机 Archiver 读取一次。</p>')+
+   '<p><a href="https://github.com/IceDynamix/reliquary-archiver" target="_blank" rel="noreferrer">Archiver 项目与使用说明 ↗</a></p>')
+ if(!online)return
+ const frame=$('#raFrame'),link=new MessageChannel()
+ frame.onload=()=>frame.contentWindow.postMessage('archiver',location.origin,[link.port2])
+ link.port1.onmessage=e=>{
+   if(!dlog.open||!frame.isConnected)return
+   link.port1.close()
+   try{previewArchive(e.data)}catch(error){toast(error.message)}
+ }
+ dlog.addEventListener('close',()=>{link.port1.close();frame.remove()},{once:true})
+ frame.src=document.documentElement.hasAttribute('data-littleica')?'studio/archiver.html':'web/archiver.html'
+}
+function previewArchive(rows){
+ const plan=archivePlan(rows,stock,catalog)
+ const info='<p>新增 <b>'+plan.total+'</b> 件，已有 '+plan.skipped+' 件，可整套换装 '+plan.sets+' 组。</p>'+
+   [...plan.rejected].map(([msg,num])=>'<p>'+esc(msg)+' · 跳过 '+num+' 件</p>').join('')+
+   '<p>只导入当前五星遗器。按穿戴角色更新分组，不覆盖出战实例。强化次数与词条总值保留，单次档位按等值组合展示。</p>'+
+   '<div class="preset">'+[...new Set(plan.items.filter(v=>v.group).map(v=>esc(v.title)))].map(name=>'<small>'+name+'</small>').join('')+'</div>'
+ const previous=stock
+ modal('Reliquary Archiver · 导入预览',info,plan.items.length?()=>{
+   if(previous!==stock)throw Error('仓库已变化，请重新导入')
+   writeStock(plan.next);shop.filter='all';shop.owner='';shop.offset=0;workshopPage();$('.rStock').scrollTop=0
+   toast('新增 '+plan.total+' 件遗器 · '+plan.sets+' 套可直接换装')
+ }:null,'确认导入',false)
+}
 async function readInventory(el){
  if(!el.files[0])return
  try{
-  if(el.files[0].size>5000000)throw Error('备份文件过大')
+  if(el.files[0].size>16777216)throw Error('备份文件过大')
   const rows=JSON.parse(await el.files[0].text()),keys=new Set(stock.map(v=>v.key))
+  el.value=''
+  if(rows?.source==='reliquary_archiver')return previewArchive(rows.relics)
   const valid=k=>typeof k==='string'&&/^[0-9a-f-]{36}$/.test(k)
   if(!Array.isArray(rows)||!rows.every(v=>valid(v.key)&&(!v.group||valid(v.group))&&typeof v.title==='string'&&checkPiece(v.p)))throw Error('无效的遗器备份')
   const list=rows.filter(v=>{if(keys.has(v.key))return false;keys.add(v.key);return true})
-  writeStock([...list,...stock]);workshopPage();toast('已新增 '+list.length+' 件遗器')
+  writeStock([...list,...stock]);shop.offset=0;shop.owner='';workshopPage();toast('已新增 '+list.length+' 件遗器')
  }catch(e){toast(e.message);el.value=''}
 }
 function tunePiece(){
@@ -218,7 +328,11 @@ function relicAction(op,arg){
  case 'relicDefault':return wear(teamSpec(wearTarget.u.id).pieces.map((p,i)=>[i,p]))
  case 'relicVisit':
    dlog.close();t.tab=+(arg==='opt');t.role=wearTarget.u.id;t.build=Math.max(0,getBuilds(t.role).findIndex(v=>sameBuild(v,wearTarget.u)));t.result=null;t.weights=null
-   if(!t.tab)loadPiece(wearTarget.u.pieces[i]||teamSpec(t.role).pieces[i])
+   if(!t.tab){
+     const piece=wearTarget.u.pieces[i]||teamSpec(t.role).pieces[i]
+     if(piece)loadPiece(piece)
+     else {t.slot=i;t.p=null;t.pending=null;t.locked=[];t.blocked=''}
+   }else t.rMissingOuter=t.rMissingInner=''
    return navigate('relics')
  case 'relicDraw':drawNow();break
  case 'relicSlot':t.slot=i;t.locked=[];break
@@ -230,6 +344,9 @@ function relicAction(op,arg){
  case 'relicManual':return tunePiece()
  case 'relicKeep':keepPieces([p]);break
  case 'relicView':loadPiece(saved.p);break
+ case 'relicPager':t.offset+=i;workshopPage();$('.rStock').scrollTop=0;return
+ case 'relicArchiver':return openArchiver()
+ case 'relicFilePick':dlog.close();$('#relicFile').click();return
  case 'relicImport':return $('#relicFile').click()
  case 'relicExport':return download('遗器仓库.json',JSON.stringify(stock,null,2))
  case 'relicDelete':return modal('移出遗器仓库','<p>移出「'+esc(pieceTitle(saved.p))+'」后，已装备的角色副本会保留。</p>',()=>{writeStock(stock.filter(v=>v!==saved));workshopPage()},'移出',false)
@@ -242,7 +359,7 @@ function relicAction(op,arg){
  case 'relicBest':{
   for(const f of $$('.rOpt input'))if((arg!=='full'||f.name!=='rBudget')&&!f.reportValidity())return
   const v=getBuilds(t.role)[t.build]||teamSpec(t.role)
-  const result=bestSet(v,arg==='full'?null:t.budget,t.weights)
+  const result=bestSet(v,arg==='full'?null:t.budget,t.weights,{outer:t.rMissingOuter,inner:t.rMissingInner})
   t.result={...result,title:arg==='full'?'理论最优':result.used+' 词条最优'}
   t.result.build.instance=t.result.title
   break
@@ -251,7 +368,7 @@ function relicAction(op,arg){
  case 'relicAsBuild':return saveBuild(t.result.build,true)
  case 'relicInspect':{
   const v=(!t.result?.stale&&t.result?.build)||getBuilds(t.role)[t.build],p=v.pieces[i]
-  if(!p)return toast('未穿戴遗器，生成时按推荐补齐')
+  if(!p)return toast(kits[v.id]?.srBlank?'未穿戴遗器，可在左侧指定套装':'未穿戴遗器，生成时按推荐补齐')
   return modal(slots[i]+' · '+pieceTitle(p),'<div class="insetPiece">'+inspectPiece(p)+'</div>',()=>{loadPiece(p);workshopPage()},'在单件抽取中打开',false)
  }
  }

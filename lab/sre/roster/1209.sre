@@ -1,0 +1,139 @@
+use Battle
+
+// 来自 Content/role-1209.json。Nanoka 4.7.55。
+role R1209 "1209" {
+  identity "1209"
+  name "彦卿"
+  path "巡猎"
+  element "冰"
+  energy 140 start 70
+  technique "御剑真诀"
+  coverage "智剑连心按实损解除，追击冻结、冰弱附伤、击杀延时。智剑连心降低60%基础仇恨。均暴模式复用各段伤害的暴击抽样判定轻吕。"
+  baseStats {hp: 892.584, atk: 679.14, def: 412.335, spd: 109}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "冰属性伤害" iceDamage 14.4
+  minor "生命百分比" hpPct 10
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "素刃" {}
+  eidolon 2 "空明" {}
+  eidolon 3 "剑胎" { boost skill 2 boost basic 1 }
+  eidolon 4 "霜厉" {}
+  eidolon 5 "武骨" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "自在" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {1.1, 1.21, 1.32, 1.43, 1.54, 1.65, 1.7875, 1.925, 2.0625, 2.2, 2.31, 2.42, 2.53, 2.64, 2.75}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6}
+  skillColumn "03" 1 {0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.425, 0.45, 0.475, 0.5, 0.52, 0.54, 0.56, 0.58, 0.6}
+  skillColumn "03" 2 {2.1, 2.24, 2.38, 2.52, 2.66, 2.8, 2.975, 3.15, 3.325, 3.5, 3.64, 3.78, 3.92, 4.06, 4.2}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.15, 0.155, 0.16, 0.165, 0.17, 0.175, 0.18125, 0.1875, 0.19375, 0.2, 0.205, 0.21, 0.215, 0.22, 0.225}
+  skillColumn "04" 1 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "04" 2 {0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.5625, 0.575, 0.5875, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65}
+  skillColumn "04" 3 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "04" 4 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "04" 5 {0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {0.5}
+  skillColumn "07" 1 {0.3}
+  skillColumn "07" 2 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["颁冰", "凌霜", "轻吕"]
+    data state = {}
+    data fields = {}
+
+    hook setup(b, u) { if u.tech { b.buff(u, "御剑真诀", 2, {}) } }
+    hook modifiers(b, u, v, p) {
+      if u != v { stop }
+      if u.rank >= 4 and u.hp >= p.hp * 0.8 { p.pen += 12 }
+      if hasEffectFrom(u, "智剑连心") {
+        p.aggro -= 60
+        p.cr += 100 * u.param("talent", "04", 0)
+        p.cd += 100 * u.param("talent", "04", 1)
+        if traceEnabled(u, "凌霜") { p.effectRes += 20 }
+        if u.rank >= 2 { p.err += 10 }
+      }
+    }
+    hook modifyHit(b, u, x) {
+      if x.u == u and hasEffectFrom(u, "御剑真诀") and x.e.hp >= x.e.base.hp / 2 { x.s.dmg += 30 }
+    }
+    hook on(b, u, event, x) {
+      if x.unit != u { stop }
+      if event == "hurt" and x.loss > 0 { u.buffs = u.buffs.filter(fn(f) { return f.name != "智剑连心" }) }
+      if event == "kill" and u.rank >= 6 {
+        for f in u.buffs { if ["智剑连心", "快雨燕相逐"].includes(f.name) { f.turns += 1 } }
+      }
+      if event == "damage" and traceEnabled(u, "轻吕") and (x.hit.crit or x.hit.roll != null and x.hit.roll != undefined and x.hit.roll * 100 < x.hit.cr) {
+        b.buff(u, "轻吕", 2, {spd: u.white.spd * 0.1})
+      }
+      if event != "attackEnd" or x.tag == "秘技" { stop }
+      for e in x.enemies {
+        if e.frozen and u.rank >= 1 { b.deal(u, e, 0.6, {additional: true, label: "素刃"}) }
+        if traceEnabled(u, "颁冰") and e.weak.includes("冰") { b.deal(u, e, 0.3, {additional: true, label: "颁冰"}) }
+      }
+      if x.tag != "追加攻击" and hasEffectFrom(u, "智剑连心") and b.random("呼剑如影") < u.param("talent", "04", 2) {
+        followUp(b, u, "呼剑如影", [...x.enemies][0], fn(b, u, e) {
+          splitHits(b, [e], [3, 7], fn(t, w) {
+            b.deal(u, t, u.param("talent", "04", 3) * w, {breakPower: 10 * w})
+          })
+          if statusLands(b, u, e, u.param("talent", "04", 5), "呼剑如影 · 冻结") {
+            e.frozen = true
+            e.freezeHit = {unit: u, n: u.param("talent", "04", 4)}
+          }
+          b.energy(u, 10)
+        })
+      }
+    }
+
+    basic "霜锋点寒芒" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [2, 1, 1], fn(e, w) {
+            b.deal(u, e, u.param("basic", "01", 0) * w, {breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "遥击三尺水" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.buff(u, "智剑连心", 1, {})
+        b.strike(u, "战技", fn() {
+          splitHits(b, [b.main()], [1, 1, 1, 1], fn(e, w) {
+            b.deal(u, e, u.param("skill", "02") * w, {breakPower: 20 * w})
+          })
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "快雨燕相逐" {
+      run: fn(b, u) {
+        b.buff(u, "快雨燕相逐", 1, {cr: 100 * u.param("ultimate", "03", 0), cd: hasEffectFrom(u, "智剑连心") ? 100 * u.param("ultimate", "03", 1) : 0})
+        b.strike(u, "终结技", fn() { b.deal(u, b.main(), u.param("ultimate", "03", 2), {breakPower: 30}) })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

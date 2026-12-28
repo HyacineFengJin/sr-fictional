@@ -1,0 +1,239 @@
+use Battle
+
+// https://static.nanoka.cc/hsr/4.7.55/zh/character/1225.json
+// https://github.com/DimbreathBot/TurnBasedGameData/blob/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Avatar/Avatar_Fugue_00_Ability.json
+role R1225 "1225" {
+  identity "1225"
+  name "忘归人"
+  path "虚无"
+  element "火"
+  energy 130 start 65
+  technique "炤炤彻旷"
+  coverage "狐祈可以改选自身或队友。减防从首段生效，云火昭在初始韧性清空后允许全属性削减。玑星太素在击破伤害前叠层。终结技按 60% 和四段 10% 结算。"
+  baseStats {hp: 1125.432, atk: 582.12, def: 557.865, spd: 102}
+  stats {hp: 3890, atk: 1850, def: 1150, spd: 161, cr: 12, cd: 62, be: 191, ehr: 67, err: 119.4}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "速度" spd 14
+  minor "击破特攻" be 24
+  minor "生命百分比" hpPct 10
+
+  eidolon 1 "狐尘已去，云驾有期" {}
+  eidolon 2 "瑞应之來，必昭有德" {}
+  eidolon 3 "正色鸿焘，神思化伐" { boost skill 2 boost basic 1 }
+  eidolon 4 "自我离形，而今几姓" {}
+  eidolon 5 "五色云生，穹施后承" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "肇素未来，晦明兴灭" {}
+
+  // 普攻 · 焕焕辰尾
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 有道祥见，衔书摇风
+  skillColumn "02" 0 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 1 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 3 {0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.1425, 0.155, 0.1675, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23}
+  skillColumn "02" 4 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 5 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // 终结技 · 阳极照世，离火满缀
+  skillColumn "03" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+
+  // 天赋 · 善盈后福，德气流布
+  skillColumn "04" 0 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "04" 1 {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4}
+
+  // 秘技 · 炤炤彻旷
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {1}
+  skillColumn "07" 2 {2}
+  skillColumn "07" 3 {0.4}
+
+  // 普攻 · 冉冉方炽
+  skillColumn "08" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+  skillColumn "08" 1 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {blaze: 0, target: null, refunded: false}
+
+    data traceNodes = ["青丘重光", "涂山玄设", "玑星太素"]
+    data fields = {blaze: ["炽灼", 3], refunded: ["涂山玄设已返还", 1]}
+
+    // @skill 04
+    fn cloudflame(u, enemies) {
+      let ratio = u.param("talent", "04", 1)
+      for e in enemies {
+        e.maxExo = e.maxTough * ratio
+        e.exo = e.maxExo
+      }
+    }
+
+    // @skill 07
+    hook setup(b, u) {
+      b.world.exoOwner = u.uid
+      cloudflame(u, b.foes)
+      if u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          b.advance(u, tableParam(u, "07", 1, 3) * 100)
+          for e in b.targets() {
+            weaken(b, u, e, tableParam(u, "07", 1, 1), tableParam(u, "07", 1, 2))
+          }
+        }, 0)
+      }
+    }
+
+    hook onDefeat(b, u) {
+      u.state.blaze = 0
+      u.state.target = null
+      if b.world.exoOwner != u.uid { stop }
+      let next = b.living().find(fn(v) { return matchesRole(v, "1225") })
+      b.world.exoOwner = next?.uid
+      if not next {
+        for e in b.foes {
+          e.exo = 0
+          e.maxExo = 0
+        }
+      }
+    }
+
+    // @skill 02
+    fn weaken(b, u, e, chance, turns) {
+      let actual = chance * (1 + b.stat(u).ehr / 100) * (1 - (e.effectRes or 0) / 100)
+      if e.hp > 0 and b.random("狐祈减防") < actual {
+        b.buff(e, "狐祈减防", turns, {defDown: u.param("skill", "02", 3) * 100}, u).debuff = true
+      }
+    }
+
+    fn blessed(u, v) {
+      return u.state.blaze and (u.rank >= 6 or u.state.target == v.uid)
+    }
+
+    // @skill 02 04
+    hook modifiers(b, u, v, p, mark) {
+      let rate = 100 * u.param("talent", "04")
+      p.superBreak = (p.superBreak or 0) + rate
+      p.afterAttackSuperBreak = (p.afterAttackSuperBreak or 0) + rate
+      mark?.("善盈后福，德气流布", u, 9999, "攻击后按目标合计削韧，造成一次 " + rate + "% 超击破伤害")
+      if v == u {
+        if traceEnabled(u, "涂山玄设") {
+          p.be += 30
+          mark?.("涂山玄设", u, 9999, u.state.refunded ? "首次战技已返还战技点" : "首次战技后恢复 1 个战技点")
+        }
+        if u.rank >= 6 {
+          p.efficiency = (p.efficiency or 0) + 50
+          mark?.("肇素未来，晦明兴灭", u, 9999, "弱点击破效率提高 50%，炽灼期间全队获得狐祈")
+        }
+        if u.state.blaze { mark?.("炽灼", u, u.state.blaze, "普攻强化为冉冉方炽") }
+      }
+      if blessed(u, v) {
+        p.be += 100 * u.param("skill", "02", 1)
+        p.rainbow = Math.max(p.rainbow or 0, u.param("skill", "02", 5))
+        if u.rank >= 1 { p.efficiency = (p.efficiency or 0) + 50 }
+        if u.rank >= 4 { p.breakBonus = (p.breakBonus or 0) + 20 }
+        mark?.("狐祈", u, u.state.blaze, "攻击前由忘归人判定减防，未命中弱点时的削韧比例取最高值")
+      }
+    }
+
+    // OnBeforeBeingAttacked 对该次攻击的每个目标判定一次，首段即能受益。
+    // 追加伤害和同一目标的后续弹射不重新判定。
+    // @skill 02
+    hook modifyHit(b, u, x) {
+      if not x.attack or x.o.additional or x.attack.enemies.has(x.e) or not blessed(u, x.u) { stop }
+      weaken(b, u, x.e, u.param("skill", "02", 2), u.param("skill", "02", 4))
+    }
+
+    hook on(b, u, event, x) {
+      // 召唤只补入场者，保留场上已经削减的云火昭。
+      if event == "waveStart" { cloudflame(u, b.foes) }
+      if event == "enemyEnter" or event == "phaseStart" { cloudflame(u, x.enemies) }
+      let s = u.state
+      if event == "turnStart" and x.unit == u and not x.extra and s.blaze { s.blaze -= 1 }
+      if event == "death" and u.rank < 6 and s.target == x.unit.uid { s.blaze = 0 }
+      if not s.blaze { s.target = null }
+      // 玑星太素的 OnBeforeBeingBreak 在伤害结算前，同次破条就能吃到本层。
+      if event == "beforeBreak" and traceEnabled(u, "玑星太素") {
+        let bonus = b.stat(u).be >= 220 ? 18 : 6
+        for v in b.available() {
+          if v != u {
+            let layers = Math.min(2, 1 + (effectFrom(v, "玑星太素", u)?.mods.foxStacks or 0))
+            let effect = b.buff(v, "玑星太素", 2, {be: bonus * layers, foxStacks: layers}, u)
+            effect.info = "每层击破特攻提高 " + bonus + "%，共 " + layers + " 层"
+          }
+        }
+      }
+      if event == "break" {
+        if traceEnabled(u, "青丘重光") and b.party.includes(x.unit) { b.advance(x.enemy, -15, u) }
+        // 原配置为 AddValue，不是 FixedAddValue，两次破条都能触发。
+        if u.rank >= 2 { b.energy(u, 3, false, "瑞应之來，必昭有德") }
+      }
+    }
+
+    basic "焕焕辰尾" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "焕焕辰尾", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    enhanced "冉冉方炽" {
+      alternate: "basic",
+      kind: "普攻",
+      ready: fn(b, u) { return u.state.blaze > 0 },
+      run: fn(b, u) {
+        let t = b.main()
+        b.strike(u, "普攻", fn() {
+          let nearby = aroundTarget(b.targets(), t)
+          b.deal(u, t, u.param("basic", "08", 0), {label: "冉冉方炽", breakPower: 10})
+          for e in nearby {
+            if e != t { b.deal(u, e, u.param("basic", "08", 1), {label: "冉冉方炽", breakPower: 5}) }
+          }
+        })
+        b.sp(1)
+        b.energy(u, 20)
+      }
+    }
+
+    skill "有道祥见，衔书摇风" {
+      kind: "战技",
+      run: fn(b, u) {
+        let list = b.available()
+        let defaultTarget = list.find(fn(t) { return String(t.slot + 1) == String(b.cfg.auto?.ally) }) or list.find(fn(t) { return t != u }) or u
+        let v = b.chooseAlly(list, defaultTarget)
+        b.pay(u)
+        u.state.target = v.uid
+        u.state.blaze = u.param("skill", "02")
+        b.note("狐祈 · " + v.name)
+        b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
+        if traceEnabled(u, "涂山玄设") and not u.state.refunded {
+          u.state.refunded = true
+          b.sp(1)
+        }
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "阳极照世，离火满缀" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          let targets = b.targets()
+          for part in [0.6, 0.1, 0.1, 0.1, 0.1] {
+            for e in targets {
+              b.deal(u, e, u.param("ultimate", "03") * part, {
+                label: "阳极照世，离火满缀", breakPower: 20 * part, ignoreWeakness: true
+              })
+            }
+          }
+        })
+        b.energy(u, 5)
+        if u.rank >= 2 { b.advanceGroup(b.available(), 24, u) }
+      }
+    }
+  }
+}

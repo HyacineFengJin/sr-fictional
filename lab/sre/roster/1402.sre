@@ -1,0 +1,391 @@
+use Battle
+
+// 来自 Content/role-1402.json。Nanoka 4.7.55。
+role R1402 "1402" {
+  identity "1402"
+  name "阿格莱雅"
+  path "记忆"
+  element "雷"
+  energy 350 start 175
+  technique "披星百裂"
+  coverage "衣匠独立计时和生命，连携按一次行动、两次攻击结算。衣匠独享与本体独享增益的同步范围随队友实现。"
+  baseStats {hp: 1241.856, atk: 698.544, def: 485.1, spd: 102}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "雷属性伤害" lightningDamage 22.4
+  minor "暴击率" cr 12
+  minor "防御百分比" defPct 12.5
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "飘曳金星的行列" {}
+  eidolon 2 "行舟命运的眼睑" {}
+  eidolon 3 "华珠凝滞的礼物" { boost skill 2 boost basic 1 boost memoTalent 1 }
+  eidolon 4 "大理石内的闪烁" {}
+  eidolon 5 "漆黑苦难的织者" { boost ultimate 2 boost talent 2 boost memoSkill 1 }
+  eidolon 6 "盈虚无常的金线" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // 刺纹之蜜 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+  skillColumn "01" 1 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 高举吧，升华的名讳 · 15 级
+  skillColumn "02" 0 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "02" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "02" 2 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // 共舞吧，命定的衣匠 · 15 级
+  skillColumn "03" 0 {0.1, 0.105, 0.11, 0.115, 0.12, 0.125, 0.13125, 0.1375, 0.14375, 0.15, 0.155, 0.16, 0.165, 0.17, 0.175}
+  skillColumn "03" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "03" 2 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "03" 3 {100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100}
+  skillColumn "03" 4 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "03" 5 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+  // 金玫之指 · 15 级
+  skillColumn "04" 0 {0.12, 0.138, 0.156, 0.174, 0.192, 0.21, 0.2325, 0.255, 0.2775, 0.3, 0.318, 0.336, 0.354, 0.372, 0.39}
+  skillColumn "04" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 2 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 3 {0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35}
+  skillColumn "04" 4 {0.44, 0.4675, 0.495, 0.5225, 0.55, 0.572, 0.594, 0.616, 0.638, 0.66, 0.682, 0.704, 0.726, 0.748, 0.77}
+  skillColumn "04" 5 {180, 247.5, 315, 382.5, 450, 504, 558, 612, 666, 720, 774, 828, 882, 936, 990}
+
+  // 披星百裂 · 1 级
+  skillColumn "07" 0 {1}
+  skillColumn "07" 1 {30}
+
+  // 孤锋千吻 · 10 级
+  skillColumn "08" 0 {1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8}
+  skillColumn "08" 1 {0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99, 1.08, 1.17, 1.26}
+  skillColumn "08" 2 {1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8}
+  skillColumn "08" 3 {0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99, 1.08, 1.17, 1.26}
+
+  // 高举吧，升华的名讳 · 15 级
+  skillColumn "09" 0 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+
+  // 刺纹之陷 · 10 级
+  skillColumn "m01" 0 {0.55, 0.66, 0.77, 0.88, 0.99, 1.1, 1.21, 1.32, 1.43, 1.54}
+  skillColumn "m01" 1 {0.33, 0.396, 0.462, 0.528, 0.594, 0.66, 0.726, 0.792, 0.858, 0.924}
+  skillColumn "m01" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 泪水锻造的匠躯 · 10 级
+  skillColumn "m03" 0 {44, 46.2, 48.4, 50.6, 52.8, 55, 57.2, 59.4, 61.6, 63.8}
+  skillColumn "m03" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "m03" 2 {6, 6, 6, 6, 6, 6, 6, 6, 6, 6}
+
+  // 飞驰之夏 · 10 级
+  skillColumn "m05" 0 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 枯草之盈 · 10 级
+  skillColumn "m06" 0 {20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10, memoSkill: 6, memoTalent: 6}
+
+    data traceNodes = ["短视之惩", "织运之竭", "飞驰之阳"]
+    data state = {tailor: false, stance: false, layers: 0, eyes: 0, romantic: false, poem: false}
+    data fields = {tailor: ["衣匠在场", 1], stance: ["至高之姿", 1], layers: ["衣匠速度层数", 7],
+      eyes: ["行舟命运的眼睑", 3], romantic: ["浪漫", 1], poem: ["浪漫之诗", 1]}
+
+    fn limit(u) {
+      return u.param("memoTalent", "m03", 2) + (u.rank >= 4 ? 1 : 0)
+    }
+
+    fn grow(u) {
+      u.state.layers = Math.min(limit(u), u.state.layers + 1)
+    }
+
+    // 衣匠的速度来自入场速度。至高之姿给本体的百分比加速不再传给衣匠。
+    // 忆师身上的单体状态与装备触发不传递。复算衣匠应获得的全队光环。
+    fn tailorStats(b, u, local = false) {
+      let p = b.spritePanel(u, local)
+      p.hp = p.hp * u.param("talent", "04", 4) + u.param("talent", "04", 5)
+      p.spd += u.state.layers * u.param("memoTalent", "m03")
+      return p
+    }
+
+    fn summon(b, u) {
+      let mem = u.memosprite.unit
+      let s = u.state
+      let fresh = not s.tailor
+      s.tailor = true
+      u.summonActive = true
+      if fresh {
+        mem.gauge = 10000
+        mem.shield = 0
+        mem.buffs = []
+        mem.turn = 0
+      }
+      mem.hp = b.stat(mem).hp
+      if fresh {
+        b.advance(mem, 100 * u.param("memoTalent", "m05"), u)
+        b.emit("summon", {unit: u, memo: mem})
+      }
+    }
+
+    fn dismiss(b, u) {
+      let s = u.state
+      if not s.tailor { stop }
+      let mem = u.memosprite.unit
+      mem.hp = 0
+      mem.buffs = []
+      mem.shield = 0
+      s.tailor = false
+      u.summonActive = false
+      s.layers = traceEnabled(u, "织运之竭") ? Math.min(1, s.layers) : 0
+      if s.stance {
+        s.stance = false
+        s.poem = false
+        s.romantic = false
+      }
+      b.emit("dismiss", {unit: u, memo: mem})
+      b.energy(u, u.param("memoTalent", "m06"), false, "枯草之盈")
+    }
+
+    fn clearThread(b, u) {
+      for t in b.foes {
+        t.buffs = t.buffs.filter(fn(f) { return f.name != "间隙织线" or f.by != u.uid })
+      }
+    }
+
+    fn sew(b, u, e) {
+      if not u.state.tailor or not e { stop }
+      clearThread(b, u)
+      applyDebuff(b, u, e, "间隙织线", 9999, {vul: u.rank >= 1 ? 15 : 0}).undispellable = true
+    }
+
+    fn marked(u, e) {
+      return e.buffs.some(fn(f) { return f.name == "间隙织线" and f.by == u.uid })
+    }
+
+    fn action(u) {
+      if u.rank >= 2 { u.state.eyes = Math.min(3, u.state.eyes + 1) }
+    }
+
+    // Avatar_Aglaea 与 Servant_AglaeaServant 的 HitSplitRatio。
+    // 每帧给出 [主目标, 相邻目标]。衣匠独立攻击的中间两帧来自次数为 2 的循环。
+    fn slices(joint, memo) {
+      if joint and memo { return [[1, 1]] }
+      if joint { return [[0.25, 0.25], [0.25, 0.25], [0.25, 0.25], [0.25, 0.25]] }
+      if memo { return [[0.3, 0], [0.3, 0], [0.1, 0.25], [0.1, 0.25], [0.2, 0.5]] }
+      return [[0.2, 0], [0.2, 0], [0.6, 0]]
+    }
+
+    fn hit(b, u, main, joint, memo) {
+      if not main { stop }
+      let owner = memo ? u.memosprite.unit : u
+      let tag = joint ? "强化普攻" : memo ? "忆灵技" : "普攻"
+      let label = joint ? "孤锋千吻 · " + owner.name : memo ? "刺纹之陷" : "刺纹之蜜"
+      let a = memo ? 2 : 0
+      let n = joint ? u.param("basic", "08", a) : memo ? u.param("memoSkill", "m01") : u.param("basic", "01")
+      let side = joint ? u.param("basic", "08", a + 1) : memo ? u.param("memoSkill", "m01", 1) : 0
+      b.strike(u, tag, fn() {
+        if not memo { sew(b, u, main) }
+        // 连携的两次攻击各取 20/10 削韧的一半。锁定相邻目标，击杀不向外扩散。
+        let neighbors = b.targets().filter(fn(e) { return Math.abs(e.slot - main.slot) == 1 })
+        for weights in slices(joint, memo) {
+          if b.targetable(main) {
+            b.deal(u, main, n * weights[0], {label: label, breakPower: 10 * weights[0], source: owner})
+          }
+          if weights[1] {
+            for e in neighbors {
+              if b.targetable(e) {
+                b.deal(u, e, side * weights[1], {label: label, breakPower: 5 * weights[1], source: owner})
+              }
+            }
+          }
+        }
+        // 衣匠在场决定是否施加织线。已存在的织线以阿格莱雅为施加者，随她退场。
+        if not memo and marked(u, main) {
+          b.deal(u, main, u.param("talent", "04"), {label: "金玫之指", additional: true})
+        }
+      }, {aglaea: true, joint: joint, memo: memo, primary: main})
+    }
+
+    hook setup(b, u) {
+      let s = u.state
+      let mem = {
+        name: "衣匠", uid: u.uid + "-tailor", owner: u, isMemo: true,
+        hp: 0, shield: 0, turn: 0, gauge: 10000, buffs: [],
+        get paused() { return not s.tailor },
+        speed: u.base.spd * u.param("talent", "04", 3)
+      }
+      u.memosprite = {
+        unit: mem, owner: u, targetable: true, stats: tailorStats,
+        baseSpeed: u.white.spd * u.param("talent", "04", 3),
+        get active() { return s.tailor and mem.hp > 0 }
+      }
+      b.addClock(mem, fn() {
+        return {unit: u, kind: "忆灵技", label: "刺纹之陷", fn: fn() {
+          mem.gauge = 10000
+          action(u)
+          let main = b.targets().find(fn(e) { return marked(u, e) }) or b.main()
+          if not main { stop }
+          hit(b, u, main, false, true)
+          b.energy(u, 10, false, "刺纹之陷")
+        }}
+      })
+      let timer = {
+        name: "至高之姿", uid: u.uid + "-stance", gauge: 10000, buffs: [],
+        get hp() { return u.hp },
+        get paused() { return not s.stance },
+        speed: fn() { return u.param("ultimate", "03", 3) }
+      }
+      u.stanceTimer = timer
+      b.addClock(timer, fn() {
+        return {unit: u, kind: "倒计时", label: "至高之姿 · 衣匠自毁", fn: fn() {
+          timer.gauge = 10000
+          dismiss(b, u)
+        }}
+      })
+      if traceEnabled(u, "飞驰之阳") and u.energy < u.maxEnergy * 0.5 {
+        b.energy(u, u.maxEnergy * 0.5 - u.energy, true, "飞驰之阳")
+      }
+      if u.tech {
+        b.enqueue(u, "秘技", u.role.techName, fn() {
+          summon(b, u)
+          b.energy(u, u.param("tech", "07", 1), false, u.role.techName)
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              // StageAbility_Maze_Aglaea 的入战群攻无 StanceValue。开战攻击另算。
+              b.deal(u, e, u.param("tech", "07"), {label: u.role.techName})
+            }
+          })
+          if b.targets().length { sew(b, u, b.pick(b.targets(), "披星百裂 · 间隙织线")) }
+        }, 0)
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if v != u and v.owner != u { stop }
+      let s = u.state
+      if s.stance {
+        if v == u { p.spd += u.white.spd * u.param("ultimate", "03") * s.layers }
+        if u.rank >= 6 { p.雷穿透 = (p.雷穿透 or 0) + 20 }
+        mark?.("至高之姿", u, null, "速度叠层 " + s.layers + "，倒计时还剩 " + Number((u.stanceTimer.gauge / u.param("ultimate", "03", 3)).toFixed(2)) + " AV")
+      }
+      if s.eyes {
+        p.ignore += 14 * s.eyes
+        mark?.("行舟命运的眼睑", u, null, "其他单位主动施放技能时清空", s.eyes)
+      }
+      if s.poem {
+        p.dmg += 100 * u.romance[1]
+        p.ignore += 100 * u.romance[2]
+        mark?.("献予「浪漫」之诗", u, null, s.romantic ? "下次攻击后消耗浪漫回复能量" : "至退出至高之姿")
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if (v == u or v.owner == u) and u.state.stance and traceEnabled(u, "短视之惩") {
+        // PointB1 读取双方 Speed - SpeedConvert，不能用转化而来的速度再次转化。
+        p.atk += convertibleStat(b, u, "spd") * 7.2 + convertibleStat(b, u.memosprite.unit, "spd") * 3.6
+        mark?.("短视之惩", u)
+      }
+    }
+
+    hook modifyHit(b, u, {u: v, tag, attack, s}) {
+      if u == v and u.rank >= 6 and u.state.stance and attack?.joint and tag == "强化普攻" {
+        s.dmg += s.spd > 320 ? 60 : s.spd > 240 ? 30 : s.spd > 160 ? 10 : 0
+      }
+    }
+
+    hook onDefeat(b, u) {
+      dismiss(b, u)
+      clearThread(b, u)
+    }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      if event == "beforeControl" and x.unit == u.memosprite?.unit and s.stance { x.prevent = true }
+      if event == "moveStart" or event == "ultimate" {
+        if x.unit == u { action(u) } else { s.eyes = 0 }
+      }
+      if event == "enemyTurnStart" and x.unit.atk > 0 and not x.unit.frozen { s.eyes = 0 }
+      if event == "clockStart" and x.unit?.isMemo and x.unit.owner != u { s.eyes = 0 }
+      if x.unit != u { stop }
+      if event == "memoDefeat" { dismiss(b, u) }
+      if event == "memoLoss" { b.note("衣匠受击 · 剩余 " + Math.round(x.memo.hp) + " 生命") }
+      // @receives 1415 m14
+      if event == "verse" and x.code == "m14" {
+        x.handled = true
+        bindEffect(x, "poem", fn() {
+          delete u.romance
+          s.romantic = false
+          s.poem = false
+        })
+        u.romance = x.values
+        // 速度层数是衣匠自身的效果。无衣匠时只获得浪漫。
+        if s.tailor { s.layers = limit(u) }
+        s.romantic = true
+        s.poem = true
+      }
+      if event == "attackEnd" and x.enemies.size {
+        if x.aglaea and [...x.enemies].some(fn(e) { return marked(u, e) }) {
+          if u.rank >= 1 { b.energy(u, 20, false, "飘曳金星的行列") }
+          if x.memo { grow(u) }
+        }
+        if u.rank >= 4 and s.tailor and not x.memo { grow(u) }
+        if s.romantic {
+          s.romantic = false
+          b.energy(u, u.romance[0], false, "献予「浪漫」之诗")
+        }
+      }
+    }
+
+    basic "刺纹之蜜" {
+      kind: "普攻",
+      run: fn(b, u) {
+        hit(b, u, b.main(), false, false)
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "高举吧，升华的名讳" {
+      kind: "战技",
+      ready: fn(b, u) { return not u.state.stance and b.world.sp >= 1 },
+      prefer: fn(b, u) {
+        let mem = u.memosprite.unit
+        return not u.state.tailor or mem.hp <= 0.5 * b.stat(mem).hp
+      },
+      run: fn(b, u) {
+        b.pay(u)
+        if u.state.tailor {
+          let mem = u.memosprite.unit
+          cleanseDebuffs(b, mem, true)
+          b.heal(mem, b.stat(mem).hp * u.param("skill", "02"), u)
+        } else {
+          summon(b, u)
+          b.actNow(u)
+        }
+        b.energy(u, 20)
+      }
+    }
+
+    enhanced "孤锋千吻" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.stance and u.state.tailor },
+      run: fn(b, u) {
+        let main = b.main()
+        hit(b, u, main, true, false)
+        hit(b, u, main, true, true)
+        b.energy(u, 20)
+      }
+    }
+
+    ultimate "共舞吧，命定的衣匠" {
+      run: fn(b, u) {
+        summon(b, u)
+        u.state.stance = true
+        u.stanceTimer.gauge = 10000
+        let mem = u.memosprite.unit
+        cleanseDebuffs(b, mem, true)
+        b.actNow(u)
+        b.energy(u, 5)
+      }
+    }
+  }
+}

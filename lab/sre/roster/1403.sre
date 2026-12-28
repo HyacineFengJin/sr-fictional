@@ -1,0 +1,200 @@
+use Battle
+
+role R1403 "1403" {
+  identity "1403"
+  name "缇宝"
+  path "同谐"
+  element "量子"
+  energy 120 start 60
+  technique "开心你就拍拍手"
+  coverage "开场基础回能 30。每次其他我方目标攻击后，每个不同受击敌人基础回能 1.5，追击独立计算。自动续神启。结界锁定受击且存活的最高生命目标，同生命随机，一魂真伤按攻击编号内直接归属的伤害计，不含独立附加伤害。二魂每次攻击额外追加一次。"
+  baseStats {hp: 1047.816, atk: 523.908, def: 727.65, spd: 96}
+  stats {hp: 6578, atk: 1528, def: 1203, spd: 98, cr: 68.6, cd: 146.3, dmg: 38.8, err: 119.4, be: 17.5}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "暴击伤害" cd 37.3
+  minor "暴击率" cr 12
+  minor "生命百分比" hpPct 10
+
+  eidolon 1 "拾起砂糖的祭典" {}
+  eidolon 2 "探访佳梦的向导" {}
+  eidolon 3 "盛满晨曦的宝藏" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "心意相契的安宁" {}
+  eidolon 5 "开启奇迹的时钟" { boost skill 2 boost talent 2 }
+  eidolon 6 "星月满天的明日" {}
+
+  // 普攻 · 一百层的小火箭
+  skillColumn "01" 0 {0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42}
+  skillColumn "01" 1 {0.075, 0.09, 0.105, 0.12, 0.135, 0.15, 0.165, 0.18, 0.195, 0.21}
+
+  // 战技 · 礼物都去哪儿了
+  skillColumn "02" 0 {0.12, 0.132, 0.144, 0.156, 0.168, 0.18, 0.195, 0.21, 0.225, 0.24, 0.252, 0.264, 0.276, 0.288, 0.3}
+  skillColumn "02" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 终结技 · 猜猜这里住着谁
+  skillColumn "03" 0 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "03" 1 {0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24375, 0.2625, 0.28125, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375}
+  skillColumn "03" 2 {0.06, 0.066, 0.072, 0.078, 0.084, 0.09, 0.0975, 0.105, 0.1125, 0.12, 0.126, 0.132, 0.138, 0.144, 0.15}
+  skillColumn "03" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+
+  // 天赋 · 好忙好忙的缇宝
+  skillColumn "04" 0 {0.09, 0.099, 0.108, 0.117, 0.126, 0.135, 0.14625, 0.1575, 0.16875, 0.18, 0.189, 0.198, 0.207, 0.216, 0.225}
+
+  // 秘技 · 开心你就拍拍手
+  skillColumn "07" 0 {3}
+
+  battle {
+    fn ult(u, i) { return u.param("ultimate", "03", i) }
+
+    fn chase(b, u) {
+      b.enqueue(u, "追加攻击", "好忙好忙的缇宝", fn() {
+        b.strike(u, "追加攻击", fn() {
+          for e in b.targets() {
+            b.deal(
+              u,
+              e,
+              u.param("talent", "04"),
+              {label: "好忙好忙的缇宝", base: b.stat(u).hp, breakPower: 5, dmg: u.rank >= 6 ? 729 : 0}
+            )
+          }
+        })
+        if traceEnabled(u, "城墙外的羊羔儿…") {
+          u.state.stacks = Math.min(3, u.state.stacks + 1)
+          b.buff(u, "城墙外的羊羔儿…", 3, {dmg: 72 * u.state.stacks}).count = u.state.stacks
+        }
+        b.energy(u, 5, false, "缇宝 · 天赋追击")
+      })
+    }
+
+    fn field(b, u, x) {
+      // SKL03 先 TargetShuffle，按 CurrentHP 降序取一名。整次结界沿用这一目标。
+      let alive = [...x.enemies].filter(fn(e) { return e.hp > 0 }).sort(fn(a, c) { return c.hp - a.hp })
+      if not alive.length { stop }
+      let target = b.pick(alive.filter(fn(e) { return e.hp == alive[0].hp }), "缇宝 · 结界同生命目标")
+      let sum = b.action.hits.reduce(fn(v, h) { return v + (h.attack == x.id ? h.value : 0) }, 0)
+      let portal = x.unit == u and x.tag == "追加攻击" ? (u.portalVerse?.[0] ?? 0) : 0
+      repeat x.enemies.size + (u.rank >= 2 ? 1 : 0) + portal as i {
+        b.deal(u, target, ult(u, 2), {label: "结界 · 量子附加", base: b.stat(u).hp, mult: u.rank >= 2 ? 1.2 : 1, additional: true})
+      }
+      if u.rank >= 1 {
+        b.deal(u, target, 0.24, {base: sum, type: "真实", label: "结界 · 真实伤害", additional: true})
+      }
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["城墙外的羊羔儿…", "长翅膀的玻璃球！", "岔路旁的小石子？"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {field: 0, blessing: 0, stacks: 0}
+    data fields = {field: ["结界", 2], blessing: ["神启", 3], stacks: ["羊羔儿", 3]}
+
+    hook setup(b, u) { u.used = bag() }
+
+    hook on(b, u, event, x) {
+      let s = u.state
+      // 「门径」只强化缇宝自己的追击触发的附加伤害。
+      // @receives 1415 m15
+      if event == "verse" and x.unit == u and x.code == "m15" {
+        bindEffect(x, "poem", fn() { delete u.portalVerse })
+        u.portalVerse = x.values
+        x.handled = true
+      }
+      if event == "boot" {
+        if traceEnabled(u, "岔路旁的小石子？") { b.energy(u, 30, false, "岔路旁的小石子？ · 开场") }
+        if u.tech { s.blessing = 3 }
+      }
+      if event == "turnStart" and x.unit == u and not x.extra {
+        if s.blessing { s.blessing -= 1 }
+        if s.field and not --s.field { u.hp = Math.min(u.hp, b.stat(u).hp) }
+        if not u.buffs.some(fn(f) { return f.name == "城墙外的羊羔儿…" }) { s.stacks = 0 }
+      }
+      if event == "attackEnd" and x.enemies.size {
+        if x.unit != u and traceEnabled(u, "岔路旁的小石子？") {
+          b.energy(u, x.enemies.size * 1.5, false, "岔路旁的小石子？ · " + x.unit.name + "命中 " + x.enemies.size + " 个目标")
+        }
+        if s.field { field(b, u, x) }
+      }
+      if event == "ultimateEnd" {
+        if x.unit == u {
+          if u.rank >= 6 { chase(b, u) }
+        } else if not u.used.has(x.unit.uid) {
+          u.used.add(x.unit.uid)
+          chase(b, u)
+        }
+      }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      if u.portalVerse and u == v {
+        p.ignore += u.portalVerse[1] * 100
+        mark?.("献予「门径」之诗", u, 999, "追击触发结界时额外造成 " + u.portalVerse[0] + " 次附加伤害。")
+      }
+      if u.state.blessing {
+        p.pen += 100 * u.param("skill", "02")
+        if u.rank >= 4 { p.ignore += 18 }
+        mark?.("神启", u, u.state.blessing)
+      }
+      if u.state.field { p.vul = (p.vul or 0) + 100 * ult(u, 1) }
+      if u.state.field {
+        mark?.(
+          "缇宝 · 结界",
+          u,
+          u.state.field,
+          "每次攻击按命中目标数" + (u.rank >= 2 ? "加 1" : "") + "结算量子附加伤害，每次按缇宝生命上限的 " + Number((100 * ult(u, 2) * (u.rank >= 2 ? 1.2 : 1)).toFixed(3)) + "% 计算。" + (u.rank >= 1 ? "一魂另结算攻击直接伤害的 24% 真实伤害。" : "")
+        )
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if v == u and u.state.field and traceEnabled(u, "长翅膀的玻璃球！") {
+        p.hp += 0.09 * b.living().reduce(fn(sum, a) { return sum + b.stat(a, true).hp }, 0)
+      }
+      mark?.("长翅膀的玻璃球！", u, u.state.field)
+    }
+
+    basic "一百层的小火箭" {
+      kind: "普攻",
+      run: fn(b, u) {
+        let target = b.main()
+        let ts = b.targets()
+        b.strike(u, "普攻", fn() {
+          for e in ts {
+            if Math.abs(ts.indexOf(target) - ts.indexOf(e)) <= 1 {
+              b.deal(
+                u,
+                e,
+                u.param("basic", "01", e == target ? 0 : 1),
+                {label: "一百层的小火箭", base: b.stat(u).hp, breakPower: e == target ? 10 : 5}
+              )
+            }
+          }
+        })
+        b.energy(u, 20, false, "缇宝 · 普攻")
+        b.sp(1)
+      }
+    }
+
+    skill "礼物都去哪儿了" {
+      kind: "战技",
+      prefer: fn(b, u) { return not u.state.blessing },
+      run: fn(b, u) {
+        b.pay(u)
+        u.state.blessing = u.param("skill", "02", 1)
+        b.energy(u, 30, false, "缇宝 · 战技")
+      }
+    }
+
+    ultimate "猜猜这里住着谁" {
+      run: fn(b, u) {
+        u.used.clear()
+        u.state.field = ult(u, 3)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, ult(u, 0), {label: "猜猜这里住着谁", base: b.stat(u).hp, breakPower: 20})
+          }
+        })
+        b.energy(u, 5, false, "缇宝 · 终结技")
+      }
+    }
+  }
+}

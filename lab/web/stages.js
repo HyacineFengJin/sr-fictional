@@ -31,15 +31,15 @@ const endLabel=s=>s.finish==='clear'?'全灭敌方':s.finish==='rounds'?s.rounds
 const baseHealth=s=>stageWaves(s).flat().reduce((a,e)=>a+phaseLife(e).reduce((x,y)=>x+y,0),0)
 const shortHp=hp=>hp>=1e8?n(hp/1e8,2)+' 亿':hp>=10000?n(hp/10000,1)+' 万':n(hp)
 const stageMeta=s=>'Lv. '+Math.max(...stageWaves(s).flat().map(e=>e.level))+' · '+stageWaves(s).length+' 波 · '+endLabel(s)
-const modeColor={aa:'#ffbd80',moc:'#b7a0ff',pf:'#5de2c9',as:'#ff89a1',free:'#85c8ff'}
-const modeLogo=m=>DATA.modes[m]?'<span class="modeLogo" style="--em:'+modeColor[m]+';--logo:url('+DATA.modes[m]+')" aria-hidden="true"></span>':icon('Target',21)
+const modeColor={od:'#84e5d5',aa:'#ffbd80',moc:'#b7a0ff',pf:'#5de2c9',as:'#ff89a1',free:'#85c8ff'}
+const modeLogo=m=>m==='od'?odysseyMark:DATA.modes[m]?'<span class="modeLogo" style="--em:'+modeColor[m]+';--logo:url('+DATA.modes[m]+')" aria-hidden="true"></span>':icon('Target',21)
 const stageIcon=s=>modeLogo(s.mode)
 function stageSummary(){
  const saved=stageBy(cfg.stageId)
  const updated=saved&&JSON.stringify(stageCopy(saved))!==JSON.stringify(stageCopy(cfg))
  return '<div class="sectionTitle divider">'+icon('Crosshair',18)+'出战关卡'+btn('stageManage','管理当前关卡','管理'+icon('ChevronRight',14),'link end')+'</div>'+
  '<button class="enemy" data-do="stagePick" aria-label="从关卡仓库导入"><span class="eicon">'+stageIcon(cfg)+'</span><span><strong>'+esc(cfg.preset)+'</strong><small>'+stageMeta(cfg)+'</small></span>'+icon('ChevronsUpDown',16)+'</button>'+
- '<div class="stageBrief"><div><span>'+(aaPeriod(cfg)?periodNumber(aaPeriod(cfg))+' · '+arbitrationNames[aaPeriod(cfg)]:roundModes[cfg.mode])+'</span><b>'+(!saved?'独立副本':updated?(isCustom(cfg)?'仓库有更新':'本场已调整'):cfg.rule==='none'?'':ruleLabels[cfg.rule])+'</b></div>'+
+ '<div class="stageBrief"><div><span>'+(aaPeriod(cfg)?periodNumber(aaPeriod(cfg))+' · '+arbitrationNames[aaPeriod(cfg)]:cfg.mode==='od'?'我见奇旅 · 试算':roundModes[cfg.mode])+'</span><b>'+(!saved?'独立副本':updated?(isCustom(cfg)?'仓库有更新':'本场已调整'):cfg.rule==='none'?'':ruleLabels[cfg.rule])+'</b></div>'+
  '<div><span>战技点 '+cfg.sp+' / '+openingCap(cfg)+'</span>'+(hasJoy(cfg)?'<span>笑点 '+cfg.shared.joy+'</span>':'')+(cfg.team.some(u=>['1501','1506'].includes(u.id))?btn('more','高级设置',icon('Settings2',14)+'高级','link'):'')+'</div></div>'
 }
 const aaPeriod=s=>Number(/^aa(\d+)-/.exec(s?.stageId)?.[1]||0)
@@ -70,24 +70,56 @@ document.addEventListener('change',e=>{
  const choices=aaList(period)
  discardStage(()=>chooseStage(choices[Math.min(Math.max(0,ix),choices.length-1)]))
 })
+const odysseyGuides=new Map(additions.flatMap(p=>(p.stages||[]).filter(s=>s.mode==='od').map(s=>[s.stageId,{...s.guide,title:p.title}])))
+const odysseyMark='<span class="odMark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="2" stroke-dasharray="19 7.7" transform="rotate(14 24 24)"/><path fill="currentColor" d="m24 0 3 12-3-2-3 2Zm0 48-3-12 3 2 3-2ZM0 24l12-3-2 3 2 3Zm48 0-12 3 2-3-2-3Z"/><path stroke="currentColor" stroke-width="2.6" d="m10 38 9-19L38 10 29 29Z"/><path d="M10 38 19 19l10 10Z" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="#19232c" stroke="currentColor" stroke-width="1.4"/></svg></span>'
+function journeyList(list,current,row){
+ const pf=templates.filter(t=>t.mode==='pf').sort((a,b)=>editionOf(b)-editionOf(a))
+ const past=pf.filter(t=>t.stageId.split('-')[1]!=='4')
+ const historical=pf.find(t=>t.stageId===current),active=historical||list.find(t=>t.stageId===current)
+ const trials=list.filter(s=>s.stageId.includes('-f')),route=list.filter(s=>!trials.includes(s))
+ const fold=(label,items,expanded,extra='',cls='')=>'<details class="lowerFloors '+cls+'" '+(expanded?'open':'')+'><summary>'+icon('ChevronRight',13)+label+'</summary>'+items.map(row).join('')+extra+'</details>'
+ const subtitle=historical?'已选往期 · 虚构叙事':(odysseyGuides.get(list[0]?.stageId)?.title||'逆旅模式')+' · 试算'
+ return '<details data-mode="od" class="modeGroup odGroup '+(active?'chosen':'')+'" style="--em:'+modeColor.od+'" '+(active?'open':'')+'><summary>'+odysseyMark+'<span><strong>我见奇旅</strong><small>'+esc(subtitle)+'</small></span>'+icon('ChevronRight',16)+'</summary><div class="modeRows">'+
+   trials.map(row).join('')+fold('旅途 · 已收录 '+route.length+' 关',route,route.includes(active))+
+   fold(modeLogo('pf')+'往期 · 虚构叙事',pf.filter(s=>!past.includes(s)),historical,past.length?fold('其余楼层 · 1 – 3 层',past,past.includes(active)):'','odPast')+'</div></details>'
+}
+function journeyNotice(s){
+ if(s.mode!=='od')return ''
+ const info=odysseyGuides.get(s.stageId)
+ return '<div class="odNotice"><div><b>试算 · '+esc(info?.tag||'自定义')+'</b>'+
+ (info?'<a target="_blank" rel="noreferrer" href="https://t.me/cyrleak/'+Number(info.post)+'">敌人手册 ↗</a>':'')+
+ btn('stageRescale','调整全关敌方生命值',icon('SlidersHorizontal',14)+'调整生命','link end')+'</div>'+
+ '<p>按手册可见图标各放一只，生命取常规模板。实战倍率、数量、站位、阶段和限时待核。'+esc(info?.note||'')+'</p></div>'
+}
+function rescaleStage(s){
+ modal('调整全关敌方生命值','<p>按当前各波、各阶段的生命值相乘。只修改关卡草稿。</p><label class="field">生命倍率<input type="number" name="scale" value="1" min="0.001" max="1000" step="any" required></label>',f=>{
+   const scale=+f.get('scale'),next=stageCopy(s)
+   for(const enemy of stageWaves(next).flat())for(const e of [enemy,...(enemy.reserve||[])]){
+     e.hp*=scale
+     if(e.bars)e.bars=e.bars.map(h=>h*scale)
+   }
+   stageDraft=validateStage(next);dirtyStage();stagePage(true)
+ },'应用',false)
+}
 function stageList(picker=false,displayPeriod){
  const current=(picker?cfg:stageDraft)?.stageId
  const period=displayPeriod||(!picker&&aaPeriod(stageDraft))||latestAA
  const row=s=>{
    const active=current===s.stageId,parts=s.preset.split(' · '),season=/^(moc|pf|as)\d/.test(s.stageId)
    const title=season?(templates.some(t=>t.mode===s.mode&&t.preset.split(' · ')[0]!==parts[0])?parts[0]+' · ':'')+parts[1]+' 层 · '+parts[2]:s.preset
-   const label=season?parts[2].endsWith('三')?'Ⅲ':parts[2].endsWith('2')?'Ⅱ':'Ⅰ':isExtreme(s)?icon('Flame'):(s.rule==='king'||s.rule==='balance')?icon('Trophy'):s.mode==='aa'?icon('Swords'):icon('Target')
-   return btn((picker?'stageApply:':'stageSelect:')+s.stageId,s.preset,'<i>'+label+'</i><span><strong>'+esc(title)+'</strong><small>'+stageMeta(s)+'</small></span>'+(active?icon('Check',14):''),'stageItem '+(active?'picked ':'')+s.rule)
+   const label=s.mode==='od'?(s.stageId.includes('-f')?icon('Trophy',15):icon('Sparkles',15)):season?parts[2].endsWith('三')?'Ⅲ':parts[2].endsWith('2')?'Ⅱ':'Ⅰ':isExtreme(s)?icon('Flame'):(s.rule==='king'||s.rule==='balance')?icon('Trophy'):s.mode==='aa'?icon('Swords'):icon('Target')
+   return btn((picker?'stageApply:':'stageSelect:')+s.stageId,s.preset,'<i>'+label+'</i><span><strong>'+esc(title)+'</strong><small>'+stageMeta(s)+'</small></span>'+(active?icon('Check',14):''),'stageItem '+(active?'picked ':'')+(s.mode==='od'&&s.stageId.includes('-f')?'odTrial':s.rule))
  }
- const groups=['aa','moc','pf','as','free','custom']
+ const groups=['aa','moc','od','as','free','custom']
  return groups.map(m=>{
    const list=m==='custom'?customStages:m==='aa'?aaList(period):templates.filter(s=>s.mode===m).sort((a,b)=>editionOf(b)-editionOf(a))
+   if(m==='od')return journeyList(list,current,row)
    if(!list.length)return ''
    const active=list.find(s=>s.stageId===current),main=m==='moc'?12:4
    const top=['aa','free','custom'].includes(m)?list:list.filter(s=>+s.stageId.split('-')[1]===main),other=list.filter(s=>!top.includes(s))
    const subtitle=m==='custom'?list.length+' 个存档':m==='free'?'模拟训练':m==='aa'?periodCaption(period):list[0].preset.split(' · ')[0]+' · '+main+' 层'
    const open=active||m==='custom'||m==='aa'&&(picker||!stageBy(current))
-   return '<details class="modeGroup '+(active?'chosen':'')+'" style="--em:'+(modeColor[m]||'#afabcb')+'" '+(open?'open':'')+'><summary>'+modeLogo(m)+'<span><strong>'+(m==='custom'?'我的关卡':m==='free'?'训练场':roundModes[m])+'</strong><small>'+esc(m==='aa'?(arbitrationNames[period]||'异相仲裁')+' · '+(period===latestAA?'最新':'往期'):active&&m!=='free'?active.preset:subtitle)+'</small></span>'+icon('ChevronRight',16)+'</summary>'+
+   return '<details data-mode="'+esc(m)+'" class="modeGroup '+(active?'chosen':'')+'" style="--em:'+(modeColor[m]||'#afabcb')+'" '+(open?'open':'')+'><summary>'+modeLogo(m)+'<span><strong>'+(m==='custom'?'我的关卡':m==='free'?'训练场':roundModes[m])+'</strong><small>'+esc(m==='aa'?(arbitrationNames[period]||'异相仲裁')+' · '+(period===latestAA?'最新':'往期'):active&&m!=='free'?active.preset:subtitle)+'</small></span>'+icon('ChevronRight',16)+'</summary>'+
     '<div class="modeRows">'+(m==='aa'?periodMenu(period,picker):'')+top.map(row).join('')+(other.length?'<details class="lowerFloors" '+(other.includes(active)?'open':'')+'><summary>'+icon('ChevronRight',13)+'其余楼层 · 1 – '+(main-1)+' 层</summary>'+other.map(row).join('')+'</details>':'')+'</div></details>'
  }).join('')
 }
@@ -138,7 +170,7 @@ function stageClock(s){
  if(mode==='as')return '末日幻影按行动值推进，无轮次。'
  if(mode==='free'&&s.finish==='av')return '按累计行动值推进。换波保留行动进度。'
  const reset=mode==='moc'
- return '首轮 '+firstRound(mode)+' AV，后续每轮 100 AV。'+(reset?'换波后轮数不变，当轮重新从 150 AV 开始，单位行动条重排。':'换波保留剩余行动值和单位进度。')+
+ return (mode==='od'?'暂按通用轮次试算，未计星级与旅伴强化。部分关卡击杀回能减半，适用范围待核，默认 10 点，可调为 5 点。':'')+'首轮 '+firstRound(mode)+' AV，后续每轮 100 AV。'+(reset?'换波后轮数不变，当轮重新从 150 AV 开始，单位行动条重排。':'换波保留剩余行动值和单位进度。')+
  (s.finish==='av'||mode==='free'&&s.finish==='clear'?'':(reset?'单波':'')+s.rounds+' 轮共 '+roundBudget(mode,s.rounds)+' AV。'+(s.finish==='clear'?'超出后继续到全灭。':''))
 }
 const weakChips=e=>e.weak.length?e.weak.map(x=>'<i class="element" data-elem="'+esc(x)+'">'+esc(x)+'</i>').join(''):'<small>无弱点</small>'
@@ -161,6 +193,7 @@ const scriptScope={
  '4053020':['蓄力、单攻与群攻分支','未模拟孵化时钟、稚子实体与受击提前。'],
  '4063010':['旋绕五层、反打次数限制与行动切换','未模拟涡旋层数增伤与侵蚀。'],
  '801503006':['三阶段双动、逐层引爆、噬命、粉墨登场、悲剧内核、好戏开场、交替骰池与污染','自动选最高权重。协同选人、事件调速、主动引爆时机与护盾顺序仍需实战校准。'],
+ theater:['三傀儡共享血条，弱点、韧性与速度独立','仅模拟通用攻击，未计入合奏、全击破延后与易伤。'],
  banana:['五个目标共享血条、独立弱点与韧性','攻击由谐乐蕉师代算，未单独模拟成员技能和课程表。']
 }
 function scopeReview(s){
@@ -175,11 +208,11 @@ function scopeReview(s){
 }
 function waveCards(s){
  return stageWaves(s).map((wave,w)=>{
-   const count=wave.some(e=>e.group)?5:wave.length
+   const count=wave[0].group==='theater'?3:wave.some(e=>e.group)?5:wave.length
    return '<section class="waveCard"><div class="waveHead"><b>第 '+(w+1)+' 波</b><small>'+count+' 个目标'+(wave[0].reserve?' · 后备 '+wave[0].reserve.length:'')+'</small><div class="end">'+
-    (count<5?btn('stageAdd:'+w,'增加敌人',icon('Plus',14)+'添加敌人','link'):'')+
+    (count<5&&!wave[0].group?btn('stageAdd:'+w,'增加敌人',icon('Plus',14)+'添加敌人','link'):'')+
     (stageWaves(s).length>1?btn('stageDropWave:'+w,'删除第 '+(w+1)+' 波',icon('X',16)):'')+'</div></div>'+
-    wave.map((e,i)=>'<div class="foeLine"><button type="button" data-do="stageEdit:'+w+':'+i+'" class="foeCard" aria-label="编辑'+esc(e.name)+'"><span class="foeIndex">'+(foeArt(e.name)||String(i+1).padStart(2,0))+'</span><span><strong>'+esc(e.name)+'</strong><small>Lv. '+e.level+'　速度 '+n(e.speed,2)+'　韧性 '+(e.group?'分体':e.tough)+'</small><span class="weakChips">'+weakChips(e)+(e.anchor?'<i class="effectTag">主怪</i>':'')+foeLabel(e,s)+(e.pollution?'<i class="effectTag">污染 4</i>':'')+(e.group?'<i class="effectTag">共享生命</i>':'')+'</span></span><span class="foeHp"><b>'+shortHp(phaseLife(e).reduce((x,y)=>x+y,0))+'</b><small>'+phaseLife(e).length+' 阶段</small></span>'+icon('Pencil',15)+'</button>'+
+    wave.map((e,i)=>'<div class="foeLine"><button type="button" data-do="stageEdit:'+w+':'+i+'" class="foeCard" aria-label="编辑'+esc(e.name)+'"><span class="foeIndex">'+(foeArt(e.name)||String(i+1).padStart(2,0))+'</span><span><strong>'+esc(e.name)+'</strong><small>Lv. '+e.level+'　速度 '+(e.group==='theater'?'分体':n(e.speed,2))+'　韧性 '+(e.group?'分体':e.tough)+'</small><span class="weakChips">'+(e.group==='theater'?weakChips({weak:[...new Set(e.members.flatMap(m=>m.weak))]}):weakChips(e))+(e.anchor?'<i class="effectTag">主怪</i>':'')+foeLabel(e,s)+(e.pollution?'<i class="effectTag">污染 4</i>':'')+(e.group?'<i class="effectTag">共享生命</i>':'')+'</span></span><span class="foeHp"><b>'+shortHp(phaseLife(e).reduce((x,y)=>x+y,0))+'</b><small>'+phaseLife(e).length+' 阶段</small></span>'+icon('Pencil',15)+'</button>'+
       (wave.length>1?btn('stageDrop:'+w+':'+i,'移除'+e.name,icon('X',15)):'')+'</div>').join('')+'</section>'
  }).join('')+(stageWaves(s).length<12?btn('stageAdd:next','添加波次',icon('Plus')+'添加波次','newWave'):'')
 }
@@ -187,14 +220,14 @@ function stagePage(keep=false){
  const y=keep?$('.stageBody')?.scrollTop:0,z=$('.stageIndex')?.scrollTop||0
  if(!stageDraft)stageDraft=stageCopy(cfg.stageId==='training-3'||aaPeriod(cfg)?aaList(latestAA)[0]:stageBy(cfg.stageId)||cfg)
  const s=stageDraft,own=isCustom(s),built=templates.includes(stageBy(s.stageId))
- const header=built&&s.mode==='aa'?'异相仲裁　'+editionLabel(aaPeriod(s)):own?'我的关卡':built&&s.mode!=='free'?roundModes[s.mode]:built?'训练场':'新建关卡'
+ const header=built&&s.mode==='od'?'我见奇旅　'+esc(odysseyGuides.get(s.stageId)?.title)+' · 逆旅模式':built&&s.mode==='aa'?'异相仲裁　'+editionLabel(aaPeriod(s)):own?'我的关卡':built&&s.mode!=='free'?roundModes[s.mode]:built?'训练场':'新建关卡'
  const modes=selectBox('mode','轮次规则',roundModes,s.mode)+selectBox('finish','结束条件',s.mode==='as'?{av:finishModes.av}:finishModes,s.finish)
  const timing=s.finish==='av'?num('limit','行动值上限',s.limit,1,100000,1):s.mode==='free'&&s.finish==='clear'?'':num('rounds',s.finish==='clear'?'目标轮数':'轮次上限',s.rounds,1,100,1)
  const meta=built&&s.mode==='aa'?'异相仲裁 '+editionLabel(aaPeriod(s))+'。':built?({moc1037:'12/14 – 01/25',pf2028:'11/30 – 01/11',as3022:'11/16 – 12/28'}[s.rule]||'')+'　':''
  $('#main').innerHTML='<aside class="stageIndex panel scroll"><div class="sectionTitle">'+icon('Layers3',19)+'关卡仓库'+btn('stageNew','新建关卡',icon('Plus')+'新建','link end')+'</div>'+stageList()+
  '<div class="libTools">'+btn('stageImport','导入关卡文件',icon('Upload',14)+'导入','link')+btn('stageExport','导出关卡文件',icon('Download',14)+'导出','link')+'<input type="file" id="stageFile" accept=".json" hidden></div></aside>'+
- '<section class="stageBody panel scroll"><div class="stHero" style="--em:'+(modeColor[s.mode]||'#b7a0ff')+'">'+modeLogo(s.mode)+'<div><small>'+header+'</small><h2>'+esc(s.preset)+'</h2><span>'+stageMeta(s)+'</span></div><div class="stageTotal"><small>各波首发总生命</small><strong>'+shortHp(baseHealth(s))+'</strong><small>不含污染回复</small></div></div>'+
- '<div class="stPadded"><div class="sectionTitle">'+icon('Swords')+'敌方配置<small>点击敌人编辑</small></div>'+scopeReview(s)+waveCards(s)+
+ '<section class="stageBody panel scroll"><div class="stHero" data-mode="'+esc(s.mode)+'" style="--em:'+(modeColor[s.mode]||'#b7a0ff')+'">'+modeLogo(s.mode)+'<div><small>'+header+'</small><h2>'+esc(s.preset)+'</h2><span>'+stageMeta(s)+'</span></div><div class="stageTotal"><small>各波首发总生命</small><strong>'+shortHp(baseHealth(s))+'</strong><small>不含污染回复</small></div></div>'+
+ journeyAtlas(s)+'<div class="stPadded"><div class="sectionTitle">'+icon('Swords')+'敌方配置<small>点击敌人编辑</small></div>'+journeyNotice(s)+scopeReview(s)+waveCards(s)+
  '<div class="stNotes"><p>'+meta+''+(stageWaves(s).flat().some(e=>e.script==='5034010')?'亚婆离每阶段生命降至 70% 触发血脑屏障，开盾前锁血 30%。盾量为本阶段生命的 65%，非欢愉伤害降低 75%。堕神衰腐达到 3 层后进入幻身，全员幻身判负。点击亚婆离可选择幻身策略。':'')+(stageWaves(s).flat().some(e=>e.script==='801503006')?'点击归寂可设置主动引爆与选骰策略。两组骰面交替出现，我方选一项，敌方获得其余两项。':'')+'</p>'+
  (stageWaves(s).flat().some(e=>e.pollution)?'<p>污染 4 · 最后一段血耗尽后，单阶段回复 120%，多阶段按末段回复 180%。欢愉压制 ×3，其他伤害 ×1。压制满 77% 后打空血条才算击败。负债占用上限，污染流失不计伤害。</p>':'')+
  (aaPeriod(s)?'<p><a href="https://www.hsrarchive.cc/endgame/aa/'+aaPeriod(s)+'/" target="_blank" rel="noreferrer">第 '+periodNumber(aaPeriod(s))+' 期档案 ↗</a>　<a href="https://wiki.biligame.com/sr/仲裁一览" target="_blank" rel="noreferrer">关卡规则 ↗</a></p>':'')+'</div></div></section>'+
@@ -209,26 +242,34 @@ function stagePage(keep=false){
  '<div class="stActions"><small id="stageHint">'+(stageDirty?'未保存':built?'内置关卡 · 编辑后可另存为副本':'已保存 · 导入后才会改变出战配置')+'</small><div>'+
  (own?btn('stageClone','另存副本',icon('Copy',15),'secondary'):'')+btn('stageSave','保存关卡',icon('Save',15)+(built?'保存副本':'保存'),'secondary')+btn('stageRun','导入并试算',icon('Play',15)+'导入并试算','primary')+'</div></div></section>'
  $('.stageIndex').scrollTop=z
+ const map=$('.odMap'),stop=map?.querySelector('[aria-pressed=true]')
+ if(stop)map.scrollLeft=stop.offsetLeft+stop.offsetWidth/2-map.clientWidth/2
  if(y)$('.stageBody').scrollTop=y
  $('#stageSettings').onsubmit=e=>{e.preventDefault();if(checkDraft())commitStage()}
  $('#stageFile').onchange=readStageFile
 }
 function foeEdit(w,i,e=stageWaves(stageDraft)[w][i]){
- const group=e.group
+ const group=e.group,theater=group==='theater'
  const override=(key,label,tip)=>'<label class="field">'+label+'<input type="number" name="'+key+'" min="0" max="1000" step="any" placeholder="'+esc(tip)+'" value="'+esc(e[key]??'')+'"></label>'
  const attributes=unitKeys.map(k=>'<div>'+checkbox('w'+k,k,e.weak.includes(k))+num('r'+k,k+'抗性 %',e.res[k]??e.res.all??0,-100,100)+'</div>').join('')
  modal('编辑敌人','<div class="formGrid"><label class="field">名称<input maxlength="64" name="name" value="'+esc(e.name)+'" required></label>'+num('level','等级',e.level,1,200,1)+
- num('speed','速度',e.speed,.01,5000)+num('tough','韧性',e.tough,0,1e6)+num('effectRes','效果抵抗 %',e.effectRes||0,0,100)+num('atk','攻击力 · 减防前',e.atk,0,1e8)+num('effectHit','效果命中 %',e.effectHit||0,0,1000)+
+ (theater?'':num('speed','速度',e.speed,.01,5000)+num('tough','韧性',e.tough,0,1e6))+num('effectRes','效果抵抗 %',e.effectRes||0,0,100)+num('atk','攻击力 · 减防前',e.atk,0,1e8)+num('effectHit','效果命中 %',e.effectHit||0,0,1000)+
  (!group?selectBox('script','行动脚本',{'':'通用攻击',...Object.fromEntries(Object.entries(enemyScripts).map(([k,s])=>[k,s.name]))},e.script||''):'')+'</div>'+
  '<label class="field">各阶段生命值 · 多段用逗号分隔<input name="bars" value="'+phaseLife(e).join(', ')+'" required></label>'+
- checkbox('aoe','通用攻击改为群攻，攻击力设为 0 时待机',e.aoe)+(!group?checkbox('pollution','4 级贪饕污染',e.pollution):'<p>蕉研组按五目标共享血条结算。成员使用各自的弱点、速度、韧性与抗性，攻击按谐乐蕉师一次简化计算。</p>')+
+ checkbox('aoe','通用攻击改为群攻，攻击力设为 0 时待机',e.aoe)+(!group?checkbox('pollution','4 级贪饕污染',e.pollution):e.group==='theater'?'<p>三傀儡共享生命，独立计算速度、弱点与韧性。</p>':'<p>蕉研组按五目标共享血条结算。成员使用各自的弱点、速度、韧性与抗性，攻击按谐乐蕉师一次简化计算。</p>')+
  (e.script==='5034010'?checkbox('fallenSupport','幻身优先使用战技支援队友，关闭时使用普攻',e.fallenSupport):'')+
  (e.script==='801503006'?'<div class="bossOptions">'+checkbox('disarm','自动逐层主动引爆，受控时保留爆梗',e.disarm)+selectBox('dicePolicy','收束命运的博弈 · 选骰策略',{auto:'自动 · 按王棋权重',first:'第一项 · 阿哈时刻 / 虚弱',second:'第二项 · 屏障 / 护盾',third:'第三项 · 火属性伤害与强烈震荡'},e.dicePolicy||'auto')+'<p>前后两套骰面交替出现。选中一项给我方，未选两项给敌方。</p></div>':'')+
  '<h4>单独设置回能 <small>留空则继承，填 0 则不回能</small></h4><div class="formGrid">'+override('killEnergy','击杀回能','关卡 · '+stageDraft.killEnergy)+override('hitEnergy','受击回能',stageDraft.useSkillEnergy&&e.script?'跟随脚本':stageDraft.useSkillEnergy&&e.skillEnergy!=null?'技能 · '+e.skillEnergy:'关卡 · '+stageDraft.hitEnergy)+'</div>'+
- '<h4>勾选弱点 · 各属性抗性独立设置</h4><div class="stElemGrid">'+attributes+'</div>',f=>{
+ (theater?e.members.map((m,j)=>'<h4>'+esc(m.name)+'</h4><div class="formGrid">'+num('spd'+j,'速度',m.speed,.01,5000)+num('tough'+j,'韧性',m.tough,0,1e6)+'</div><div class="stElemGrid">'+unitKeys.map(k=>'<div>'+checkbox('w'+j+k,k,m.weak.includes(k))+num('r'+j+k,k+'抗性 %',m.res[k]??m.res.all??0,-100,100)+'</div>').join('')+'</div>').join(''):
+ '<h4>勾选弱点 · 各属性抗性独立设置</h4><div class="stElemGrid">'+attributes+'</div>'),f=>{
    const bars=f.get('bars').trim().split(/[,，\s]+/).map(Number)
    const v={...e,name:f.get('name').trim(),hp:bars.shift(),bars,aoe:f.has('aoe'),weak:unitKeys.filter(k=>f.has('w'+k)),res:Object.fromEntries(unitKeys.map(k=>[k,+f.get('r'+k)]))}
    for(const k of ['level','speed','tough','atk','effectRes','effectHit'])v[k]=+f.get(k)
+   if(theater){
+     v.members=e.members.map((m,j)=>({...m,speed:+f.get('spd'+j),tough:+f.get('tough'+j),
+       weak:unitKeys.filter(k=>f.has('w'+j+k)),res:Object.fromEntries(unitKeys.map(k=>[k,+f.get('r'+j+k)]))}))
+     for(const k of ['speed','tough','weak','res'])v[k]=v.members[1][k]
+   }
    if(f.get('script'))v.script=f.get('script');else delete v.script
    if(v.script==='801503006'){v.disarm=f.has('disarm');v.dicePolicy=f.get('dicePolicy')||'auto'}
    else{delete v.disarm;delete v.dicePolicy}
@@ -268,7 +309,8 @@ document.addEventListener('change',e=>{
  const s=stageDraft
  if(t.name==='mode'){
    s.killEnergy=modeKillEnergy(s.mode)
-   s.rounds=({aa:6,moc:30,pf:4,as:4,free:2})[s.mode]
+   s.rounds=({aa:6,moc:30,od:2,pf:4,as:4,free:2})[s.mode]
+   if(s.mode==='od')s.finish='clear'
    if(s.mode==='as'){s.finish='av';s.limit=2000}
    if(s.mode!=='aa'){s.rule='none';s.quadrant='none'}
  }
@@ -285,7 +327,9 @@ function stageAction(op,arg,v){
  const s=stageDraft,w=+arg,i=+v
  try{
  switch(op){
+ case 'stageRescale':rescaleStage(s);break
  case 'stageManage':dlog.close();chooseStage(stageBy(cfg.stageId)||cfg);break
+ case 'stageRoute':
  case 'stageSelect':discardStage(()=>chooseStage(stageBy(arg)));break
  case 'stagePick':stagePicker();break
  case 'stageApply':applyStage(stageBy(arg));break

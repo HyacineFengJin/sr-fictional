@@ -1,0 +1,26 @@
+use Battle
+
+// 独立的创作示例。继承丹恒的原招式和配装，新机制只占一个监听器。
+role Afterimage "example-afterimage" extends "1002" {
+  name "丹恒 · 追风试作"
+  coverage "自身每完成两次普攻或战技攻击，对原目标发动一次追加攻击。攻击复现不计数，目标退场后重新选敌。"
+
+  battle {
+    data state = {windMarks: 0}
+    data fields = {windMarks: ["风痕", 2]}
+
+    hook on(b, u, event, x) {
+      if event != "attackEnd" or x.unit != u or x.copy { stop }
+      if not ["普攻", "战技"].includes(x.tag) { stop }
+
+      u.state.windMarks += 1
+      if u.state.windMarks < 2 { stop }
+      u.state.windMarks = 0
+
+      let previous = [...x.enemies][0]
+      followUp(b, u, "追风", previous, fn(b, owner, target) {
+        b.deal(owner, target, 80%, {label: "追风", breakPower: 5})
+      })
+    }
+  }
+}

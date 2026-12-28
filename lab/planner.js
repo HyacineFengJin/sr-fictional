@@ -55,7 +55,7 @@ function battlePlanner(b){
            return {won:+won,winTime:won?state.time:0,wipe:+!state.living().some(v=>!v.form),down:state.party.length-state.living().length,av:state.time,score:clear?this.progress:state.total-this.base}
          }
        }
-       const result=simulate(b.cfg,true,probe)
+       const result=srBattleRuntime.isolatedBattle(()=>simulate(b.cfg,true,probe))
        trials.push({...result,weight:probe.varies||sample?weight/2:weight})
        if(!sample)menu=probe.targetMenu
        if(!probe.varies)break

@@ -1,0 +1,221 @@
+use Battle
+
+role R1414 "1414" {
+  identity "1414"
+  name "丹恒•腾荒"
+  path "存护"
+  element "物理"
+  energy 135 start 67.5
+  technique "地坼"
+  coverage "同袍优先姬子•启行，其次队伍首位其他存活角色。秘技视作免费战技，绑定后默认普攻，可用战技重新指定同袍。强化龙灵次数按累加，护盾共用一个池。龙灵行动按天赋净化，诗篇额外伤害取出手时同袍的护盾量。"
+  baseStats {hp: 1047.816, atk: 582.12, def: 776.16, spd: 97}
+  stats {hp: 3580, atk: 3910, def: 1348, spd: 144, cr: 16.7, cd: 72.1, err: 119.4, be: 11.7}
+
+  // 小行迹按属性合计。星魂效果写在下方战斗规则的 u.rank 条件中。
+  minor "攻击百分比" atkPct 28
+  minor "防御百分比" defPct 22.5
+  minor "速度" spd 5
+
+  eidolon 1 "蜕却旧鳞的荒龙" {}
+  eidolon 2 "守望开拓的赤子" {}
+  eidolon 3 "日月山河的托付" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "金石立誓，此身为舟" {}
+  eidolon 5 "不朽之途万里绵延" { boost skill 2 boost talent 2 }
+  eidolon 6 "草木微尘皆入梦中" {}
+
+  // 普攻 · 镇恶护生
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 战技 · 渊渟岳峙，地载八荒
+  skillColumn "02" 0 {0.14, 0.1475, 0.155, 0.1625, 0.17, 0.176, 0.182, 0.188, 0.194, 0.2, 0.206, 0.212, 0.218, 0.224, 0.23}
+  skillColumn "02" 1 {100, 160, 205, 250, 280, 310, 332.5, 355, 377.5, 400, 422.5, 445, 467.5, 490, 512.5}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // 终结技 · 亢龙无悔，移山辟世
+  skillColumn "03" 0 {1.5, 1.65, 1.8, 1.95, 2.1, 2.25, 2.4375, 2.625, 2.8125, 3, 3.15, 3.3, 3.45, 3.6, 3.75}
+  skillColumn "03" 1 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  skillColumn "03" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 3 {0.14, 0.1475, 0.155, 0.1625, 0.17, 0.176, 0.182, 0.188, 0.194, 0.2, 0.206, 0.212, 0.218, 0.224, 0.23}
+  skillColumn "03" 4 {100, 160, 205, 250, 280, 310, 332.5, 355, 377.5, 400, 422.5, 445, 467.5, 490, 512.5}
+  skillColumn "03" 5 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 6 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "03" 7 {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+
+  // 天赋 · 生生之德，品物流形
+  skillColumn "04" 0 {0.07, 0.07375, 0.0775, 0.08125, 0.085, 0.088, 0.091, 0.094, 0.097, 0.1, 0.103, 0.106, 0.109, 0.112, 0.115}
+  skillColumn "04" 1 {50, 80, 102.5, 125, 140, 155, 166.25, 177.5, 188.75, 200, 211.25, 222.5, 233.75, 245, 256.25}
+  skillColumn "04" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 3 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 4 {165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165, 165}
+  skillColumn "04" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // 秘技 · 地坼
+  skillColumn "07" 0 {10}
+
+  battle {
+    fn skill(u, i) { return u.param("skill", "02", i) }
+    fn ult(u, i) { return u.param("ultimate", "03", i) }
+    fn tal(u, i) { return u.param("talent", "04", i) }
+
+    fn shield(b, u, targets, ratio, flat, mult = 1) {
+      let p = b.stat(u)
+      let factor = 1 + p.shieldBonus / 100
+      let cap = (p.atk * skill(u, 0) + skill(u, 1)) * factor * skill(u, 3)
+      for v in targets {
+        let prev = v.shield
+        v.shield = Math.min(cap, prev + (ratio * p.atk + flat) * mult * factor)
+        b.buff(v, "地载八荒", skill(u, 2), {}, u).srShield = true
+        b.emit("shield", {unit: v, from: u, amount: v.shield - prev})
+      }
+    }
+
+    fn bond(b, u) {
+      let list = b.available()
+      let preferred = list.find(fn(a) { return matchesRole(a, "1510") }) or list.find(fn(a) { return a != u }) or u
+      u.partner = b.action.moveKind == "战技" ? b.chooseAlly(list, preferred) : preferred
+      u.state.partner = u.partner.name
+      u.dragon.paused = false
+      b.emit("targetAlly", {unit: u, target: u.partner, kind: "战技"})
+      shield(b, u, teamTargets(b), skill(u, 0), skill(u, 1))
+      b.energy(u, 30)
+    }
+
+    fn dragon(b, u) {
+      let v = u.partner
+      let granted = u.state.freeDragon
+      let enh = granted or u.state.enh > 0
+      let doubled = enh and u.rank >= 2 ? 2 : 1
+      u.dragon.gauge = 10000
+      if not v?.hp or not u.hp {
+        u.dragon.paused = true
+        stop
+      }
+      b.emit("dragon", {unit: u, target: v})
+      for friend in teamTargets(b) { cleanseDebuffs(b, friend, false, tal(u, 5), true) }
+      let shieldFactor = doubled * (granted ? u.earthVerse[4] : 1)
+      shield(b, u, teamTargets(b), tal(u, 0), tal(u, 1), shieldFactor)
+      if traceEnabled(u, "峥嵘") {
+        shield(b, u, [teamTargets(b).sort(fn(a, c) { return a.shield - c.shield })[0]], 0.05, 100, shieldFactor)
+      }
+      if not enh { stop }
+      if granted { u.state.freeDragon = false }
+      else { u.state.enh -= 1 }
+      let earth = u.state.earthHits > 0
+      if earth { u.state.earthHits -= 1 }
+      let shieldNow = v.shield
+      b.strike(u, "追加攻击", fn() {
+        for e in b.targets() {
+          b.deal(u, e, ult(u, 1), {label: "强化龙灵", breakPower: 20})
+          b.deal(v, e, ult(u, 7) * doubled, {label: "同袍 · 龙灵", additional: true})
+          if earth {
+            b.deal(v, e, u.earthVerse[3], {base: shieldNow, label: "献予「大地」之诗", element: v.element, additional: true})
+          }
+        }
+        if traceEnabled(u, "峥嵘") { b.deal(v, b.targets().sort(fn(a, c) { return c.hp - a.hp })[0], 0.4 * doubled, {label: "峥嵘", additional: true}) }
+      })
+    }
+
+    data rank = 0
+    data maxRank = 6
+    data traceNodes = ["神秀", "葳蕤", "峥嵘"]
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data state = {enh: 0}
+    data fields = {enh: ["强化龙灵", 4]}
+
+    hook setup(b, u) {
+      u.dragon = {name: "龙灵", uid: u.uid + "dragon", hp: 1, speed: tal(u, 4), gauge: 10000, paused: true, buffs: []}
+      b.addClock(u.dragon, fn() {
+        return {unit: u.dragon, kind: "召唤物", label: u.state.enh or u.state.freeDragon ? "强化龙灵" : "生生之德", fn: fn() { return dragon(b, u) }}
+      })
+    }
+
+    hook onDefeat(b, u) { u.dragon.paused = true }
+
+    hook on(b, u, event, x) {
+      // @receives 1415 m25
+      if event == "verse" and x.unit == u and x.code == "m25" {
+        bindEffect(x, "poem", fn() {
+          delete u.earthVerse
+          u.state.earthHits = 0
+          u.state.freeDragon = false
+        })
+        u.earthVerse = x.values
+        if x.active {
+          u.state.freeDragon = true
+          b.advance(u.dragon, 100, x.source)
+        } else {
+          u.state.earthHits = x.values[2]
+        }
+        x.handled = true
+      }
+      if event == "boot" {
+        if traceEnabled(u, "葳蕤") { b.advance(u, 40) }
+        if u.tech { b.enqueue(u, "秘技", "地坼", fn() { return bond(b, u) }, 0) }
+      }
+      if event == "death" and x.unit == u.partner { u.dragon.paused = true }
+      if event == "attackStart" and x.unit == u.partner and traceEnabled(u, "葳蕤") {
+        b.energy(u, 6)
+        b.advance(u.dragon, 15)
+      }
+      if event == "beforeHurt" and x.unit == u.partner and u.rank >= 4 { x.amount *= 0.8 }
+    }
+
+    hook modifiers(b, u, v, p, mark) {
+      // 附伤次数耗尽时，同袍仍保留增伤。换同袍时随契约一起转移。
+      if u.earthVerse and v == u.partner and u.partner.hp > 0 {
+        p.dmg += 100 * u.earthVerse[0]
+        mark?.("献予「大地」之诗", u, 999, "同袍造成的伤害提高 " + (100 * u.earthVerse[0]).toFixed(1) + "%。强化龙灵按同袍护盾量的 " + (100 * u.earthVerse[3]).toFixed(1) + "% 造成附伤，剩余 " + u.state.earthHits + " 次。", u.state.earthHits)
+      }
+    }
+
+    hook share(b, u, v, p) {
+      if not u.partner?.hp { stop }
+      if v == u.partner and traceEnabled(u, "神秀") { p.atk += 0.15 * b.stat(u, true).atk }
+      if u.rank >= 6 {
+        p.vul = (p.vul or 0) + 20
+        if v == u.partner { p.ignore += 12 }
+      }
+    }
+
+    basic "镇恶护生" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01", 0, 1), {label: "镇恶护生", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "渊渟岳峙，地载八荒" {
+      kind: "战技",
+      prefer: fn(b, u) { return not u.partner?.hp },
+      run: fn(b, u) {
+        b.pay(u)
+        bond(b, u)
+      }
+    }
+
+    ultimate "亢龙无悔，移山辟世" {
+      run: fn(b, u) {
+        let v = u.partner
+        if u.rank >= 1 {
+          b.sp(1)
+          if v?.hp { b.buff(v, "蜕却旧鳞的荒龙", 3, {pen: 18}, u) }
+        }
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            b.deal(u, e, ult(u, 0), {label: "亢龙无悔", breakPower: 20})
+            if u.rank >= 6 and v?.hp { b.deal(v, e, 3.3, {label: "草木微尘皆入梦中", additional: true}) }
+          }
+        })
+        shield(b, u, teamTargets(b), ult(u, 3), ult(u, 4))
+        u.state.enh += ult(u, 2) + (u.rank >= 2 ? 2 : 0)
+        if u.rank >= 2 { b.advance(u.dragon, 100) }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

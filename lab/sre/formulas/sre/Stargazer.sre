@@ -1,0 +1,17 @@
+use Eclipse
+
+role Stargazer "eclipse-demo" {
+  name "观星者"
+  path "智识" element "量子"
+  stats {hp: 3300, atk: 1000, def: 800, spd: 180, be: 60, dmg: 40, quantumDamage: 20}
+
+  basic "读星图" {
+    attack "普攻" { eclipseHit(main(), 120%) }
+    gainSP(1)
+  }
+  on damage(hit) {
+    if hit.unit == self and hit.custom and hit.type == "星蚀" {
+      note(hit.attackTag + " → " + hit.tag + " · " + hit.label)
+    }
+  }
+}

@@ -1,0 +1,115 @@
+// 队员的面板已计入常驻二件套与基础暴击。这里按当前状态计算战斗内变化。
+library Relics {
+  battle {
+    fn companionPresent(v) {
+      if v.memosprite { return v.memosprite.active }
+      let s = v.state
+      return Boolean(s.night or s.ika or s.dragon or s.mem)
+    }
+
+    fn fieldSize(b) {
+      let size = 0
+      for v in b.available() {
+        size += 1
+        if companionPresent(v) and (v.memosprite?.targetable != false or v.memosprite?.inField) { size += 1 }
+      }
+      return size
+    }
+
+    fn negativeCount(e) {
+      let n = e.frozen ? 1 : 0
+      for f in e.buffs {
+        if f.beneficial { continue }
+        if f.debuff or f.control or f.dot or f.mods.defDown or f.mods.vul or f.mods.slow or f.mods.atkDown {
+          n += 1
+        }
+      }
+      return n
+    }
+
+    // 再创天地的救世主。触发时看一次在场状态，忆灵中途离场不会提前清除。
+    system "relic/127" {
+      equipped: ["127"],
+      events: ["moveEnd"],
+      on: fn(b, event, x) {
+        let u = x.unit
+        if u?.gear?.outer != "127" or not ["普攻", "强化普攻", "战技", "强化战技"].includes(x.move.kind) { stop }
+        let active = companionPresent(u)
+        if Boolean(u.eq.growth) == active { stop }
+        let m = u.memosprite?.unit
+        let fraction = u.hp / b.stat(u).hp
+        // 界外忆灵只有跟随忆师的只读生命值，没有第二个血池。
+        let remaining = m?.hp > 0 and (u.memosprite.targetable or u.memosprite.inField) ? m.hp / b.stat(m).hp : 0
+        u.eq.growth = active
+        u.hp = fraction * b.stat(u).hp
+        if remaining > 0 { m.hp = remaining * b.stat(m).hp }
+      },
+      stats: fn(b, v, p, mark) {
+        for owner in b.living() {
+          if owner.gear.outer != "127" or not owner.eq?.growth { continue }
+          if v == owner or v.owner == owner { p.hp += v.white.hp * 0.24 }
+          p.dmg += 15
+          mark?.("再创天地的救世主", owner)
+        }
+      }
+    }
+
+    system "relic/field" {
+      equipped: ["116", "117", "123", "126", "321", "322"],
+      events: ["targetAlly", "ultimate", "attackStart", "debuffApplied"],
+      on: fn(b, event, x) {
+        if event == "targetAlly" and x.target and x.unit != x.target and x.target.gear?.outer == "126" {
+          let v = x.target
+          v.state.aid = Math.min(2, (v.state.aid ?? 0) + 1)
+        }
+        let u = x.unit
+        if not u?.gear { stop }
+        let g = u.gear
+        if event == "ultimate" and g.outer == "126" and u.state.aid == 2 {
+          u.state.aid = 0
+          b.buff(u, "恶海逐波的船长", 1, {atk: u.white.atk * 0.48}, u)
+        }
+        if event == "attackStart" and g.outer == "123" and (x.tag == "忆灵技" or x.memo) {
+          b.buff(u, "凯歌祝捷的英豪", 2, {cd: 30}, u)
+          let mem = u.memosprite?.unit
+          if mem { b.buff(mem, "凯歌祝捷的英豪", 2, {cd: 30}, u) }
+        }
+        if event == "debuffApplied" and g.outer == "117" {
+          b.buff(u, "死水深潜的先驱", 1, {cr: 4}, u)
+        }
+      },
+      stats: fn(b, u, p, mark) {
+        if u.gear.outer == "123" and companionPresent(u) {
+          p.spd += u.white.spd * 0.06
+          mark?.("凯歌祝捷的英豪", u)
+        }
+        if u.gear.outer == "126" and u.state.aid {
+          mark?.("助力", u, 999, "两层时，施放终结技消耗全部助力并提高攻击力。", u.state.aid)
+        }
+        if u.gear.inner == "321" {
+          let extra = fieldSize(b) - 4
+          p.dmg += extra > 0 ? Math.min(4, extra) * 9 : Math.min(3, -extra) * 12
+          mark?.("妖精织梦的乐园", u, 999, "在场目标 " + (4 + extra) + " 名。")
+        }
+      },
+      hit: fn(b, c) {
+        let g = c.u.gear
+        if not g or c.type == "真实" { stop }
+        if g.outer == "116" {
+          c.p.ignore += Math.min(3, c.e.buffs.filter(fn(f) { return Boolean(f.dot) }).length) * 6
+        }
+        if (g.pairs or [g.outer]).includes("117") {
+          let n = negativeCount(c.e)
+          if n > 0 { c.s.dmg += 12 }
+          if g.outer == "117" and n >= 2 {
+            let boosted = c.u.buffs.some(fn(f) { return f.name == "死水深潜的先驱" })
+            c.s.cd += (n >= 3 ? 12 : 8) * (boosted ? 2 : 1)
+          }
+        }
+        if g.inner == "322" and c.tag == "持续伤害" {
+          c.s.dmg += c.s.atk >= 3600 ? 24 : c.s.atk >= 2400 ? 12 : 0
+        }
+      }
+    }
+  }
+}

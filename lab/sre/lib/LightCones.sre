@@ -1,0 +1,84 @@
+use Battle
+use Elation
+
+// 光锥的常驻面板来自图鉴，事件与条件写在这里。参数取自当前叠影。
+library LightCones {
+  battle {
+    // 全队仅计算一次「花花世界迷人眼」的战技点上限。
+    system "cone/23053/opening" {
+      equipped: ["23053"],
+      init: fn(b) {
+        b.world.spMax += Math.min(3, elationMembers(b))
+      }
+    }
+
+    fn wearing(unit, number) {
+      return unit?.gear?.cone == number and unit.lc and unit.hp > 0
+    }
+
+    // 镜中故我 · 同一波次仅触发一次回能。不同叠影取回能较高的一份。
+    system "cone/23019" {
+      equipped: ["23019"],
+      events: ["boot", "waveStart", "ultimateEnd"],
+      on: fn(b, event, x) {
+        if event == "boot" or event == "waveStart" {
+          let power = 0
+          for owner in b.available() {
+            if wearing(owner, "23019") { power = Math.max(power, owner.lc[4]) }
+          }
+          if power { grantPartyEnergy(b, b.available(), power, true, "镜中故我") }
+        }
+        if event != "ultimateEnd" or not wearing(x.unit, "23019") { stop }
+        let unit = x.unit
+        let a = unit.lc
+        for v in teamTargets(b) {
+          b.buff(v, "镜中故我", a[2], {dmg: 100 * a[1]}, unit)
+        }
+        if b.stat(unit).be >= a[3] * 100 { b.sp(1, unit) }
+      }
+    }
+
+    // 游戏尘寰 · 彩焰随装备者恢复战技点累积，溢出的部分同样计入。
+    fn mask(b, unit, turns) {
+      let effect = b.buff(unit, "假面", turns)
+      effect.info = "队友暴击率提高 " + (100 * unit.lc[4]) + "%，暴击伤害提高 " + Number((100 * unit.lc[1]).toFixed(2)) + "%。"
+    }
+
+    system "cone/23021" {
+      equipped: ["23021"],
+      events: ["spRestore"],
+      init: fn(b) {
+        for unit in b.party {
+          if not wearing(unit, "23021") { continue }
+          unit.state.colorFlame = 0
+          mask(b, unit, unit.lc[5])
+        }
+      },
+      on: fn(b, event, x) {
+        if event != "spRestore" or not wearing(x.unit, "23021") { stop }
+        let v = x.unit
+        let s = v.state
+        s.colorFlame += x.amount
+        if s.colorFlame >= v.lc[3] {
+          s.colorFlame = 0
+          mask(b, v, v.lc[2])
+        }
+      },
+      stats: fn(b, target, p, mark) {
+        for owner in b.available() {
+          if not wearing(owner, "23021") { continue }
+          if owner == target {
+            mark?.("彩焰", owner, 999, "累计恢复 " + owner.state.colorFlame + " / " + owner.lc[3] + " 个战技点，满层刷新假面。", owner.state.colorFlame)
+            continue
+          }
+          let effect = effectFrom(owner, "假面", owner)
+          if effect {
+            p.cr += 100 * owner.lc[4]
+            p.cd += 100 * owner.lc[1]
+            mark?.("假面", owner, effect.turns)
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,199 @@
+use Battle
+
+// 来自 Content/role-1307.json。Nanoka 4.7.55。
+role R1307 "1307" {
+  identity "1307"
+  name "黑天鹅"
+  path "虚无"
+  element "风"
+  energy 120 start 60
+  technique "取此真相，弃舍表征"
+  coverage "强化版。奥迹按实际层数结算并在自然结算时扩散。奥迹只引爆一次，视为四类持续伤害。WIP · 减半暂向上取整，本批结算后新增的层数单独保留。"
+  baseStats {hp: 1086.624, atk: 659.736, def: 485.1, spd: 102}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "风属性伤害" windDamage 14.4
+  minor "效果命中" ehr 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "三磅石，七阶柱" {}
+  eidolon 2 "羔羊，请勿为我恸哭" {}
+  eidolon 3 "上界如此，下界亦然" { boost skill 2 boost talent 2 }
+  eidolon 4 "泪水，亦是礼物" {}
+  eidolon 5 "候鸟之路" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "万神皆善，苦役者未知" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.45, 0.495, 0.54, 0.585, 0.63, 0.675, 0.73125, 0.7875, 0.84375, 0.9, 0.945, 0.99, 1.035, 1.08, 1.125}
+  skillColumn "02" 1 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "02" 3 {0.148, 0.154, 0.16, 0.166, 0.172, 0.178, 0.1855, 0.193, 0.2005, 0.208, 0.214, 0.22, 0.226, 0.232, 0.238}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+  skillColumn "03" 1 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 2 {0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.2125, 0.225, 0.2375, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3}
+  skillColumn "03" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.96, 1.1184, 1.2768, 1.4352, 1.5936, 1.752, 1.896, 2.04, 2.22, 2.4, 2.52, 2.64, 2.76, 2.88, 3}
+  skillColumn "04" 1 {0.5, 0.515, 0.53, 0.545, 0.56, 0.575, 0.59375, 0.6125, 0.63125, 0.65, 0.665, 0.68, 0.695, 0.71, 0.725}
+  skillColumn "04" 2 {0.048, 0.05592, 0.06384, 0.07176, 0.07968, 0.0876, 0.0948, 0.102, 0.111, 0.12, 0.126, 0.132, 0.138, 0.144, 0.15}
+  skillColumn "04" 3 {0.048, 0.05592, 0.06384, 0.07176, 0.07968, 0.0876, 0.0948, 0.102, 0.111, 0.12, 0.126, 0.132, 0.138, 0.144, 0.15}
+  skillColumn "04" 4 {0.72, 0.8388, 0.9576, 1.0764, 1.1952, 1.314, 1.422, 1.53, 1.665, 1.8, 1.89, 1.98, 2.07, 2.16, 2.25}
+  skillColumn "04" 5 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 6 {0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2}
+  skillColumn "04" 7 {50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {1.5}
+  skillColumn "07" 1 {0.5}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["脏中躁动", "杯底端倪", "烛影朕兆"]
+    data state = {}
+    data fields = {}
+
+    fn expose(b, u, e) {
+      if statusLands(b, u, e, u.param("skill", "02", 2), "失坠，伪神的黄昏") {
+        applyDebuff(b, u, e, "失坠，伪神的黄昏", u.param("skill", "02", 1), {defDown: 100 * u.param("skill", "02", 3)})
+      }
+    }
+    fn write(u, f, n) {
+      f.count = n
+      f.dot.stacks = n
+      f.dot.multiplier = talentParam(u) / n + talentParam(u, 2)
+    }
+    fn arcana(b, u, e, n, chance) {
+      if not b.targetable(e) or not statusLands(b, u, e, chance, "奥迹") { return false }
+      let total = u.rank >= 6 ? n * 2 : n
+      if effectFrom(e, "揭露", u) {
+        repeat n as i {
+          if b.random("揭露") < u.param("ultimate", "03", 3) { total += 1 }
+        }
+      }
+      // 只登记一份持续伤害，四种身份用于光锥和角色判定，不可由卡芙卡重复引爆四次。
+      // 必须先写入倍率和四种身份，再广播负面事件，设备监听者会同步读取新状态。
+      let previous = effectFrom(e, "奥迹", u)
+      let f = b.buff(e, "奥迹", 999, {}, u)
+      f.debuff = true
+      f.allDots = true
+      f.dot = {element: "风", kind: "奥迹", hpRatio: 0}
+      write(u, f, (previous?.count or 0) + total)
+      b.emit("debuffApplied", {unit: u, enemy: e, effect: f})
+      return true
+    }
+    fn enter(b, u, list) {
+      for e in list {
+        if traceEnabled(u, "杯底端倪") {
+          arcana(b, u, e, 1, 0.65)
+          expose(b, u, e)
+        }
+        if u.rank >= 2 { arcana(b, u, e, 30, 1) }
+      }
+    }
+    hook setup(b, u) {
+      u.ticking = dict()
+      enter(b, u, b.targets())
+      if u.tech {
+        for e in b.targets() {
+          let chance = 1.5
+          repeat 32 as i {
+            if not arcana(b, u, e, 1, chance) { break }
+            chance *= 0.5
+          }
+        }
+      }
+    }
+    hook share(b, u, v, p) {
+      if traceEnabled(u, "烛影朕兆") { p.dmg += Math.min(72, 0.6 * b.stat(u, true).ehr) }
+    }
+    hook modifyHit(b, u, x) {
+      if x.u == u and ["奥迹", "奥迹扩散"].includes(x.o.label) { x.o.ignore = (x.o.ignore or 0) + 100 * talentParam(u, 6) }
+      if u.rank >= 1 and ["风", "物理", "火", "雷"].includes(x.element) and x.e.buffs.some(fn(f) { return f.name == "奥迹" or f.dot?.element == x.element }) { x.s.pen += 25 }
+    }
+    hook on(b, u, event, x) {
+      if ["enemyEnter", "waveStart"].includes(event) { enter(b, u, x.enemies) }
+      if event == "attackEnd" {
+        for e in x.enemies {
+          if x.unit == u {
+            if traceEnabled(u, "脏中躁动") { arcana(b, u, e, 5, 0.65) }
+            if x.tag != "战技" and traceEnabled(u, "杯底端倪") { expose(b, u, e) }
+          } else if u.rank >= 6 { arcana(b, u, e, 1, 0.65) }
+        }
+      }
+      if u.rank >= 4 and ["enemyTurnStart", "kill"].includes(event) and effectFrom(x.enemy or x.unit, "揭露", u) { b.energy(u, 8) }
+      if event == "damage" and x.hit.tag == "持续伤害" {
+        let e = x.enemy
+        if x.unit == u and x.hit.name == "奥迹" {
+          let f = effectFrom(e, "奥迹", u)
+          if f {
+            // 引爆与自然结算都先按完整层数伤害，随后才清除溢出。记录本批已结算层数，
+            // 避免把奥迹自身及后续持续伤害新施加的层数一并减半。
+            let paid = Math.min(f.count, talentParam(u, 7) + (u.rank >= 6 ? 30 : 0))
+            write(u, f, paid)
+            u.ticking.set(e, paid)
+          }
+        }
+        arcana(b, u, e, 1, talentParam(u, 1))
+      }
+      if event == "dotEnd" and u.ticking.has(x.enemy) {
+        let e = x.enemy
+        let paid = u.ticking.get(e)
+        u.ticking.delete(e)
+        if not x.natural { stop }
+        let f = effectFrom(e, "奥迹", u)
+        if f and not effectFrom(e, "揭露", u) { write(u, f, Math.ceil(paid / 2) + f.count - paid) }
+        for t in aroundTarget(b.targets(), e) {
+          if t != e { b.deal(u, t, talentParam(u, 4), {label: "奥迹扩散", damageTag: "持续伤害", additional: true, crit: false}) }
+        }
+      }
+    }
+
+    basic "洞见，缄默的黎明" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01"), {label: "洞见，缄默的黎明", breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "失坠，伪神的黄昏" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let m = b.main()
+        b.strike(u, "战技", fn() {
+          for e in aroundTarget(b.targets(), m) {
+            expose(b, u, e)
+            b.deal(u, e, u.param("skill", "02"), {label: "失坠，伪神的黄昏", breakPower: e == m ? 20 : 10})
+          }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "沉醉于彼界的臂湾" {
+      run: fn(b, u) {
+        let p = skillValues(u, "ultimate", "03")
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() {
+            applyDebuff(b, u, e, "揭露", p[1], {vul: 100 * p[2] + (u.rank >= 4 ? 20 : 0)})
+            b.deal(u, e, p[0], {label: "沉醉于彼界的臂湾", breakPower: 20})
+          }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}

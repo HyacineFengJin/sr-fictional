@@ -138,3 +138,75 @@ main.warehouse{grid-template-columns:clamp(214px,18vw,310px) clamp(255px,22vw,38
 .people{max-height:clamp(165px,33dvh,300px);overflow:auto;align-content:start;overscroll-behavior:contain}
 .people .person[hidden]{display:none}
 .people .person span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Keep the fast select. The cover opens a draft-only comparison. */
+.coneLine{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:end;gap:12px;margin-block:8px}
+.conePreview{display:grid;place-items:center;position:relative;height:66px;width:52px;overflow:hidden;padding:0;border-radius:4px 10px 4px 4px;border:1px solid var(--rim);background:#353750;color:var(--starlight)}
+.conePreview img{width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.conePreview small{display:flex;gap:3px;align-items:center;justify-content:center;font-size:11px;background:#090e1cdd;position:absolute;bottom:0;inset-inline:0;line-height:18px;color:var(--milk)}
+.conePreview:hover{border-color:var(--starlight)}
+dialog:has(.coneChooser){width:840px;max-width:min(95vw,840px)}
+.coneChooser{display:grid;grid-template-columns:minmax(224px,39%) minmax(0,1fr);height:clamp(300px,59dvh,565px);gap:24px}
+.coneShelf{display:flex;flex-direction:column;min-height:0;gap:10px}
+.coneShelf .libSearch input{color:var(--milk)}
+.coneList,#coneDetail{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px}
+.coneList button{width:100%;font-size:14px;display:grid;grid-template-columns:43px minmax(0,1fr) 16px;align-items:center;gap:10px;text-align:left;padding:6px 11px 6px 6px;line-height:1.3;margin-bottom:5px;border-radius:3px 9px 3px 3px;min-height:66px;background:linear-gradient(100deg,#98a9d61a,#afbfee09);border:1px solid transparent;color:var(--txt);font-weight:600}
+.coneList button:hover{border-color:var(--rim);background-color:#a8bef60d}
+.coneList button[aria-pressed=true]{background:var(--shine);color:#24263a}
+.coneList button[aria-pressed=false]>svg:last-child{visibility:hidden}
+.coneList button span{overflow-wrap:anywhere}
+.coneList small{display:block;color:inherit;opacity:.72;font-weight:400;margin-top:5px}
+.coneList img{display:block;width:43px;height:56px;object-fit:cover;border-radius:2px 5px 2px 2px}
+.coneFocus{display:grid;grid-template-columns:94px minmax(0,1fr);gap:18px;align-items:center;padding:10px 15px;background:linear-gradient(115deg,#30344efa 16%,#242842e6 67%,#242941af),var(--atlas-orb) right -70px top -60px / 228px no-repeat;border-bottom:1px solid var(--rim);margin-bottom:15px}
+.coneFocus img{width:92px;height:126px;object-fit:contain;filter:drop-shadow(1px 7px 6px #090d19b0)}
+.coneFocus strong{font-size:20px;display:block;margin:5px 0 10px;overflow-wrap:anywhere}
+.coneFocus small{color:var(--starlight)}
+.coneWhite,.coneRanks{display:flex;gap:7px;align-items:center;color:var(--sub)}
+.coneWhite{gap:5px 13px;flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums}
+.coneWhite b{color:var(--milk)}
+.coneRanks{font-size:13px;margin:12px 0}
+.coneRanks span{margin-right:6px}
+.coneRanks button{min-width:31px;height:29px;color:var(--sub);background:#a6b3ea0c;border:1px solid var(--rim);border-radius:5px}
+.coneRanks button[aria-pressed=true],.coneRanks button:hover{background:var(--starlight);color:var(--night)}
+#coneDetail>p{font-size:14px;line-height:1.7;margin-bottom:16px;overflow-wrap:anywhere;color:var(--txt)}
+#coneDetail>small,.coneDelta small{font-size:12px;color:var(--sub);display:block;line-height:1.6}
+.coneDelta{margin-bottom:12px}
+.coneDelta strong{display:block;font-size:14px;border-bottom:1px solid var(--rim);padding-bottom:8px;margin-bottom:4px;color:var(--starlight)}
+.coneDelta>div{display:grid;grid-template-columns:minmax(0,1fr) 27% 16px 27%;gap:9px;align-items:center;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums;padding:7px 0;border-bottom:1px solid var(--hair)}
+.coneDelta b{text-align:right;font-weight:500}
+.coneDelta .up{color:#7bf1cd}.coneDelta .down{color:#ff9298}
+@media(max-width:690px){
+ dialog:has(.coneChooser) .mbody{padding:12px}
+ .coneChooser{display:flex;flex-direction:column;height:min(65dvh,720px);gap:10px}
+ .coneShelf{flex:none;gap:5px}
+ .coneList{display:flex;overflow-x:auto;scrollbar-gutter:auto;gap:6px}
+ .coneList button{flex:0 0 auto;width:min(215px,62vw);margin:0}
+ .coneFocus{grid-template-columns:60px 1fr;gap:13px;padding:8px;margin-bottom:9px}
+ .coneFocus img{width:60px;height:85px}
+ .coneFocus strong{font-size:17px}
+ .coneRanks{gap:5px}
+ #coneDetail{flex:1}
+}
+
+/* Controls declared by a battle script. */
+.rulePickList{margin:18px 0}
+.rulePickHeading,.rulePickHeading h4,.rulePickGroup summary{display:flex;align-items:center;gap:8px}
+.rulePickHeading{margin-bottom:8px;justify-content:space-between}
+.rulePickHeading h4{margin:0}
+.rulePickGroup{background:#91a6e40b;border:1px solid color-mix(in srgb,var(--sub) 22%,transparent);border-radius:6px;margin-bottom:6px}
+.rulePickGroup summary{list-style:none;cursor:pointer;padding:11px 13px;font-size:14px}
+.rulePickGroup summary::-webkit-details-marker{display:none}
+.rulePickGroup[open] summary svg{transform:rotate(90deg)}
+.rulePickGroup[open] summary{color:var(--gold,#ffe19a)}
+.rulePickGroup summary small{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+.rulePickGroup summary strong,.rulePickFields label{min-width:0;overflow-wrap:anywhere}
+.rulePickFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px;padding:4px 15px 16px}
+.rulePickFields .field,.rulePickFields .check{margin:0;font-size:13px}
+.rulePickFields .field{display:flex;flex-direction:column;justify-content:flex-end}
+.rulePickFields .check{align-self:center;line-height:1.6}
+.rulePickFields .field select,.rulePickFields .field input{min-width:0;width:100%;font-size:14px}
+.rulePickFields label.override{color:var(--gold,#ffe19a)}
+.rulePickFields label.override :is(select,input[type=number]){border-color:#e4c58c99}
+@media(max-width:560px){.rulePickFields{grid-template-columns:1fr}.rulePickHeading h4{font-size:14px}}
+.face .authoredSeal{color:var(--c);width:100%;height:100%}
+.portrait svg.authoredSeal{height:86%;width:auto;right:5%;opacity:.9;filter:drop-shadow(0 1px 3px #0d122c88)}

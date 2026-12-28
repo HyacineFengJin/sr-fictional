@@ -1,0 +1,248 @@
+use 战斗
+
+role 大黑塔 "1401" {
+  identity "1401"
+  path "智识"
+  element "冰"
+  coverage "80 级。双智识按出战命途判断。强化战技先锁定层数再重置，行迹逐目标计首次命中。解读转移优先未满层精英，再按当前生命排序，不重复获得谜底。"
+  energy 220 start 110
+  baseStats {hp: 1164.24, atk: 679.14, def: 485.1, spd: 99}
+
+  minor "冰伤 I" iceDamage 3.2
+  minor "攻击 I" atkPct 4
+  minor "冰伤 II" iceDamage 3.2
+  minor "速度 I" spd 2
+  minor "冰伤 III" iceDamage 4.8
+  minor "攻击 II" atkPct 6
+  minor "冰伤 IV" iceDamage 4.8
+  minor "速度 II" spd 3
+  minor "攻击 III" atkPct 8
+  minor "冰伤 V" iceDamage 6.4
+
+  // 每项按实际技能等级取值，强化战技与普通战技共用等级。
+  scaling 普攻倍率 basic {50%, 60%, 70%, 80%, 90%, 100%, 110%, 120%, 130%, 140%}
+  scaling 普通倍率 skill {0.35, 0.385, 0.42, 0.455, 0.49, 0.525, 0.56875, 0.6125, 0.65625, 0.7, 0.735, 0.77, 0.805, 0.84, 0.875}
+  scaling 强化倍率 skill {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  scaling 终段倍率 skill {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+  scaling 终结倍率 ultimate {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+  scaling 终结攻击提升 ultimate {0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.92, 0.96, 1}
+  scaling 主目标每层 talent {0.04, 0.044, 0.048, 0.052, 0.056, 0.06, 0.065, 0.07, 0.075, 0.08, 0.084, 0.088, 0.092, 0.096, 0.1}
+  scaling 其他每层 talent {0.02, 0.022, 0.024, 0.026, 0.028, 0.03, 0.0325, 0.035, 0.0375, 0.04, 0.042, 0.044, 0.046, 0.048, 0.05}
+
+  resource 灵感 cap 4
+  resource 谜底 cap 99
+  paramValue 解读上限 = 42
+  paramValue 周围计入比例 = 0
+  paramValue 重置层数 = 1
+  paramValue 满层增伤 = 0
+  paramValue 计数下限 = 0
+  paramValue 每层谜底倍率 = 0
+  paramValue 单体补偿 = 0
+  paramValue 双目标补偿 = 0
+  paramValue 群体补偿 = 0
+  signal 冷漠的诚实(计入目标数: num) cap 5
+  signal 新增解读(施加层数: num)
+  signal 强化结束()
+
+  // 使用开战攻击进入战斗时，按冰属性削韧。场景规则独立于是否使用秘技。
+  setup {
+    if engager {
+      queue "开战攻击" "攻击" priority 0 {
+        for 敌人 in enemies { shave(敌人, 10) }
+      }
+    }
+  }
+
+  technique "看看好看的" {
+    setup {
+      提高攻击力("看看好看的", 60%, 2)
+      markChests(min(chests, 3))
+      if inUniverse { 宇宙秘技() }
+    }
+    on waveStart { if inUniverse { 宇宙秘技() } }
+  }
+  fn 宇宙秘技() {
+    queue "秘技" "看看好看的" priority 1 {
+      for 敌人 in enemies {
+        trueDamage(敌人, 敌人.maxHp, 敌人.elite ? 30% : 99%, "看看好看的")
+      }
+    }
+  }
+
+  talent "拿来吧你" {
+    setup { 开波() }
+    on waveStart { 开波() }
+    on enemyEnter(事件) { for 敌人 in 事件.enemies { 施加(敌人, 1) } }
+    on kill(事件) { 转移(事件.enemy) }
+    on enemyLeave(事件) { 转移(事件.enemy) }
+  }
+  fn 最高生命组(列表: group) -> group {
+    for 甲 in 列表 {
+      for 乙 in 列表 {
+        if 甲.hp < 乙.hp { return 最高生命组(without(列表, 甲)) }
+      }
+    }
+    return 列表
+  }
+  fn 未满组(列表: group) -> group {
+    for 敌人 in 列表 {
+      if 解读(敌人) >= 解读上限 { return 未满组(without(列表, 敌人)) }
+    }
+    return 列表
+  }
+  fn 转移(目标: unit) {
+    // Passive_MagicMark 对每一层重新选接收者，转移本身不触发饥饿的地景。
+    let 其他 = without(enemies, 目标)
+    repeat 解读(目标) {
+      let 候选 = 最高生命组(敌方优先组(未满组(其他)))
+      if count(候选) == 0 { stop }
+      let 接收者 = at(候选, 0)
+      写入(接收者, 解读(接收者) + 1)
+    }
+  }
+  fn 双智识() -> bool { return count(ofPath(party, "智识")) >= 2 }
+  fn 解读(敌人: unit) -> num { return stacks(敌人, "解读") }
+  fn 最高(列表: group) -> unit { return 层数最高者(列表, "解读") }
+  fn 写入(敌人: unit, 层: num) { setStacks(敌人, "解读", 层, 解读上限) }
+  fn 施加(敌人: unit, 层: num) {
+    if not exists(敌人) { stop }
+    let 之前 = 解读(敌人)
+    let 之后 = min(解读上限, 之前 + 层)
+    if 之前 != 之后 { 写入(敌人, 之后) }
+    // 施加操作与层数上限分别结算。到达 42 层后仍可积累谜底。
+    emit 新增解读(层)
+  }
+  export fn 解读最高者加层(层: num) {
+    let 敌人 = 最高(enemies)
+    if not exists(敌人) { stop }
+    let 之前 = 解读(敌人)
+    施加(敌人, 层)
+    note(敌人.name + " · 解读 " + 之前 + " → " + 解读(敌人))
+  }
+  fn 分配(层: num) {
+    // ExtraMark 先洗牌，再按生命值和精英级别选目标。同级同血时随机。
+    let 候选 = 最高生命组(敌方优先组(enemies))
+    施加(pick(候选, "解读 · 同级同血"), 层)
+  }
+  fn 开波() {
+    for 敌人 in enemies { 施加(敌人, 1) }
+    分配(25)
+  }
+
+  trace "冷漠的诚实" {
+    override 满层增伤 = 50
+    on damage(本段) {
+      if 本段.firstHit and contains(party, 本段.unit) { 施加(本段.enemy, 1) }
+    }
+    on attackEnd(本次) {
+      if count(本次.enemies) == 0 or not contains(party, 本次.unit) { stop }
+      let 计数 = 命中数(本次.enemies, 双智识() ? 计数下限 : 0, 5)
+      固定回能(3 * 计数, "冷漠的诚实")
+      emit 冷漠的诚实(计数)
+    }
+  }
+
+  trace "视界外来信" {
+    override 计数下限 = 3
+    passive(目标) { if 双智识() { bonus("暴击伤害", 80, "视界外来信") } }
+    on attackEnd(本次) {
+      if not 双智识() or not contains(party, 本次.unit) { stop }
+      let 在场 = living(本次.enemies)
+      if count(在场) == 0 { stop }
+      repeat (本次.unit.path == "智识" ? 3 : 1) { 给未满最高者(在场) }
+    }
+  }
+  fn 给未满最高者(列表: group) {
+    for 敌人 in byStacks(列表, "解读") {
+      if 解读(敌人) < 解读上限 { 施加(敌人, 1) stop }
+    }
+    emit 新增解读(1)
+  }
+
+  trace "饥饿的地景" {
+    override 每层谜底倍率 = 1%
+    on 新增解读(施加层数) { 谜底 += 施加层数 }
+  }
+
+  eidolon 1 "群星岸落之夜" {
+    override 周围计入比例 = 50%
+    override 重置层数 = 15
+  }
+  eidolon 2 "穿过锁孔之风" {
+    setup { 灵感 += 1 }
+    on ultimateEnd(本次) { if 本次.unit == self { 灵感 += 1 } }
+    on 强化结束 { advance(self, 35) }
+  }
+  eidolon 3 "进入盛夏之门" { boost skill 2 boost talent 2 }
+  eidolon 4 "第十六把钥匙" {
+    passive(目标) {
+      if 目标.path == "智识" { bonus("速度", 目标.baseSpd * 12%, "大黑塔 · 四魂") }
+    }
+  }
+  eidolon 5 "苦药似的真理" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "甜饵般的答案" {
+    passive(目标) { if 目标 == self { bonus("冰穿透", 20, "大黑塔 · 六魂") } }
+    override 单体补偿 = 400%
+    override 双目标补偿 = 250%
+    override 群体补偿 = 140%
+  }
+
+  basic "开窍了吗" {
+    attack "普攻" { deal(main(), 普攻倍率, "开窍了吗", breakPower: 10) }
+    回能(20)
+    gainSP(1)
+  }
+
+  skill "格局打开" when sp >= 1 and 灵感 == 0 { 施放战技(false) }
+  enhanced "我有一个大胆的想法" when sp >= 1 and 灵感 > 0 {
+    灵感 -= 1
+    施放战技(true)
+  }
+
+  fn 施放战技(强化版: bool) {
+    pay()
+    let 列表 = enemies
+    let 主 = 强化版 ? chooseEnemy(列表, 最高(列表)) : main()
+    let 额外 = 强化版 ? 解读(最高(near(列表, 主, 1))) * 周围计入比例 : 0
+    let 计层 = 解读(主) + 额外
+    let 加成 = 强化版 and 计层 >= 解读上限 ? 满层增伤 : 0
+    let 倍率 = 强化版 ? 强化倍率 : 普通倍率
+    if 强化版 { note("强化战技 · " + 主.name + " · 实际解读 " + 解读(主) + " 层，计入 " + 计层 + " 层") }
+    attack "战技" enhanced(强化版) {
+      // Skill21 锁定本次使用的层数，先重置主目标，再进入与普通战技共用的三段。
+      if 强化版 { 写入(主, 重置层数) }
+      施加(主, 1)
+      repeat 3 as i {
+        for 敌人 in near(列表, 主, i) {
+          deal(敌人, 倍率, i == 0 ? "主目标" : "扩散 " + i, breakPower: 5, dmg: 加成)
+        }
+      }
+      if 强化版 {
+        for 敌人 in enemies {
+          let 天赋 = (敌人 == 主 ? 主目标每层 : 其他每层) * 计层 * (双智识() ? 2 : 1)
+          deal(敌人, 终段倍率 + 天赋, "解读 · 终段", breakPower: 5, dmg: 加成)
+        }
+      }
+    }
+    if 强化版 { emit 强化结束() }
+    回能(30)
+  }
+
+  ultimate "早说了是魔法吧" {
+    精英优先重排(enemies, "解读", 解读上限)
+    提高攻击力("早说了是魔法吧", 终结攻击提升, 3)
+    let 人数 = count(enemies)
+    let 额外 = 人数 >= 3 ? 群体补偿 : 人数 == 2 ? 双目标补偿 : 单体补偿
+    let 本次谜底 = 谜底
+    let 倍率 = 终结倍率 + 每层谜底倍率 * 本次谜底 + 额外
+    attack "终结技" {
+      for 敌人 in enemies { deal(敌人, 倍率, "谜底 ×" + 本次谜底, breakPower: 20) }
+    }
+    回能(5)
+  }
+  on ultimateEnd(本次) {
+    if 本次.unit != self { stop }
+    灵感 += 1
+    actNow(self)
+  }
+}

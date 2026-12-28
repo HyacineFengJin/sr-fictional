@@ -91,3 +91,7 @@ main.relics{--rp:clamp(15px,1.55vw,28px);grid-template-columns:minmax(258px,1fr)
 .subCountBody p{margin-bottom:0}
 .stockRows>div:not(.rEmpty){display:grid;grid-template-columns:minmax(0,1fr) 29px}
 @media(max-width:480px){.subCountRow{font-size:11px}.rStock .stockRows .gearTile{max-width:100%}.stockRows{min-width:0}}
+
+.raTools{margin:0 0 13px}.raTools .link{font-size:13px;color:#c3b4ff;background:#292639;border:1px solid #3e3655;padding:8px 10px;width:100%;border-radius:8px}.raTools .link:hover{background:#342e4e}
+
+.raPager{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.raPager button{width:30px;height:28px;background:#262637;border-radius:6px}

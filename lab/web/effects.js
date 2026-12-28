@@ -1,7 +1,7 @@
 // Reading a past row never calls live combat logic. All deltas come from that row's snapshots.
 const effectLabels={fatigue:"造成伤害变化",dirtyHp:'可恢复生命上限降低',partner:'同袍',selfPoem:'真我之诗',pending:'待触发',expiring:'临时资源持有者',budStacks:'荒芜层数',foxStacks:'玑星太素层数',defDown:'防御降低',slow:'速度降低',natWeaken:'造成伤害降低',weakness:'植入弱点',taunt:'嘲讽目标',冰ResDown:'冰抗性降低',publicCD:'攻击此目标时暴击伤害',selfCD:'施加者额外暴击伤害',bait:'饲饵',basicCrit:'普攻暴击率保底',resurgence:'再现判定',lifePoem:'生命之诗',years:'岁月之诗',sky:'晴空之诗剩余次数',overload:'过载',refunded:'首次返还已触发',marchShieldBorn:'护盾施加回合',active:'助战生效',penActive:'穿透生效',memory:'回忆',last:'上次触发行动',butterflyFromAlly:'乱蝶来源为队友',counters:'剩余反击',hpNow:'当前生命',damageReduction:'受到伤害降低'}
 const effectLabel=k=>effectLabels[k]||K[k]||affixNames[k]||k
-const effectUnit=(frame,id)=>frame.units.find(v=>v.uid===id)||frame.foes.find(v=>v.uid===id)
+const effectUnit=(frame,id)=>!id?null:frame.units.find(v=>v.uid===id)||frame.units.find(v=>v.memo?.uid===id)?.memo||frame.foes.find(v=>v.uid===id)
 const signed=x=>(x>0?'+':'')+n(x,4)
 const orderNum=(v,s)=>v==null?'':v+' '+s
 const effectKey=f=>JSON.stringify([f.by,f.name])
@@ -16,7 +16,6 @@ const stateHints={
  灵感:'拥有灵感时战技强化，每次消耗 1 层，最多 4 层。',谜底:'每层使终结技伤害倍率增加 1%，最多 99 层。',追击进度:'行迹累计的目标数，达到试作奇缘阈值时发动追击并保留余数。',
  selfPoem:'花与箭的舞曲可追加真我弹射。',pursuit:'下一次符合条件的伤害提高 20%。',extraUsed:'本回合额外行动已使用。',penReady:'下次攻击可触发抗性穿透。',refunded:'入场后首次战技已返还 1 个战技点。',received:'已通过队友的治疗或护盾获得 1 点愿力。',firstUltimate:'六魂首次终结技的阿哈行动提前和 100 点笑点已结算。',
  firstSummon:'首次召唤小伊卡时，风堇基础回能 45 点。后续召唤基础回能 15 点。',
- lifePoem:'新蕊可积累至 68000 点。',years:'施放战技或终结技时额外获得 1 点忆质，长夜自爆增伤 18%。',
  marchTaunt:'持有护盾期间受击权重提高 500%。',study:'下一次战技的直伤额外提高 25%。',
  refund:'底本为欢愉角色且施放终结技时，真珠固定恢复 90 点能量。',broadcast:'全队欢愉度提高。具体数值见推流的面板加成。',
  revived:'本场自救已消耗。',selfHealUsed:'本场低生命值自救已消耗。',followUsed:'本回合的追击次数已消耗。',victory:'受到攻击后，获得光锥的额外防御加成。'
@@ -32,10 +31,15 @@ function collectEffects(frame,u){
    }
    list.set(key,{...f,mods:{...f.mods}})
  }
+ if(u.away)add({by:u.uid,name:'离场',info:'暂时离开战场，行动条暂停，不能被指定。'})
  if(u.capturedBy)add({by:u.capturedBy,name:'被大手抓走',info:'无法行动或被选为目标。消灭抓走自己的手后获救。'})
  if(u.captive)add({by:u.uid,name:'紧握',info:'抓住了'+(frame.units.find(v=>v.uid===u.captive)?.name||'队友')+'。'})
  if(!isFoe)for(const f of u.buffs)add(f)
  for(const f of u.effects||[])add(f)
+ if(u.isMemo){
+   if(u.shield>0)add({by:u.shieldSource||u.owner,name:'护盾',info:'可吸收 '+n(u.shield,3)+' 点伤害。'})
+   return list
+ }
  if(isFoe){
    const s=u.state
    if(['ready','pending'].includes(s?.shieldStage))add({by:u.uid,name:'血脑屏障 · 锁血',info:'触发线 '+n(u.maxHp*.7)+'（70%）。开盾前本轮攻击最低保留 '+n(u.maxHp*.3)+' 生命（30%）。'})
@@ -58,14 +62,13 @@ function collectEffects(frame,u){
  if(u.shield>0)add({by:u.shieldSource||u.uid,name:'护盾',turns:s.shieldTurns||s.gepShieldUntil-u.turn||undefined,info:'当前可吸收 '+n(u.shield,3)+' 点伤害。'})
  if(s.good>0)add({name:'好活当赏',by:u.uid,info:'当前 '+n(s.good,2)+' 点。'+(u.goodParts?.length?u.goodParts.map(t=>n(t.n,2)+' 点剩余 '+t.left+' 回合').join('，')+'。':'由抵御值折算，每 200 点计 1 点。')})
  if(s.barrier>0)add({name:'艺术壁垒',by:u.uid,info:'剩余抵御值 '+n(s.barrier,3)+'。单次最多抵消当次伤害的 60%。'})
- if(s.sky)add({name:'晴空之诗',by:frame.units.find(x=>x.id==='1415')?.uid,info:'累计治疗量按 172% 计入，剩余 '+s.sky+' 次。'})
  if(u.id==='1409'&&s.stacks){
    const spec=runCfg.team[u.slot],kit=kits[u.id],lv=traceLevel(kit,u.rank,spec.traces,'talent')
    add({name:'小伊卡 · 治疗增伤',by:u.uid,count:s.stacks,turns:s.stackTurns,info:'忆灵技增伤 '+n(kit.params['04'][lv-1][2]*100*s.stacks,3)+'%，随小伊卡的行动结算。'})
  }
  if(frame.shared.asc)add({name:'升格',by:frame.units.find(v=>v.id==='1511')?.uid,turns:frame.shared.asc,info:'按星神★阿哈的通常回合计时，当前为第 '+frame.shared.ascTier+' 档。'})
  for(const [key,v] of Object.entries(s)){
-   if(!v||typeof v==='number')continue
+   if(!v||typeof v==='number'||key==='lifePoem'||key==='years')continue
    const f={by:v.owner||u.uid,name:catalog[u.id]?.fields[key]?.[0]||effectLabel(key),turns:v.turns}
    if(v===true)f.info=stateHints[key]||'当前已生效。'
    else if(typeof v==='string')f.info='关联目标 · '+(effectUnit(frame,v)?.name||v)
@@ -129,8 +132,34 @@ function effectBlock(row,u,pre){
     diff+(desc.info?'<p>'+esc(desc.info)+'</p>':'')+'</div></details>'
  }
  if(!u.stats&&!post.size&&!removed.length)return ''
- return '<section class="effectList"><h4>'+esc(u.stats?'行动后效果':u.name)+' <small>'+post.size+'</small>'+
+ return '<section class="effectList"><h4>'+esc(u.isMemo?'忆灵独立效果':u.stats?'行动后效果':u.name)+' <small>'+post.size+'</small>'+
  (post.size+removed.length?btn('expandEffects','展开或收起本组效果','全部展开','link end'):'')+'</h4>'+
  ([...post].map(([k,f])=>card(f,k)).join('')||'<small class="muted">暂无生效中的状态</small>')+
  (removed.length?'<h4>本次结束 <small>'+removed.length+'</small></h4>'+removed.map(([k,f])=>card(f,k,true)).join(''):'')+'</section>'
+}
+
+// Memosprites have a separate action clock and shield ledger. Rows on
+// either side of a summon/dismiss boundary can legitimately have no sprite.
+function spriteView(row,pre,unit,line){
+ const a=pre.memo,b=unit.memo,m=b||a
+ if(!m)return ''
+ const badge=!b?'已离场':!a?'已召唤':!m.inField?'界外':m.targetable?'在场':'不可选中'
+ const value=(q,key,d=0)=>q?.[key]==null?'—':n(q[key],d)
+ const compare=(name,k,d)=>line(name,value(a,k,d),value(b,k,d))
+ const focus=m.stats||{}
+ const keys=['spd','atk','def','cr','cd','dmg','pen','be','effectRes','healing']
+ const stat=(q,k)=>q?.stats?n(q.stats[k]||0,3)+pct(k):'—'
+ const meter=Math.max(0,Math.min(100,100*(b?.hp||0)/(m.maxHp||1)))
+ const oldHp=a?.hp||0,change=meter&&a&&b?b.hp-oldHp:0
+ const health=(b?n(b.hp)+' / '+n(b.maxHp):'—')+(change&&Math.abs(change)>.0005?' ('+signed(change)+')':'')
+ // The header stays compact even for a role with a very long display name.
+ const departed={...a,hp:0,shield:0,buffs:[],effects:[]}
+ return '<details class="spritePanel"><summary>'+icon('ChevronRight',14)+'<b>'+esc(m.name)+'</b><small>'+badge+'</small><span>'+esc(health)+'</span>'+
+    '<i style="--hp:'+meter+'%"></i></summary>'+
+    '<div class="spriteLedger"><div class="triple hd"><strong>忆灵面板</strong><span>行动前</span><span>行动后</span></div>'+
+    compare('生命','hp',2)+compare('生命上限','maxHp',2)+compare('护盾','shield',2)+
+    (a?.next!=null||b?.next!=null?compare('距行动 AV','next',2):'')+
+    keys.filter(k=>focus[k]||a?.stats?.[k]).map(k=>line(effectLabel(k),stat(a,k),stat(b,k))).join('')+
+    (m.buffs.length||a?.buffs.length||m.shield||a?.shield?effectBlock(row,b||departed,a):'')+
+    '<p class="muted">面板已计入从角色继承的属性。'+(m.inField?(m.targetable?'可被单独选中。':'不单独受击。'):'界外忆灵没有独立行动条。')+'</p></div></details>'
 }

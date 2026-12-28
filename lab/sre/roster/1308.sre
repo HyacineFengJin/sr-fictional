@@ -1,0 +1,276 @@
+use Battle
+
+// 来自 Content/role-1308.json。Nanoka 4.7.55。
+role R1308 "1308" {
+  identity "1308"
+  name "黄泉"
+  path "虚无"
+  element "雷"
+  energy 0 start 0
+  technique "四相断我"
+  coverage "残梦使用独立资源。奇缘默认关闭。负面按同一行动去重，自然跳伤不产残梦。跨波保留集真赤，雨斩分单体和群体削韧。WIP · 同层优先站位，未广播的瞬时负面无法追溯。"
+  baseStats {hp: 1125.432, atk: 698.544, def: 436.59, spd: 101}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "暴击伤害" cd 24
+  minor "雷属性伤害" lightningDamage 8
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "高天寥落真言始" {}
+  eidolon 2 "霆鼓俱寂，瑟风亦止" {}
+  eidolon 3 "寒肃惊永蛰" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "亘焰燎照镜中人" {}
+  eidolon 5 "崇岩支离，千身飘零" { boost skill 2 boost talent 2 }
+  eidolon 6 "灾咎解桎梏" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.3, 1.4, 1.5, 1.6, 1.68, 1.76, 1.84, 1.92, 2}
+  skillColumn "02" 1 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "02" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.144, 0.1536, 0.1632, 0.1728, 0.1824, 0.192, 0.204, 0.216, 0.228, 0.24, 0.2496, 0.2592, 0.2688, 0.2784, 0.288}
+  skillColumn "03" 1 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "03" 2 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+  skillColumn "03" 3 {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}
+  skillColumn "03" 4 {0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57, 0.6, 0.624, 0.648, 0.672, 0.696, 0.72}
+  skillColumn "03" 5 {2.232, 2.3808, 2.5296, 2.6784, 2.8272, 2.976, 3.162, 3.348, 3.534, 3.72, 3.8688, 4.0176, 4.1664, 4.3152, 4.464}
+  skillColumn "03" 6 {1.8, 1.92, 2.04, 2.16, 2.28, 2.4, 2.55, 2.7, 2.85, 3, 3.12, 3.24, 3.36, 3.48, 3.6}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}
+  skillColumn "04" 1 {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.1625, 0.175, 0.1875, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {2}
+  skillColumn "07" 1 {1}
+
+  // kit.params["14"] · 角色 · 15 级
+  skillColumn "14" 0 {0.144, 0.1536, 0.1632, 0.1728, 0.1824, 0.192, 0.204, 0.216, 0.228, 0.24, 0.2496, 0.2592, 0.2688, 0.2784, 0.288}
+  skillColumn "14" 1 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "14" 2 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+
+  // kit.params["15"] · 角色 · 15 级
+  skillColumn "15" 0 {0.144, 0.1536, 0.1632, 0.1728, 0.1824, 0.192, 0.204, 0.216, 0.228, 0.24, 0.2496, 0.2592, 0.2688, 0.2784, 0.288}
+  skillColumn "15" 1 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "15" 2 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+
+  // kit.params["16"] · 角色 · 15 级
+  skillColumn "16" 0 {0.144, 0.1536, 0.1632, 0.1728, 0.1824, 0.192, 0.204, 0.216, 0.228, 0.24, 0.2496, 0.2592, 0.2688, 0.2784, 0.288}
+  skillColumn "16" 1 {0.09, 0.096, 0.102, 0.108, 0.114, 0.12, 0.1275, 0.135, 0.1425, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18}
+  skillColumn "16" 2 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+
+  // kit.params["17"] · 角色 · 15 级
+  skillColumn "17" 0 {0.72, 0.768, 0.816, 0.864, 0.912, 0.96, 1.02, 1.08, 1.14, 1.2, 1.248, 1.296, 1.344, 1.392, 1.44}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["赤鬼", "奈落", "雷心"]
+    data state = {dream: 0, overflow: 0, affinity: 0, chase: 0}
+    data fields = {dream: ["残梦", 9], overflow: ["四相断我", 3], affinity: ["奇缘星魂", 1], chase: ["本回合奇缘", 1]}
+
+    fn layers(u, e) { return effectFrom(e, "集真赤", u)?.count or 0 }
+    fn high(b, u) { return b.targets().slice().sort(fn(a, c) { return layers(u, c) - layers(u, a) })[0] }
+    fn put(b, u, e, n) {
+      if not e or n <= 0 { stop }
+      let old = layers(u, e)
+      b.buff(e, "集真赤", 999, {}, u).count = old + n
+    }
+    fn gain(b, u, e, n) {
+      if u.casting { stop }
+      let s = u.state
+      let used = Math.min(n, talentParam(u) - s.dream)
+      s.dream += used
+      put(b, u, e, used)
+      if traceEnabled(u, "赤鬼") { s.overflow = Math.min(3, s.overflow + n - used) }
+    }
+    fn wave(b, u) {
+      if u.rank >= 4 {
+        for e in b.targets() { b.buff(e, "四魂 · 终结技易伤", 999, {}, u).debuff = true }
+      }
+      if u.tech {
+        u.state.overflow = Math.min(3, u.state.overflow + 1)
+        b.enqueue(u, "秘技", "四相断我", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() { b.deal(u, e, 2, {label: "四相断我", breakPower: 20, ignoreWeakness: true}) }
+          })
+        }, 1)
+      }
+    }
+    hook setup(b, u) {
+      u.known = bag()
+      u.pending = bag()
+      if traceEnabled(u, "赤鬼") { gain(b, u, b.pick(b.targets(), "赤鬼"), 5) }
+      wave(b, u)
+    }
+    hook modifyHit(b, u, x) {
+      if u.casting { x.s.pen += 100 * talentParam(u, 1) }
+      if u.rank >= 4 and x.tag == "终结技" { x.o.vul = (x.o.vul or 0) + 8 }
+      if x.u != u or not x.direct { stop }
+      if u.rank >= 1 and x.e.buffs.some(fn(f) { return f.debuff }) { x.s.cr += 18 }
+      if u.rank >= 6 and x.tag == "终结技" { x.s.pen += 20 }
+      if traceEnabled(u, "奈落") and ["普攻", "战技", "终结技"].includes(x.tag) {
+        let n = pathMembers(b.party, "虚无").length - 1 + (u.rank >= 2 ? 1 : 0)
+        x.o.mult = (x.o.mult or 1) * (n >= 2 ? 1.6 : n == 1 ? 1.15 : 1)
+      }
+    }
+    fn affinity(b, u) {
+      u.state.chase = 1
+      b.enqueue(u, "追加攻击", "虚隙一顾…枯骨眠霜", fn() {
+        b.strike(u, "追加攻击", fn() {
+          for e in b.targets() { b.deal(u, e, 3, {label: "虚隙一顾", damageTag: "终结技", breakPower: 10}) }
+          repeat 6 as i {
+            if not b.targets().length { break }
+            b.deal(u, b.pick(b.targets()), 0.8, {label: "枯骨眠霜", damageTag: "终结技"})
+          }
+        })
+        gain(b, u, high(b, u), 1)
+      })
+    }
+    // 同个技能的攻击、击破、光锥和命中后的被动可以重复报告同一负面。
+    // 以结算动作归并，避免在 attackEnd 抢先于其他角色处理器提前清空名单。
+    fn recordable(b) {
+      return b.action and not ["换波", "转阶段", "敌方增援", "倒计时", "回合结束", "回合开始"].includes(b.action.kind)
+    }
+    fn remember(b, u) {
+      u.known.clear()
+      for e in b.targets() {
+        for f in e.buffs {
+          if f.debuff or f.dot or f.control { u.known.add(f) }
+        }
+        if e.frozen { u.known.add(e) }
+      }
+    }
+    fn restore(b, u) {
+      // 最后一名敌人退场时可能没有转移目标。残梦仍在，下批入场时补回差额。
+      let n = b.targets().reduce(fn(sum, e) { return sum + layers(u, e) }, 0)
+      put(b, u, high(b, u), u.state.dream - n)
+    }
+    fn finish(b, u) {
+      if recordable(b) and not u.ultimateAction {
+        for e in b.targets() {
+          if e.frozen and not u.known.has(e) { u.pending.add(e) }
+          for f in e.buffs {
+            if not (f.debuff or f.dot or f.control) or u.known.has(f) { continue }
+            if f.name == "四魂 · 终结技易伤" or f.name == "奥迹" and b.action.kind == "敌方行动" { continue }
+            u.pending.add(e)
+          }
+        }
+        if u.pending.size {
+          let list = b.targets().filter(fn(e) { return u.pending.has(e) })
+          let target = list.sort(fn(a, c) { return layers(u, c) - layers(u, a) })[0] or high(b, u)
+          gain(b, u, target, 1)
+        }
+      }
+      u.ultimateAction = false
+      u.pending.clear()
+      remember(b, u)
+    }
+    hook on(b, u, event, x) {
+      if event == "boot" {
+        restore(b, u)
+        remember(b, u)
+      }
+      if event == "waveStart" { wave(b, u) }
+      if event == "enemyEnter" and u.rank >= 4 {
+        for e in x.enemies { b.buff(e, "四魂 · 终结技易伤", 999, {}, u).debuff = true }
+      }
+      if ["waveStart", "enemyEnter", "phaseStart"].includes(event) { restore(b, u) }
+      if event == "turnStart" and x.unit == u {
+        u.state.chase = 0
+        if u.rank >= 2 { gain(b, u, high(b, u), 1) }
+      }
+      if ["kill", "enemyLeave"].includes(event) {
+        let f = effectFrom(x.enemy, "集真赤", u)
+        if f {
+          let n = f.count
+          f.count = 0
+          put(b, u, high(b, u), n)
+        }
+      }
+      if event == "actionResolved" { finish(b, u) }
+      if u.casting { stop }
+      if ["debuffApplied", "break", "defDown", "weakness"].includes(event) and recordable(b) {
+        if x.effect?.name == "奥迹" and b.action.kind == "敌方行动" { stop }
+        u.pending.add(x.enemy)
+      }
+      if not u.state.affinity or u.state.chase { stop }
+      if event == "damage" and x.hit.firstHit and x.unit != u and layers(u, x.enemy) {
+        x.attack.crimson = true
+      }
+      if event == "attackEnd" and x.unit != u and (x.crimson or [...x.enemies].some(fn(e) { return layers(u, e) > 0 })) { affinity(b, u) }
+    }
+
+    basic "三途枯榷" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01"), {label: "三途枯榷", damageTag: u.rank >= 6 ? "终结技" : "普攻", ignoreWeakness: u.rank >= 6, breakPower: 10})
+        })
+        b.sp(1)
+      }
+    }
+
+    skill "八雷飞渡" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let m = b.main()
+        gain(b, u, m, u.param("skill", "02", 2))
+        b.strike(u, "战技", fn() {
+          for e in aroundTarget(b.targets(), m) { b.deal(u, e, u.param("skill", "02", e == m ? 0 : 1), {label: "八雷飞渡", damageTag: u.rank >= 6 ? "终结技" : "战技", ignoreWeakness: u.rank >= 6, breakPower: e == m ? 20 : 10}) }
+        })
+      }
+    }
+
+    ultimate "残梦尽染，一刀缭断" {
+      ready: fn(b, u) { return u.state.dream >= talentParam(u) },
+      run: fn(b, u) {
+        let p = skillValues(u, "ultimate", "03")
+        u.casting = true
+        u.ultimateAction = true
+        u.state.dream = 0
+        b.strike(u, "终结技", fn() {
+          repeat 3 as i {
+            let m = high(b, u)
+            if not m { break }
+            let mark = effectFrom(m, "集真赤", u)
+            let removed = Math.min(3, mark?.count or 0)
+            if removed and traceEnabled(u, "雷心") {
+              let n = Math.min(3, (effectFrom(u, "雷心", u)?.count or 0) + 1)
+              b.buff(u, "雷心", 3, {dmg: 30 * n}).count = n
+            }
+            if mark { mark.count -= removed }
+            b.deal(u, m, p[0], {label: "啼泽雨斩", breakPower: 5, ignoreWeakness: true})
+            if removed {
+              for e in b.targets() { b.deal(u, e, Math.min(p[4], p[1] * (1 + removed)), {label: "集真赤", breakPower: 5, ignoreWeakness: true}) }
+            }
+          }
+          for e in b.targets() {
+            e.buffs = e.buffs.filter(fn(f) { return f.name != "集真赤" })
+            b.deal(u, e, p[2], {label: "黄泉返渡", breakPower: 5, ignoreWeakness: true})
+          }
+          if traceEnabled(u, "雷心") {
+            repeat 6 as i {
+              if not b.targets().length { break }
+              b.deal(u, b.pick(b.targets()), 0.25, {label: "雷心"})
+            }
+          }
+        })
+        u.casting = false
+        if u.state.overflow {
+          gain(b, u, b.targets().length ? b.pick(b.targets()) : null, u.state.overflow)
+          u.state.overflow = 0
+        }
+      }
+    }
+  }
+}

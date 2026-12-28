@@ -11,7 +11,7 @@
     "maxRank": 6,
     "stats": {},
     "energy": 110,
-    "start": 55,
+    "start": 55.0,
     "traces": {
       "basic": 6,
       "skill": 10,
@@ -409,8 +409,8 @@
     "featured": "23021"
   },
   "minor": {
-    "hpPct": 28,
-    "cd": 24,
-    "effectRes": 10
+    "hpPct": 28.0,
+    "cd": 24.0,
+    "effectRes": 10.0
   }
 }

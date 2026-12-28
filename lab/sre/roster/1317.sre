@@ -1,0 +1,180 @@
+use Battle
+
+// 来自 Content/role-1317.json。Nanoka 4.7.55。
+role R1317 "1317" {
+  identity "1317"
+  name "乱破"
+  path "智识"
+  element "虚数"
+  energy 140 start 70
+  technique "忍步•血义理"
+  coverage "结印后立即获得额外回合，彩墨耗尽退出。WIP · 三段削韧分配采用前两段主攻10、相邻5，末段全体5。"
+  baseStats {hp: 1086.624, atk: 717.948, def: 460.845, spd: 96}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "速度" spd 9
+  minor "击破特攻" be 13.3
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "常世道返三途无六钱" {}
+  eidolon 2 "俳句暗记有识无挂碍" {}
+  eidolon 3 "堂塔伽蓝末法无间狱" { boost skill 2 boost talent 2 }
+  eidolon 4 "经年劣化任侠无忍义" {}
+  eidolon 5 "一心不乱鸣弦无徒矢" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "破邪显正应报无慈悲" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "03" 1 {0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.225, 0.25, 0.275, 0.3, 0.32, 0.34, 0.36, 0.38, 0.4}
+  skillColumn "03" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+  skillColumn "04" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "04" 2 {0.3, 0.33, 0.36, 0.39, 0.42, 0.45, 0.4875, 0.525, 0.5625, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75}
+  skillColumn "04" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "04" 4 {0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625}
+  skillColumn "04" 5 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {1.8}
+  skillColumn "07" 3 {10}
+  skillColumn "07" 4 {30}
+
+  // kit.params["08"] · 角色 · 10 级
+  skillColumn "08" 0 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+  skillColumn "08" 1 {0.3, 0.34, 0.38, 0.42, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66}
+  skillColumn "08" 2 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+  skillColumn "08" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  // kit.params["10"] · 角色 · 10 级
+  skillColumn "10" 0 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+  skillColumn "10" 1 {0.3, 0.34, 0.38, 0.42, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66}
+
+  // kit.params["12"] · 角色 · 10 级
+  skillColumn "12" 0 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+
+  // kit.params["18"] · 角色 · 10 级
+  skillColumn "18" 0 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+  skillColumn "18" 1 {0.3, 0.34, 0.38, 0.42, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66}
+  skillColumn "18" 2 {0.6, 0.68, 0.76, 0.84, 0.92, 1, 1.08, 1.16, 1.24, 1.32}
+  skillColumn "18" 3 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["忍法帖•魔天", "忍法帖•海鸣", "忍法帖•枯叶"]
+    data state = {ink: 0, charge: 0}
+    data fields = {ink: ["彩墨", 3], charge: ["充能", 15]}
+
+    fn add(u, n) { u.state.charge = Math.min(talentParam(u) + (u.rank >= 6 ? 5 : 0), u.state.charge + n) }
+    fn impact(b, u, e, ratio, cut, name) {
+      let base = 3767.5533 * (0.5 + e.maxTough / 40) * (1 + b.stat(u).be / 100)
+      b.deal(u, e, ratio * 0.5, {label: name, type: "击破", base: base, breakPower: cut, ignoreWeakness: true, additional: true})
+    }
+    hook setup(b, u) {
+      if u.rank >= 6 { add(u, 5) }
+      if u.tech {
+        b.enqueue(u, "秘技", "忍步•血义理", fn() {
+          b.strike(u, "秘技", fn() {
+            let list = b.targets()
+            for e in list {
+              for t in aroundTarget(list, e) { impact(b, u, t, t == e ? 2 : 1.8, t == e ? 30 : 0, "忍步•血义理") }
+            }
+          })
+          b.energy(u, 10)
+        }, 1)
+      }
+    }
+    hook on(b, u, event, x) {
+      if event == "break" {
+        add(u, 1)
+        if (x.enemy.elite or x.enemy.anchor) and traceEnabled(u, "忍法帖•魔天") {
+          add(u, 1)
+          b.energy(u, 10)
+        }
+        if traceEnabled(u, "忍法帖•枯叶") {
+          let bonus = Math.min(8, Math.max(0, Math.floor((b.stat(u).atk - 2400) / 100)))
+          applyDebuff(b, u, x.enemy, "忍法帖•枯叶", 2, {"击破易伤": 2 + bonus})
+        }
+      }
+    }
+    hook modifiers(b, u, v, p) {
+      if not u.state.ink { stop }
+      if u.rank >= 4 { p.spd += v.white.spd * 0.12 }
+      if v == u {
+        p.efficiency = (p.efficiency or 0) + 100 * u.param("ultimate", "03")
+        p.be += 100 * u.param("ultimate", "03", 1)
+        if u.rank >= 1 { p.ignore += 15 }
+      }
+    }
+    enhanced "忍具•降魔花弁" {
+      kind: "强化普攻",
+      ready: fn(b, u) { return u.state.ink > 0 },
+      run: fn(b, u) {
+        let p = skillValues(u, "basic", "18")
+        let rate = traceEnabled(u, "忍法帖•海鸣") ? 60 : 0
+        b.strike(u, "强化普攻", fn() {
+          repeat 2 as i {
+            if not b.targets().length { break }
+            let m = b.main()
+            for e in aroundTarget(b.targets(), m) {
+              b.deal(u, e, p[e == m ? 0 : 1], {label: "忍具•降魔花弁", rainbow: p[3], superBreak: rate, breakPower: e == m ? (u.rank >= 2 ? 15 : 10) : 5})
+            }
+          }
+          let n = u.state.charge
+          u.state.charge = 0
+          for e in b.targets() {
+            b.deal(u, e, p[2], {label: "忍具•降魔花弁", rainbow: p[3], superBreak: rate, breakPower: 5})
+            impact(b, u, e, talentParam(u, 2) + talentParam(u, 4) * n, talentParam(u, 3) + talentParam(u, 5) * n, "忍•科学•堪忍袋")
+          }
+          if u.rank >= 6 { add(u, 5) }
+        })
+        u.state.ink -= 1
+        if not u.state.ink and u.rank >= 1 { b.energy(u, 20) }
+      }
+    }
+
+    basic "忍术•七转八起" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01"), {label: "忍术•七转八起", breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "忍切•初志贯彻" {
+      kind: "战技",
+      ready: fn(b, u) { return not u.state.ink and b.world.sp >= 1 },
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          for e in b.targets() { b.deal(u, e, u.param("skill", "02"), {label: "忍切•初志贯彻", breakPower: 10}) }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    ultimate "忍道•极•爱死天流" {
+      ready: fn(b, u) { return not u.state.ink and u.energy >= u.maxEnergy },
+      run: fn(b, u) {
+        u.state.ink = u.param("ultimate", "03", 2)
+        b.extraTurn(u, "忍道•极•爱死天流")
+        b.energy(u, 5)
+      }
+    }
+  }
+}

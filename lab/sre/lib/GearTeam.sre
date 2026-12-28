@@ -1,0 +1,417 @@
+use Battle
+use Relics
+
+// 召唤、叠层、护盾、追击和击破联动。常驻属性在配装时计入，叠影参数由 u.lc 提供。
+library GearTeam {
+  battle {
+    fn has(u, name) { return u.buffs.find(fn(f) { return f.name == name }) }
+
+    fn basic(t) { return t == "普攻" or t == "强化普攻" }
+
+    fn equipmentRole(u) { return u.role?.identity ?? u.role?.prototypeId ?? u.id }
+
+    fn pioneer(u) {
+      return (equipmentRole(u).length == 4 and equipmentRole(u).slice(0, 2) == "80" and Number(equipmentRole(u)) >= 8000 and Number(equipmentRole(u)) < 8100) or ["1001", "1002", "1003", "1004", "1213", "1224", "1313", "1413", "1414", "1510"].includes(equipmentRole(u))
+    }
+
+    fn breaking(t) { return t == "击破" or t == "超击破" }
+
+    fn stack(b, u, name, turns, cap, mods) {
+      let count = Math.min(cap, (has(u, name)?.count or 0) + 1)
+      b.buff(u, name, turns, mods(count)).count = count
+    }
+
+    fn drink(b, u) { b.buff(u, "冰饮", 3) }
+
+    fn support(b, u) {
+      let a = u.lc
+      if u.gear.outer == "131" { u.eq.fire = Math.min(3, u.eq.fire + 1) }
+      if u.gear.cone == "23060" {
+        b.energy(u, a[1])
+        stack(b, u, "启航", 2, a[2], fn() { return {} })
+      }
+    }
+
+    system "gear/Team/wearer" {
+      order: -98,
+      wearer: ["124", "128", "318", "327", "23060", "23064", "24000"],
+      stats: fn(b, u, p, mark) {
+        if not u.eq { stop }
+        let {outer: o, inner: i, cone: c} = u.gear
+        let q = u.eq
+        let a = u.lc
+        if (u.gear.pairs or [o]).includes("128") { p.shieldBonus += o == "128" ? 22 : 10 }
+        if o == "124" { p.cr += u.base.spd < 95 ? 32 : u.base.spd < 110 ? 20 : 0 }
+        if o { mark?.(relics[o]) }
+        if i == "318" and (u.summonActive or q.memo or u.partner?.hp > 0) { p.cd += 32 }
+        if i == "327" and pioneer(u) and b.party.some(fn(v) { return v != u and pioneer(v) }) {
+          p.cd += 32
+        }
+        if i { mark?.(relics[i]) }
+        if c == "23060" { p.ignore += 100 * a[6] }
+        if c == "23064" {
+          if q.shows { p.spd += u.white.spd * a[1] }
+          if q.trend { p.el += 100 * a[2] }
+        }
+        if c == "24000" { p.atk += u.white.atk * q.aeon * a[0] }
+        if c { mark?.(cones[c]?.name) }
+      }
+    }
+
+    system "gear/Team/garrison" {
+      order: -98,
+      equipped: ["23051"],
+      stats: fn(b, u, p, mark) {
+        if not u.eq { stop }
+        let q = u.eq
+        if has(u, "卫戍") and (q.memo or u.partner?.hp or equipmentRole(u) == "1510" or equipmentRole(u) == "1514") {
+          p.dmg += has(u, "卫戍").extra or 0
+        }
+        mark?.("卫戍", u, has(u, "卫戍")?.turns)
+      }
+    }
+
+    system "gear/Team/auras" {
+      order: -98,
+      equipped: ["125", "128", "323", "23038", "23049", "23052", "23056", "23063", "23067"],
+      stats: fn(b, u, p, mark, holders) {
+        if not u.eq { stop }
+        let fast = false
+        let rain = false
+        let shadow = 0
+        for v in holders {
+          if not v.hp or not v.eq { continue }
+          let g = v.gear
+          let n = v.lc
+          let r = v.eq
+          if g.inner == "323" and companionPresent(v) { fast = true }
+          if g.outer == "125" and has(v, "甘霖") { rain = true }
+          if g.outer == "128" and u.shield > 0 and (u.isMemo ? u.owner.memosprite.unit.shieldSource : u.shieldSource) == v.uid {
+            p.cd += 15
+          }
+          if g.outer { mark?.(relics[g.outer], v) }
+          if g.cone == "23056" and has(v, "影噬") { shadow = Math.max(shadow, n[4]) }
+          if g.cone == "23063" and has(v, "新声") { p.spd += n[2] * u.white.spd }
+          if g.cone == "23063" { mark?.("新声", v, has(v, "新声")?.turns) }
+          if g.cone == "23038" and has(v, "谕示") { p.cd += 100 * n[3] }
+          if g.cone == "23038" { mark?.("谕示", v, has(v, "谕示")?.turns) }
+          if g.cone == "23067" and has(v, "你我的旋律") { p.cd += 100 * n[2] }
+          if g.cone == "23067" { mark?.("你我的旋律", v, has(v, "你我的旋律")?.turns) }
+          if g.cone == "23052" {
+            let bonus = r.poem and r.blank ? 1 + n[3] : 1
+            if r.poem { p.cd += 100 * n[1] * bonus }
+            if r.blank { p.vul = (p.vul or 0) + 100 * n[2] * bonus }
+          }
+          if g.cone == "23049" and r.night and u == v { p.dmg += 100 * n[2] }
+          if g.cone { mark?.(cones[g.cone]?.name, v) }
+        }
+        if fast {
+          p.spd += 0.08 * u.white.spd
+          mark?.(relics["323"], b.living().find(fn(t) { return t.gear.inner == "323" and companionPresent(t) }))
+        }
+        if rain {
+          p.cd += 15
+          if mark {
+            let v = b.living().filter(fn(t) { return t.gear.outer == "125" and has(t, "甘霖") }).sort(
+              fn(a, c) { return has(c, "甘霖").turns - has(a, "甘霖").turns }
+            )[0]
+            mark("甘霖", v, has(v, "甘霖").turns, "全队暴击伤害提高，同类效果不叠加。")
+          }
+        }
+        if shadow {
+          p.vul = (p.vul or 0) + 100 * shadow
+          if mark {
+            let v = b.living().find(fn(t) { return t.gear.cone == "23056" and has(t, "影噬") and t.lc[4] == shadow })
+            mark("影噬", v, has(v, "影噬").turns)
+          }
+        }
+      }
+    }
+
+    system "gear/Team/finish" {
+      order: -98,
+      wearer: ["319", "320"],
+      finishStats: fn(b, u, p, mark) {
+        if u.gear.inner == "319" and p.hp >= 5000 { p.cd += 28 }
+        if u.gear.inner == "320" { p.healing += p.spd >= 180 ? 20 : p.spd >= 135 ? 12 : 0 }
+        if u.gear.inner { mark?.(relics[u.gear.inner]) }
+      }
+    }
+
+    system "gear/Team/night" {
+      order: -98,
+      equipped: ["23049"],
+      hit: fn(b, {o, tag, p}) {
+        let memo = o.memo or tag == "忆灵技"
+        if memo {
+          p.ignore += 100 * Math.max(0, ...b.living().filter(fn(v) { return v.eq.night }).map(fn(v) { return v.lc[1] }))
+        }
+      }
+    }
+
+    system "gear/Team/hit" {
+      order: -98,
+      wearer: ["115", "119", "124", "131", "132", "134", "316", "23025", "23060", "23066"],
+      hit: fn(b, {u, e, s, p, o, tag, type, family, element, attack}) {
+        let {outer: set, cone: c, inner: i} = u.gear
+        let q = u.eq
+        let a = u.lc
+        let skill = ["战技", "强化战技"].includes(tag) or not o.additional and attack?.skill
+        if (u.gear.pairs or [set]).includes("124") and element == "量子" { s.dmg += 10 }
+        if (u.gear.pairs or [set]).includes("115") and b.isFollow(tag or "") {
+          s.dmg += 20
+          // Ability51151.OnBeforeHitAll 将本段新层计入本次攻击力，damage 事件再保存到面板。
+          if set == "115" and type == "直伤" and (has(u, "大公")?.count or 0) < 8 { s.atk += u.white.atk * 0.06 }
+        }
+        if set == "132" and (e.buffs.some(fn(f) { return f.mods.defDown > 0 }) or b.party.some(fn(v) { return v.hp and equipmentRole(v) == "1504" and v.state.bait })) {
+          s.cd += 28
+        }
+        if set == "134" and basic(tag) { s.dmg += 36 }
+        if set == "131" and (skill or tag == "终结技") { s.dmg += 18 * q.fire }
+        // 只计算本次招式的直接命中，排除额外结算的击破伤害。
+        if i == "316" and e.weak.includes("火") and not o.additional and e.hp > 0 and (not breaking(family) or type != family and attack?.unit == u) {
+          if not has(u, "劫火") {
+            s.be += 40
+            p.be += 40
+          }
+          if has(u, "劫火")?.born != u.turn { b.buff(u, "劫火", 1, {be: 40}) }
+        }
+        if breaking(family) {
+          if set == "119" and p.be >= 150 { p.ignore += 10 + (type == "超击破" and p.be >= 250 ? 15 : 0) }
+          // Ability23025.OnBeforeHitAll 先施加，再按 CasterFilter 结算本次击破。
+          // MEquip_23025_Sub 的 Stacking 为 Replace，换源不累加减速。
+          if c == "23025" {
+            let old = has(e, "溃败")
+            if old and old.by != u.uid { e.buffs.splice(e.buffs.indexOf(old), 1) }
+            let effect = applyDebuff(b, u, e, "溃败", a[3], {slow: 100 * a[2]})
+            if effect.by == u.uid { p.vul = (p.vul or 0) + 100 * a[1] }
+          }
+        }
+        if c == "23066" and (basic(tag) or tag == "终结技") and has(u, "冰饮") {
+          p.ignore += 100 * (a[2] + (has(u, "零食") ? a[3] : 0))
+        }
+        if c == "23060" {
+          let n = has(u, "启航")?.count or 0
+          if o.assist { s.dmg += 100 * n * a[3] }
+          if n >= a[4] and tag == "终结技" { s.dmg += 100 * n * a[5] }
+        }
+      }
+    }
+
+    system "gear/Team/hell" {
+      order: -98,
+      equipped: ["23059"],
+      hit: fn(b, {u, e, s}) {
+        let hell = has(e, "炼狱")
+        if hell { s.cd += hell.publicCD + (u.uid == hell.by ? hell.selfCD : 0) }
+      }
+    }
+
+    system "gear/Team" {
+      order: -98,
+      events: ["waveStart", "boot", "break", "healed", "memoHeal", "turnStart", "assist", "moveStart", "moveEnd", "waveShow", "summon", "dismiss", "ultimate", "ultimateEnd", "memoAction", "attackStart", "defDown", "weakness", "damage", "attackEnd", "hpLoss", "memoLoss", "hurt"],
+      on: fn(b, event, x) {
+        if event == "waveStart" {
+          for u in b.living() {
+            if u.gear.cone == "23054" { b.energy(u, u.lc[5], true, "当她决定看见") }
+            if u.gear.cone == "23059" { u.eq.start = false }
+            if u.gear.cone == "23064" { b.sp(1) }
+          }
+        }
+        if event == "boot" {
+          for u in b.party {
+            let c = u.gear.cone
+            let a = u.lc
+            if u.gear.outer == "131" { u.eq.fire = 1 }
+            if c == "23056" { b.buff(u, "影噬", a[2], {atk: u.white.atk * a[3]}) }
+            if c == "23063" {
+              b.advance(u, 100 * a[1])
+              b.buff(u, "新声", a[3])
+            }
+            if c == "23064" { b.sp(1) }
+            if c == "23038" {
+              b.energy(u, a[4], false, "如果时间是一朵花 · 开场")
+              b.buff(u, "谕示", a[5])
+            }
+            if c == "23066" { drink(b, u) }
+            if c == "23050" {
+              let other = b.party.find(fn(v) { return v != u and v.id == String(b.world.engager) }) or b.party.find(fn(v) { return v != u and v.tech and v.role.attackTech }) or b.party.filter(fn(v) { return v != u }).sort(fn(v, w) { return b.stat(w).be - b.stat(v).be })[0]
+              for v in [u, other] {
+                if v and not has(v, "击破增幅") { b.buff(v, "击破增幅", 999, {breakBonus: 100 * a[1]}, u) }
+              }
+            }
+          }
+          stop
+        }
+        if event == "break" {
+          for v in b.living() {
+            if v.gear.cone == "23035" {
+              let n = v.lc
+              let e = x.enemy
+              let k = Math.min(n[4], (has(e, "焚灼")?.count or 0) + 1)
+              if n[1] * (1 + b.stat(v).ehr / 100) * (1 - (e.effectRes or 0) / 100) < b.random("焚灼命中") {
+                continue
+              }
+              b.buff(e, "焚灼", n[3], {击破易伤: 100 * k * n[2]}, v).count = k
+            }
+          }
+        }
+        if event == "healed" or event == "memoHeal" {
+          let owner = x.from?.isMemo ? x.from.owner : x.from
+          // memoHeal.unit 指向受治疗忆灵的忆师，同一对忆师与忆灵不能自触发。
+          if owner?.gear?.outer == "125" and owner != x.unit and owner.eq.rainTurn != b.turnIndex {
+            owner.eq.rainTurn = b.turnIndex
+            b.buff(owner, "甘霖", 2, {spd: 0.06 * owner.white.spd})
+          }
+        }
+        let u = x.unit
+        if not u?.eq { stop }
+        let q = u.eq
+        let a = u.lc
+        let {cone: c, outer: o} = u.gear
+        if event == "turnStart" {
+          if c == "23059" and not q.start {
+            q.start = true
+            b.energy(u, a[1], true, "灼尽炼狱的新骸")
+          }
+          if o == "131" { q.fire = Math.max(0, q.fire - 1) }
+        }
+        if event == "assist" { support(b, u) }
+        if event == "moveStart" {
+          if o == "131" and ["战技", "强化战技"].includes(x.move.kind) { q.fire = Math.min(3, q.fire + 1) }
+          if basic(x.move.kind) {
+            if c == "23066" { b.buff(u, "零食", 2, {atk: a[1] * u.white.atk}) }
+            if o == "134" { b.buff(u, "普攻强化", 2, {atk: 0.2 * u.white.atk}) }
+          }
+        }
+        if event == "moveEnd" {
+          if c == "24005" and x.move.kind == "战技" {
+            for v in b.living() {
+              b.buff(v, "战技鼓舞", a[2], {dmg: 100 * a[1]}, u).teamAura = true
+            }
+          }
+        }
+        if event == "waveShow" and c == "23064" {
+          if q.shows and q.last != x.enhanced { q.trend = true }
+          q.last = x.enhanced
+          q.shows += 1
+          if q.shows % a[3] == 0 { b.sp(1) }
+        }
+        if event == "summon" { q.memo = true }
+        if event == "dismiss" {
+          q.memo = false
+          q.blank = false
+          q.poem = false
+          if c == "23040" and not q.advanced {
+            q.advanced = true
+            b.advance(u, a[3] * 100)
+          }
+          if c == "23049" and q.night {
+            q.night = false
+            b.energy(u, a[3])
+          }
+        }
+        if event == "ultimate" {
+          q.advanced = false
+          q.weak = false
+          if c == "23066" { drink(b, u) }
+          if c == "23051" {
+            let atk = b.stat(u).atk
+            for v in b.living() {
+              b.heal(v, atk * a[4], u)
+              b.buff(v, "卫戍", a[3], {dmg: 100 * a[1]}, u).extra = 100 * a[2]
+            }
+            b.heal(b.living().sort(fn(v, w) { return v.hp - w.hp })[0], atk * a[5], u)
+          }
+        }
+        if event == "ultimateEnd" {
+          if c == "23063" { b.sp(1) }
+          if c == "23067" {
+            b.buff(u, "你我的旋律", a[3])
+            b.advanceGroup(actionClocks(b), 100 * a[1], u)
+          }
+          if o == "131" { q.fire = Math.max(0, q.fire - 1) }
+        }
+        if c == "23042" and (event == "ultimate" or event == "moveStart" and (basic(x.move.kind) or x.move.kind == "战技")) {
+          for v in b.living() {
+            q.stored += b.drain(v, v.hp * a[1], u)
+          }
+        }
+        if c == "23040" and ["hpLoss", "memoLoss", "hurt"].includes(event) and x.loss > 0 and b.action?.uid == u.uid {
+          b.buff(u, "冥花", a[2], {ignore: a[1] * 100})
+        }
+        if event == "memoAction" or event == "attackStart" and x.tag == "忆灵技" {
+          if c == "23052" {
+            if event == "memoAction" {
+              q.blank = true
+            } else {
+              q.poem = true
+            }
+          }
+          if c == "23049" { q.night = true }
+          if c == "23042" {
+            for e in b.targets() {
+              // 与 21061 一样，同名易伤保留较强数值，同档重新施加则刷新。
+              let old = has(e, "忆灵易伤")
+              let power = 100 * a[3]
+              if old and old.mods.vul > power { continue }
+              if old and old.by != u.uid { e.buffs.splice(e.buffs.indexOf(old), 1) }
+              b.buff(e, "忆灵易伤", a[4], {vul: power}, u)
+            }
+          }
+        }
+        if event == "defDown" and o == "132" and not q.boost {
+          q.boost = true
+          // 触发限制归装备者，持续时间归受益者。同名加成换源时重新计时。
+          for v in teamTargets(b) {
+            let previous = has(v, "助燃")
+            if previous and previous.by != u.uid { v.buffs.splice(v.buffs.indexOf(previous), 1) }
+            b.buff(v, "助燃", 2, {dmg: 15}, u)
+          }
+        }
+        if event == "weakness" and c == "23050" and not q.weak {
+          b.sp(1)
+          q.weak = true
+        }
+        if event == "attackStart" {
+          if c == "24000" { q.aeon = Math.min(a[1], q.aeon + 1) }
+          if b.isFollow(x.tag) {
+            if o == "115" { u.buffs = u.buffs.filter(fn(f) { return f.name != "大公" }) }
+            if c == "23056" { q.hits += 1 }
+            if c == "23056" and q.hits % a[1] == 0 { b.buff(u, "影噬", a[2], {atk: u.white.atk * a[3]}) }
+          }
+        }
+        if event == "damage" {
+          if o == "115" and b.isFollow(x.hit.tag) and x.hit.type == "直伤" {
+            stack(b, u, "大公", 3, 8, fn(n) { return {atk: 0.06 * n * u.white.atk} })
+          }
+        }
+        if event == "break" and c == "24000" { b.buff(u, "星神陨落", a[3], {dmg: 100 * a[2]}) }
+        if event == "attackEnd" {
+          q.boost = false
+          if c == "23038" and b.isFollow(x.tag) {
+            b.energy(u, a[1], false, "如果时间是一朵花 · 追击")
+            b.buff(u, "谕示", a[2])
+          }
+          if c == "23042" and x.tag == "忆灵技" and q.stored {
+            let base = q.stored
+            q.stored = 0
+            for e in x.enemies {
+              b.deal(u, e, a[5], {base: base, label: "忆灵 · 生命消耗附伤", additional: true, memo: true})
+            }
+          }
+          if c == "23059" and (x.skill or x.tag == "战技") {
+            for e in x.enemies {
+              Object.assign(b.buff(e, "炼狱", a[2], {}, u), {publicCD: 100 * a[3], selfCD: 100 * a[4]})
+            }
+          }
+          if c == "23032" and x.tag == "终结技" {
+            for e in x.enemies {
+              b.buff(e, "忘忧", a[4], {vul: 100 * (a[1] + (b.stat(u).be >= a[2] * 100 ? a[3] : 0))}, u)
+            }
+          }
+        }
+      }
+    }
+  }
+}

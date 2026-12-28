@@ -1,0 +1,144 @@
+use Battle
+
+// 来自 Content/role-1208.json。Nanoka 4.7.55。
+role R1208 "1208" {
+  identity "1208"
+  name "符玄"
+  path "存护"
+  element "量子"
+  energy 135 start 67.5
+  technique "岁记否泰，固守四郭"
+  coverage "穷观阵按防御前伤害分摊。避厄、返生、同一行动下群体免控与免死，六魂累计实际损失。穷观阵为忆灵分摊，柔兆只保护角色本体。"
+  baseStats {hp: 1474.704, atk: 465.696, def: 606.375, spd: 100}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "暴击率" cr 18.7
+  minor "生命百分比" hpPct 18
+  minor "效果抵抗" effectRes 10
+
+  // kit.ranks 只提供名称和文案。星魂触发按 u.rank 判断。
+  eidolon 1 "司危" {}
+  eidolon 2 "柔兆" {}
+  eidolon 3 "直符" { boost skill 2 boost talent 2 }
+  eidolon 4 "格泽" {}
+  eidolon 5 "计神" { boost ultimate 2 boost basic 1 }
+  eidolon 6 "种陵" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65}
+  skillColumn "02" 1 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  skillColumn "02" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "02" 3 {0.03, 0.033, 0.036, 0.039, 0.042, 0.045, 0.04875, 0.0525, 0.05625, 0.06, 0.063, 0.066, 0.069, 0.072, 0.075}
+  skillColumn "02" 4 {0.06, 0.066, 0.072, 0.078, 0.084, 0.09, 0.0975, 0.105, 0.1125, 0.12, 0.126, 0.132, 0.138, 0.144, 0.15}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95, 1, 1.04, 1.08, 1.12, 1.16, 1.2}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.1, 0.108, 0.116, 0.124, 0.132, 0.14, 0.15, 0.16, 0.17, 0.18, 0.188, 0.196, 0.204, 0.212, 0.22}
+  skillColumn "04" 1 {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
+  skillColumn "04" 2 {0.8, 0.81, 0.82, 0.83, 0.84, 0.85, 0.8625, 0.875, 0.8875, 0.9, 0.91, 0.92, 0.93, 0.94, 0.95}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {20}
+  skillColumn "07" 1 {2}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["太乙式盘", "遁甲星舆", "六壬兆堪"]
+    data state = {zone: 0, reverse: 1, guard: 0, saved: 0, lost: 0}
+    data fields = {zone: ["穷观阵", 3], reverse: ["生命回复", 2], guard: ["六壬兆堪", 1]}
+
+    fn openZone(u, n) {
+      u.state.zone = n
+      u.state.guard = traceEnabled(u, "六壬兆堪") ? 1 : 0
+    }
+    fn reverse(b, u) {
+      if u.hp > 0 and u.state.reverse and hpFraction(u, b) <= u.param("talent", "04", 1) {
+        u.state.reverse -= 1
+        let p = b.stat(u)
+        b.heal(u, (p.hp - u.hp) * u.param("talent", "04", 2) * (1 + p.healing / 100), u)
+      }
+    }
+    hook setup(b, u) { if u.tech { openZone(u, 2) } }
+    hook share(b, u, v, p) {
+      if u.state.zone {
+        p.hp += b.stat(u, true).hp * u.param("skill", "02", 3)
+        p.cr += 100 * u.param("skill", "02", 4)
+        if u.rank >= 1 { p.cd += 30 }
+      }
+    }
+    hook on(b, u, event, x) {
+      let s = u.state
+      let v = x.unit
+      if event == "turnStart" and v == u and not x.extra and s.zone { s.zone -= 1 }
+      if ["beforeHurt", "beforeMemoHurt"].includes(event) { x.amount *= 1 - u.param("talent", "04", 0) }
+      if s.zone {
+        if event == "shareIncoming" and v != u {
+          x.to = u
+          x.ratio = u.param("skill", "02", 0)
+        }
+        if event == "beforeControl" and not x.prevent and (s.guard or u.guardAction == b.action and b.action) {
+          x.prevent = true
+          u.guardAction = b.action
+          s.guard = 0
+        }
+        if event == "lethal" and b.party.includes(v) and not x.prevent and u.rank >= 2 and (not s.saved or u.saveAction == b.action and b.action) {
+          s.saved = 1
+          u.saveAction = b.action
+          x.prevent = true
+          x.source = u
+          x.restore = b.stat(v).hp * 0.7
+        }
+        if u.rank >= 4 and (event == "memoHurt" or event == "hurt" and v != u) { b.energy(u, 5) }
+        if u.rank >= 6 and ["hurt", "hpLoss", "sharedDamage", "memoLoss"].includes(event) {
+          s.lost = Math.min(b.stat(u).hp * 1.2, s.lost + x.loss)
+        }
+      }
+      if v == u and ["hurt", "hpLoss", "sharedDamage"].includes(event) { reverse(b, u) }
+    }
+
+    basic "始击岁星" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01", 0), {base: b.stat(u).hp, breakPower: 10}) })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "太微行棋，灵台示影" {
+      kind: "战技",
+      prefer: fn(b, u) { return u.state.zone <= 1 },
+      run: fn(b, u) {
+        b.pay(u)
+        let extra = u.state.zone and traceEnabled(u, "太乙式盘")
+        openZone(u, u.param("skill", "02", 2))
+        b.energy(u, extra ? 50 : 30)
+      }
+    }
+
+    ultimate "天律大衍，历劫归一" {
+      run: fn(b, u) {
+        let p = b.stat(u)
+        b.strike(u, "终结技", fn() {
+          for e in b.targets() { b.deal(u, e, 1, {base: p.hp * u.param("ultimate", "03", 0) + u.state.lost * 2, breakPower: 20}) }
+        })
+        u.state.lost = 0
+        u.state.reverse = Math.min(2, u.state.reverse + 1)
+        reverse(b, u)
+        if traceEnabled(u, "遁甲星舆") {
+          for v in fieldTargets(b) { if v != u { b.heal(v, (p.hp * 0.05 + 133) * (1 + p.healing / 100), u) } }
+        }
+        b.energy(u, 5)
+      }
+    }
+  }
+}

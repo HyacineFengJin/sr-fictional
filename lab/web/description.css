@@ -1,0 +1,81 @@
+/* The reader follows the cursor, with independent rank and trace controls. */
+#skillText{--read-ink:#e7e7f4;--read-gold:#ebd098;--read-line:#303142;--read-bg:#151621;background:var(--read-bg);color:var(--read-ink);container:readback / inline-size}
+#skillText .textTop{border-color:var(--read-line);gap:7px;padding-inline:15px 11px;white-space:nowrap;min-width:0}
+#skillText .textTop .textState{font-size:11px;color:#a7a7bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#skillText button.proseTool,#skillText .closeText{width:25px;height:25px;border-radius:5px;margin-left:-3px}
+#skillText button.proseTool svg,#skillText .closeText svg{color:#aaaac2}
+#skillText button.proseTool:hover,#skillText .closeText:hover{background:#b9a8ff17}
+#skillText button.proseTool:hover svg,#skillText .closeText:hover svg{color:#e4ddff}
+#skillText .textScroll{padding:14px 15px 42px;scrollbar-gutter:stable;overscroll-behavior:contain;scroll-padding-top:55px}
+#skillText .textProfile{min-height:91px;padding:13px 15px;border-radius:9px;align-items:center;background:linear-gradient(104deg,#232438 15%,color-mix(in srgb,var(--hue) 32%,#1e2031));box-shadow:inset 0 0 0 1px #fff1}
+#skillText .textProfile:before{content:"";position:absolute;width:218px;aspect-ratio:1;top:-60%;right:-2%;border-radius:50%;z-index:-2;border:1px solid #fff2;box-shadow:0 0 0 8px #ffffff05,0 0 0 23px #ffffff06,0 0 0 45px #ffffff04}
+#skillText .textProfile img{width:65%;mask-image:linear-gradient(90deg,transparent 1%,#000 53%)}
+#skillText .textProfile div{max-width:78%;overflow-wrap:anywhere;text-shadow:0 1px 4px #07081a}
+#skillText .textProfile small{font-size:12px;color:#d4d1e8;line-height:1.4;letter-spacing:.07em}
+#skillText .textProfile b{font-size:20px;line-height:1.38;letter-spacing:.04em;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#skillText .proseModule{padding:14px 13px;display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#2c2940,#222433);border:1px solid #37354c;border-radius:8px}
+#skillText .proseModule svg{color:#c2b4f8}
+#skillText .proseModule b{font-size:16px;overflow-wrap:anywhere}
+#skillText .proseModule small{margin-left:auto}
+#skillText .proseLevels{position:sticky;top:-14px;background:var(--read-bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;z-index:2;border-bottom:1px solid var(--read-line)}
+#skillText .proseLevels label{position:relative;display:flex;align-items:center;border-radius:5px;min-width:0;background:#202230;color:#b4b5c9;border:1px solid #323546}
+#skillText .proseLevels label:focus-within{border-color:var(--violet)}
+#skillText .proseLevels label:hover{background:#28293b}
+#skillText .proseLevels select{width:100%;height:27px;padding:0 22px 0 0;text-align:right;text-align-last:right;font:600 12px/1.2 ui-monospace,monospace;color:#eeeafc;appearance:none;border:0;background:transparent}
+#skillText .proseLevels select option{color:#eeeafc;background:#21222e}
+#skillText .proseLevels span,#skillText .proseLevels svg{pointer-events:none;position:absolute;font-size:11px;white-space:nowrap}
+#skillText .proseLevels span{left:9px}
+#skillText .proseLevels svg{right:5px}
+#skillText .proseEntry{position:relative;border-bottom:1px solid var(--read-line)}
+#skillText .proseOrigin{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbbdfa;padding:11px 6px;background:#a994f80a;overflow-wrap:anywhere}
+#skillText .skillBlock{border:0;padding:14px 5px 15px 4px;display:block;border-radius:3px;text-align:left}
+#skillText .skillBlock.located{background:linear-gradient(90deg,#aa98fa10,transparent)}
+#skillText .skillBlock.located:before{top:15px;left:-5px;height:21px;background:#b9a8ff}
+#skillText .skillBlock:not(:disabled):hover{background:#a595ed0e}
+#skillText .skillBlock>span:first-child{line-height:1.5;gap:7px}
+#skillText .skillBlock :is(i,small){flex:none}
+#skillText .skillBlock small{font-size:11px;padding:1px 6px;background:#34304c;color:#cfc2ff}
+#skillText .skillBlock b{font-size:14.5px;line-height:1.55}
+#skillText .skillBlock i{font-size:11px;color:#b3b5ca;letter-spacing:0}
+#skillText .skillBlock:not(.located) b{color:#efedf9}
+#skillText .isLocked .skillBlock small{color:#b6b6cc;background:#2c2f3c}
+#skillText .isLocked .skillBlock i{color:#9a9cb2}
+#skillText .proseEntry p{display:block;line-height:1.82;white-space:pre-line;overflow-wrap:anywhere;margin:7px 0 0;font-size:13px;letter-spacing:.015em;color:#c4c6da;font-weight:430;user-select:text}
+#skillText .proseEntry em{color:var(--read-gold);font-weight:600;font-style:normal}
+#skillText .proseEntry strong{color:#ccbcff;font-weight:560}
+#skillText .skillBlock>span.proseHints{margin-top:4px;padding:0;font-size:11px;color:#a7a5c0}
+#skillText .proseEntry details{background:transparent;border:none;border-radius:0;overflow:visible;margin:-8px 4px 14px}
+#skillText .proseEntry summary{width:max-content;max-width:100%;padding:0;display:flex;align-items:center;gap:5px;font-size:11px;color:#bcb6d5;background:none}
+#skillText .proseEntry summary:hover{color:#e0d7ff}
+#skillText .proseEntry summary:after{display:none}
+#skillText .proseEntry details[open] summary svg{transform:rotate(180deg)}
+#skillText .proseEntry details[open] summary span{display:none}
+#skillText .proseEntry details[open] summary:after{display:block;content:"收起后续效果";width:auto;height:auto;border:0;transform:none}
+#skillText .proseEntry details[open] summary{color:#d4c7ff}
+#skillText .proseEntry details p{font-size:12px;color:#b6b6cc;padding-left:10px;border-left:1px solid #48445f}
+#skillText .proseEntry .proseLink{display:flex;gap:5px;align-items:center;margin:-8px 0 12px;padding:2px 3px;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;color:#bcb5df;font-size:11px}
+#skillText .proseEntry .proseLink:hover{color:#dfd0ff}
+#skillText .proseNotice,#skillText .proseError{color:#ebd098;background:#ebd0980f;border:1px solid #e5cb8b22;overflow-wrap:anywhere;border-radius:6px;padding:10px;font-size:12px;line-height:1.6;margin-top:10px}
+#skillText .proseError{margin:1px 0;display:grid;gap:7px;justify-items:start;padding:17px}
+#skillText .proseError b{font-size:14px}
+#skillText .proseError span{color:var(--read-ink)}
+#skillText .proseError .link{font-size:12px;margin-top:4px;color:var(--violet)}
+#dialog .proseCopy{display:block;width:100%;min-height:42vh;padding:12px;font-size:14px;line-height:1.8}
+@container readback (max-width:319px){
+ #skillText .textTop{padding-inline:12px 8px;gap:5px}
+ #skillText .textScroll{padding-inline:11px}
+ #skillText .proseLevels{gap:4px}
+ #skillText .proseLevels span{left:6px}
+ #skillText .proseLevels select{padding-right:18px}
+ #skillText .proseLevels svg{right:3px}
+ #skillText .skillBlock b{font-size:14px}
+}
+@container readback (max-width:249px){
+ #skillText .textState{display:none}
+ #skillText .proseTool:first-of-type{margin-left:auto}
+ #skillText .proseLevels{gap:2px}
+ #skillText .proseLevels label{display:grid;justify-items:center}
+ #skillText .proseLevels span{position:static;padding-top:4px}
+ #skillText .proseLevels select{padding-right:0;text-align:center;text-align-last:center}
+ #skillText .proseLevels svg{display:none}
+}

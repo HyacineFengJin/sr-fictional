@@ -6,8 +6,10 @@ const icon=(name,size=17)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0
 const btn=(op,label,inner,cls='icon')=>'<button type="button" class="'+cls+'" data-do="'+esc(op)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+inner+'</button>'
 const text=(k,t)=>'<span class="muted">'+esc(k)+'</span><b>'+esc(t)+'</b>'
 const palette={1401:'#c09aff',1505:'#fa9cb1',1508:'#ee7884',1509:'#ffd470',1002:'#5edbb8',1101:'#88c5f7',1102:'#b799ff',1104:'#ffca70',1105:'#62d6c1',1106:'#809cff',1222:'#ff9b81',1225:'#f3b85b',1302:'#ffaca2',1310:'#67e0c0',1321:'#ca94fd',1403:'#ff8c73',1407:'#d3a2ff',1409:'#f196b3',1413:'#87adff',1414:'#6fd7be',1415:'#ffbf86',1502:'#f9a3d3',1504:'#b891fe',1507:'#ff895f',1510:'#ff8e9b',1512:'#81cafa',1513:'#ffce6f',1514:'#90a9ff',1515:'#ffbf73','1506':'#ac96ff','1501':'#ff849b','1511':'#ffc074','1503':'#64d6e6','1001':'#91bffe','1013':'#cf9cff',aha:'#ffc66f'}
-const color=id=>palette[id]||(id?'#7edcba':'#a8b2c4')
-const art=id=>DATA.art[id]?'<img src="'+DATA.art[id]+'" alt="" draggable="false">':icon(id==='aha'?'Sparkles':id?'UserRound':'Target',24)
+const battleTones={冰:'#83d8ff',火:'#ff967f',雷:'#d59aff',风:'#72e9cd',物理:'#cbcede',量子:'#a8a1ff',虚数:'#ffe28d'}
+const color=id=>Object.hasOwn(palette,id)?palette[id]:battleTones[catalog[id]?.element]||(id?'#7edcba':'#a8b2c4')
+const art=id=>Object.hasOwn(DATA.art,id)&&DATA.art[id]?'<img src="'+DATA.art[id]+'" alt="" draggable="false">':
+ id&&Object.hasOwn(catalog,id)?railMonogram(catalog[id].name):icon(id==='aha'?'Sparkles':id?'UserRound':'Target',24)
 const actionFace=r=>r.id||!Object.hasOwn(DATA.monsters,r.actor)?face(r.id):'<span class="face mobFace">'+foeArt(r.actor)+'</span>'
 const actionArt=r=>r.id||!Object.hasOwn(DATA.monsters,r.actor)?portrait(r.id):'<div class="portrait mobArt">'+foeArt(r.actor)+'</div>'
 const face=id=>'<span class="face f'+esc(id)+'" style="--c:'+color(id)+'">'+art(id)+'</span>'
@@ -15,7 +17,7 @@ const K={追击进度:'追击进度',sharedShield:"悲剧内核",incomingHeal:'�
 const statKeys=['hp','atk','def','spd','cr','cd','el','dmg','be','err','pen','ignore','eIgnore','ehr','effectRes','healing']
 const pct=k=>['hp','atk','def','spd'].includes(k)?'':'%'
 const unitKeys=['火','冰','虚数','量子','雷','风','物理']
-let catalog={},sources={...DATA.scripts},cfg,runCfg,sim,sel=0,tab=0,actor='全部',filter='全部',viewer=0,dirty=false,page='sim',chosenFile='1506.js',worker,timeout,dialogSave,toastTimer
+let catalog={},sources={...DATA.scripts},cfg,runCfg,sim,sel=0,tab=0,actor='全部',filter='全部',viewer=0,dirty=false,page='sim',chosenFile='回响.js',worker,timeout,dialogSave,toastTimer
 const dlog=$('#dialog')
 const toast=t=>{clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').className='on';toastTimer=setTimeout(()=>$('#toast').className='',3200)}
 const storeKey='star-lab:instances:1'
@@ -34,6 +36,10 @@ function normalizeBuild(v){
  const base=defaultBuild(r)
  const migrated={...base,...v,gear:{...base.gear,...v.gear},traces:{...base.traces,...v.traces},state:{...base.state,...v.state}}
  if(!kits[v.id])return migrated
+ if(kits[v.id].srBlank&&!v.pieces?.length){
+   migrated.pieces=base.pieces
+   return recompute(migrated)
+ }
  if(v.pieces?.length===6&&v.pieces.every(p=>p===null||Array.isArray(p?.subs)))return recompute(migrated)
  // Old imports have only aggregate stats. Keep their totals as visible adjustments.
  migrated.pieces=base.pieces.map(p=>{const set=migrated.gear[p.slot<4?'outer':'inner'];return +set?{...p,set}:null})
@@ -110,7 +116,7 @@ function exec(type,body,src,cb,onError){
  timeout=setTimeout(()=>fail('脚本运行超时，已停止'),body.cfg?.auto?.mode==='plan'||body.configs?.some(c=>c.auto?.mode==='plan')?60000:15000)
  w.onerror=e=>{e.preventDefault();fail(e.message||'脚本解析失败')}
  w.onmessage=({data})=>{if(data.error)return fail(data.error);finish();cb(data)}
- w.postMessage({type,srLib:DATA.srLib,srNative:DATA.srNative,projects:srLibrary,...body})
+ w.postMessage({type,traceSource:true,srLib:DATA.srLib,srNative:DATA.srNative,projects:srLibrary,...body})
 }
 function run(){
  if(!cfg)return
@@ -127,15 +133,27 @@ function run(){
   runCfg=copy;sim=result;sel=tab=0;actor=filter='全部';viewer=Math.max(0,sim.initial.units.findIndex(u=>u.uid===sim.rows[0]?.uid));dirty=JSON.stringify(cfg)!==JSON.stringify(copy)
   if(!$('#main').className)page=locationPage()
   if(page==='sim'||!$('#main').className)render()
+  // The price sheet can be opened while the simulation worker is running.
+  const guide=dlog.open&&dlog.querySelector('.costGuide')
+  if(guide){
+    const top=dlog.querySelector('.mbody').scrollTop,expanded=guide.open
+    showTeamGold()
+    dlog.querySelector('.costGuide').open=expanded
+    dlog.querySelector('.mbody').scrollTop=top
+  }
  })
 }
-function changed(){priorOrders.length=0;dirty=true;$('#dirty')?.classList.add('visible');$('#run')?.classList.add('changed')}
+function changed(){
+ priorOrders.length=0;dirty=true
+ const cost=$('.setup .goldButton')
+ if(cost)cost.outerHTML=goldButton()
+ $('#dirty')?.classList.add('visible');$('#run')?.classList.add('changed')
+}
 function newSeed(){
  cfg.seed=String(crypto.getRandomValues(new Uint32Array(1))[0]);$('#seed').value=cfg.seed;changed()
 }
 function title(){
- $('#head').innerHTML='<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40"><path fill="#b69aff" d="M23 0c-2 13 1 16 14 18-14 2-18 6-21 21C17 25 13 21 1 21 15 18 19 14 23 0Z"/><ellipse cx="19.4" cy="20.2" rx="20.4" ry="7" transform="rotate(-40 19.4 20.2)" stroke="#d4c4ff" stroke-width="1.7" fill="none"/><path fill="#fff" d="m32 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>星轨演算</div>'+
- '<nav>'+btn('page:sim','战斗模拟',icon('Activity')+'战斗模拟',page==='sim'?'nav active':'nav')+btn('page:warehouse','实例仓库',icon('FolderOpen')+'实例仓库',page==='warehouse'?'nav active':'nav')+btn('page:relics','遗器工坊',icon('Orbit')+'遗器工坊',page==='relics'?'nav active':'nav')+btn('page:stages','关卡仓库',icon('Layers3')+'关卡仓库',page==='stages'?'nav active':'nav')+btn('page:affinity','奇缘试作',icon('Sparkles')+'奇缘试作',page==='affinity'?'nav active':'nav')+btn('page:code','角色脚本',icon('CodeXml')+'角色脚本',page==='code'?'nav active':'nav')+'</nav>'+
+ $('#head').innerHTML=railHeader(page)+
  '<div class="toptools">'+btn('srIDE','打开星轨工坊',icon('Orbit',16)+' 工坊','link srOpen')+btn('help','机制与假设',icon('CircleHelp',19)+'<span>机制说明</span>','link help')+
  (page==='sim'?'<div class="seed">'+icon('Hash',15)+'<label for="seed">Seed</label><input id="seed" maxlength="32" autocomplete="off" value="'+esc(cfg.seed)+'" aria-label="随机种子">'+btn('shuffle','更换种子',icon('Dices',18))+'</div><button id="run" class="primary '+(dirty?'changed':'')+'" data-do="run">'+icon('Play',16)+'运行模拟</button>':'')+'</div>'
 }
@@ -144,7 +162,7 @@ const hasJoy=c=>c.team.some(t=>catalog[t.id]?.path==='欢愉')||stageWaves(c).fl
 const globalIds=()=>[...new Set(['1506','1407','1511',...Object.keys(catalog)])].filter(id=>catalog[id]?.globalSkill)
 const shortGlobal=id=>({'1506':'银狼','1407':'遐蝶','1511':'阿哈'}[id]||catalog[id].name)
 function globalButton(id,wide=false){
- const skill=catalog[id].globalSkill,on=globalEnabled(cfg,id)
+ const skill=catalog[id].globalSkill,on=globalEnabled(cfg,id,catalog)
  const desc=esc(shortGlobal(id)+' · '+skill.name+' · '+(on?'已开启':'已关闭')+(cfg.globalSkills?.[id]==null?'（随出战）':''))
  return '<button type="button" class="globalSwitch" data-do="global:'+esc(id)+'" aria-label="'+desc+'" title="'+desc+'" aria-pressed="'+on+'"><i></i>'+esc(wide?skill.name:shortGlobal(id))+'</button>'
 }
@@ -152,7 +170,7 @@ function globalRow(){
  return '<div class="globalRow">'+btn('globalOptions','管理仓库技与场外实例','仓库技'+icon('ChevronRight',13),'link')+globalIds().map(id=>globalButton(id)).join('')+'</div>'
 }
 function globalOptions(){
- const stock=catalog['1511']?getBuilds('1511'):[],ids=globalIds(),owner=cfg.team.find(v=>v.id==='1511')
+ const stock=catalog['1511']?getBuilds('1511'):[],ids=globalIds(),owner=globalOwner(cfg.team,'1511',catalog)
  const options={'none':'基础速度 94 · 无专武'}
  if(cfg.ahaReserve)options.saved=cfg.ahaReserve.instance+' · '+whiteSpeed('1511',cfg.ahaReserve.gear)+'（当前副本）'
  stock.forEach((u,i)=>options['b'+i]=u.instance+' · '+whiteSpeed('1511',u.gear)+' 速度')
@@ -167,11 +185,11 @@ function globalOptions(){
  })
 }
 function roster(){
- return '<aside class="panel setup"><div class="sectionTitle">'+icon('UsersRound',19)+'出战队伍'+btn('team','快速编队或从仓库导入','快速编队'+icon('ChevronRight',14),'link end')+'</div><div class="roster">'+cfg.team.map(({id,stats,rank,gear,instance},i)=>{
-  const r=catalog[id];return '<button class="char" title="'+esc(instance)+' · '+esc(cones[gear.cone]?.name||'手填面板')+'" data-do="pick:'+i+'" style="--c:'+color(id)+'" aria-label="第 '+(i+1)+' 位，导入仓库实例，当前为'+esc(r.name)+' '+esc(instance)+'">'+portrait(id)+'<div><strong><small>0'+(i+1)+'</small>'+esc(r.name)+'</strong><span><i>'+rank+'魂</i><em></em>'+icon('Gauge',13)+n(stats.spd,1)+'</span><small class="instName">'+(snapshotOutdated(cfg.team[i])?'<b>'+(shelf.some(v=>sameBuild(v,cfg.team[i]))?'有更新':'已移除')+'</b> ':'')+esc(instance)+'</small></div>'+icon('ChevronRight',16)+'</button>'
+ return '<aside class="panel setup"><div class="sectionTitle">'+icon('UsersRound',19)+'出战队伍'+goldButton()+btn('team','快速编队或从仓库导入','快速编队'+icon('ChevronRight',14),'link end')+'</div><div class="roster">'+cfg.team.map(({id,stats,rank,gear,instance},i)=>{
+  const r=catalog[id];return '<button class="char" title="'+esc(instance)+' · '+esc(cones[gear.cone]?.name||(kits[id]?.srBlank?'未装备光锥':'手填面板'))+'" data-do="pick:'+i+'" style="--c:'+color(id)+'" aria-label="第 '+(i+1)+' 位，导入仓库实例，当前为'+esc(r.name)+' '+esc(instance)+'">'+portrait(id)+'<div><strong><small>0'+(i+1)+'</small>'+esc(r.name)+'</strong><span><i>'+rank+'魂</i><em></em>'+icon('Gauge',13)+n(stats.spd,1)+'</span><small class="instName">'+(snapshotOutdated(cfg.team[i])?'<b>'+(shelf.some(v=>sameBuild(v,cfg.team[i]))?'有更新':'已移除')+'</b> ':'')+esc(instance)+'</small></div>'+icon('ChevronRight',16)+'</button>'
  }).join('')+(cfg.team.length<4?btn('pick:'+cfg.team.length,'从仓库添加队员',icon('Plus',14)+'添加队员','addSlot'):'')+'</div>'+(cfg.augments?.['1401']&&cfg.team.some(t=>t.id==='1401')?btn('affOff','卸下试作奇缘',icon('Sparkles',15)+'试作中 · 卸下奇缘','secondary affOff'):'')+stageSummary()+globalRow()+
  '<div class="line techLine"><span>开局秘技</span>'+btn('tech','开局秘技',techSummary()+icon('ChevronRight',15),'link techbtn')+'</div>'+
- '<div class="battleTools">'+btn('resources','本场角色资源',icon('Bolt',14)+'角色资源','link')+btn('compare','对照试算',icon('BarChart3',15)+'对照试算','link')+'</div>'+
+ '<div class="battleTools">'+btn('resources',sim?.ruleOptions?'本场资源与规则':'本场角色资源',icon('Bolt',14)+(sim?.ruleOptions?'资源与规则':'角色资源'),'link')+btn('compare','对照试算',icon('BarChart3',15)+'对照试算','link')+'</div>'+
  '<div class="battleTools tacticLine">'+btn('autoPlan','自动战斗策略',icon('Bot',15)+'自动战斗 · '+(cfg.auto?.mode==='simple'?'基础':cfg.auto?.mode==='plan'?'推演':'策略'),'link')+btn('critMode','切换暴击计算方式',icon('Dices',14)+(cfg.meanCrit?'暴击期望':'逐段暴击'),'link')+'</div>'+
  '<div class="sideBottom">'+btn('reset','还原默认配置',icon('RotateCcw',15)+'还原默认配置','link')+btn('file','导入与导出',icon('FolderOpen',16)+'配置','link')+'</div></aside>'
 }
@@ -182,19 +200,23 @@ function summary(){
    if(hit.owner==='environment'){env+=hit.value;continue}
   const a=list.find(x=>x.uid===hit.owner)||list.find(x=>x.uid===r.uid);if(a)a.value+=hit.value
  }
- return '<section class="panel summary"><div class="sum"><label>'+icon('ChartNoAxesCombined',17)+'总伤害</label><strong>'+n(sim.total)+'</strong><small>'+sim.rows.filter(r=>r.uid!=='stage').length+' 次行动 <i>·</i> '+n(sim.av,2)+(runCfg.finish==='av'?' / '+n(runCfg.limit):'')+' AV</small></div>'+
- '<div class="contrib"><div class="sharetitle"><span>伤害占比'+(env?' · 环境 '+n(env/sim.total*100,1)+'%':'')+'</span><small id="dirty" class="'+(dirty?'visible':'')+'">配置已修改，请重新运行</small><span class="end">'+esc(resultCaption())+'</span></div><div class="bar">'+list.map(x=>'<span style="background:'+color(x.id)+';flex:'+x.value+'"></span>').join('')+(env?'<span style="background:#bcbdd7;flex:'+env+'" title="环境伤害 '+n(env)+'"></span>':'')+'</div><div class="legend">'+list.map(x=>'<button title="'+esc(catalog[x.id].name)+' · '+n(x.value)+' 伤害" data-do="actor:'+x.uid+'">'+face(x.id)+'<span>'+esc(catalog[x.id].name.replace(' LV.999',''))+'</span> <b style="color:'+color(x.id)+'">'+(sim.total?100*x.value/sim.total:0).toFixed(1)+'%</b></button>').join('')+'</div></div></section>'
+ return '<section class="panel summary"><div class="sum"><label>'+icon('ChartNoAxesCombined',17)+'总伤害</label><strong>'+railNumber(sim.total)+railCurve(sim.rows)+'</strong><small>'+sim.rows.filter(r=>r.uid!=='stage').length+' 次行动 <i>·</i> '+n(sim.av,2)+(runCfg.finish==='av'?' / '+n(runCfg.limit):'')+' AV</small></div>'+
+ '<div class="contrib"><div class="sharetitle"><span>伤害占比'+(env?' · 环境 '+n(env/sim.total*100,1)+'%':'')+'</span><small id="dirty" class="'+(dirty?'visible':'')+'">配置已修改，请重新运行</small><span class="end">'+esc(resultCaption())+'</span></div><div class="bar">'+list.map(x=>'<span style="background:'+color(x.id)+';flex:'+x.value+'"></span>').join('')+(env?'<span style="background:#bcbdd7;flex:'+env+'" title="环境伤害 '+n(env)+'"></span>':'')+'</div><div class="legend" aria-label="按角色筛选行动">'+list.map(x=>'<button aria-pressed="'+(actor===x.uid)+'" title="'+esc(catalog[x.id].name)+' · '+n(x.value)+' 伤害" data-do="actor:'+x.uid+'">'+face(x.id)+'<span>'+esc(catalog[x.id].name.replace(' LV.999',''))+'</span> <b style="color:'+color(x.id)+'">'+(sim.total?100*x.value/sim.total:0).toFixed(1)+'%</b><small class="shareNumber">'+n(x.value)+'</small></button>').join('')+'</div></div></section>'
 }
 const category=k=>['终结技','强化普攻','额外回合'].includes(k)?'gold':k==='欢愉技'||k==='阿哈时刻'||k==='时刻结束'?'lav':k==='敌方行动'?'red':k==='战技'||k==='追加攻击'?'blue':'mint'
 const matches=r=>(actor==='全部'||actor===r.uid)&&(filter==='全部'||(filter==='可调整'?r.choices?.length:filter==='手动调整'?manualRow(r):filter==='有伤害'?r.damage>0:filter==='环境交互'?r.decisions?.some(environmentDecision):filter===r.kind))
 function timeline(){
  const joy=hasJoy(runCfg)
+ const tracked=Object.entries(sim.trackedInfo||{}).find(([,d])=>d.timeline)
+ const heading=tracked?tracked[1].label:joy?'笑点':'能量'
+ const title=tracked?heading+(tracked[1].cap?' · 上限 '+tracked[1].cap:''):joy?'笑点或爽点':'行动者行动后能量'
  const kinds=['全部','有伤害','可调整',...(sim.rows.some(manualRow)?['手动调整']:[]),...(sim.rows.some(t=>t.decisions?.some(environmentDecision))?['环境交互']:[]),...new Set(sim.rows.map(r=>r.kind))]
  const who=[...new Map(sim.rows.map(r=>[r.uid,r.actor]))]
  const options=(items,cur)=>items.map(([id,v])=>'<option value="'+esc(id)+'" '+(id===cur?'selected':'')+'>'+esc(v)+'</option>').join('')
+ const peak=sim.rows.reduce((v,r)=>Math.max(v,r.damage||0),1)
  const items=sim.rows.map((r,i)=>({r,i})).filter(({r})=>matches(r))
- return '<section class="panel timeline"><div class="sectionTitle">'+icon('ListOrdered',19)+'行动轴 <small class="count">'+items.length+'</small><div class="end filters">'+(priorOrders.length?btn('orderUndo','撤销上次调轴',icon('RotateCcw',15)):'')+'<label>'+icon('Users',14)+'<select aria-label="筛选行动者" id="who">'+options([['全部','全部单位'],...who],actor)+'</select></label><label>'+icon('ListFilter',15)+'<select aria-label="筛选动作" id="filter">'+options(kinds.map(k=>[k,k==='全部'?'全部行动':k]),filter)+'</select></label>'+btn('export','导入或导出行动轴 JSON',icon('FolderOpen',16))+'</div></div>'+
- '<div class="gridrow colTitle"><span>AV</span><span>行动</span><span>伤害</span><span title="剩余战技点">战技点</span><span title="'+(joy?'笑点或爽点':'行动者行动后能量')+'">'+(joy?'笑点':'能量')+'</span></div>'+
+ return '<section class="panel timeline" data-long="'+(peak>=1e8)+'"><div class="sectionTitle">'+icon('ListOrdered',19)+'行动轴 <small class="count">'+items.length+'</small><div class="end filters">'+(priorOrders.length?btn('orderUndo','撤销上次调轴',icon('RotateCcw',15)):'')+'<label>'+icon('Users',14)+'<select aria-label="筛选行动者" id="who">'+options([['全部','全部单位'],...who],actor)+'</select></label><label>'+icon('ListFilter',15)+'<select aria-label="筛选动作" id="filter">'+options(kinds.map(k=>[k,k==='全部'?'全部行动':k]),filter)+'</select></label>'+btn('export','导入或导出行动轴 JSON',icon('FolderOpen',16))+'</div></div>'+
+ '<div class="gridrow colTitle"><span>AV</span><span>行动</span><span>伤害</span><span title="剩余战技点">战技点</span><span class="resHeading" title="'+esc(title)+'">'+esc(heading)+'</span></div>'+
  '<div class="scroll rows" role="listbox" aria-label="行动轴">'+(items.map(({r,i})=>{
    const id=r.id
    const energy=()=>{
@@ -203,21 +225,24 @@ function timeline(){
      return '<span class="res '+(u.energy===v.energy?'':u.energy>v.energy?'up':'down')+'" title="'+n(v.energy,2)+' → '+n(u.energy,2)+'">'+n(u.energy,1)+'</span>'
    }
    const res=k=>{const v=r.after.shared[k],old=r.before.shared[k];return '<span title="'+n(old)+' → '+n(v)+'" class="res '+(old===v?'':old<v?'up':'down')+'">'+n(v,1)+(old===v?'':icon(old<v?'ArrowUp':'ArrowDown',11))+'</span>'}
-   return '<button role="option" aria-selected="'+(i===sel)+'" class="gridrow act '+(r.uid==='stage'?'stageMarker':'')+'" data-do="sel:'+i+'" style="--c:'+color(id)+'"><span class="av">'+r.av.toFixed(1)+(cyclesVisible()?'<small>'+r.round+' 轮</small>':'')+'</span><span class="who">'+actionFace(r)+'<span><strong>'+esc(r.label)+'</strong><small>'+esc(r.actor)+'<i class="'+category(r.kind)+'">'+esc(r.kind)+'</i>'+(manualRow(r)?'<i class="gold manualMark">手动</i>':r.choices?.length?'<span class="orderDot" title="本步可调整">'+icon('Pencil',11)+'</span>':'')+'</small></span></span><span class="dmg">'+(r.damage?n(r.damage):'—')+'</span>' +res('sp')+(joy?res('joy'):energy())+'</button>'
+   return '<button role="option" aria-selected="'+(i===sel)+'" class="gridrow act '+(r.uid==='stage'?'stageMarker':'')+'" data-do="sel:'+i+'" style="--c:'+color(id)+'"><span class="av" title="'+n(r.av,4)+' AV">'+r.av.toFixed(1)+(cyclesVisible()?'<small>'+r.round+' 轮</small>':'')+'</span><span class="who">'+actionFace(r)+'<span><strong>'+esc(r.label)+'</strong><small>'+esc(r.actor)+'<i class="'+category(r.kind)+'">'+esc(r.kind)+'</i>'+(manualRow(r)?'<i class="gold manualMark">手动</i>':r.choices?.length?'<span class="orderDot" title="本步可调整">'+icon('Pencil',11)+'</span>':'')+'</small></span></span><span class="dmg" style="--share:'+Math.max(0,100*(r.damage||0)/peak).toFixed(3)+'%">'+(r.damage?railNumber(r.damage):'—')+(r.hits.length?'<small class="hitCount">'+r.hits.length+' 段'+(runCfg.meanCrit?'':('<span> · '+r.hits.filter(h=>h.crit).length+' 暴击</span>'))+'</small>':'')+'</span>' +res('sp')+(tracked?res(tracked[0]):joy?res('joy'):energy())+'</button>'
  }).join('')||'<div class="empty">当前条件下没有行动</div>')+'</div></section>'
 }
 function diff(r){
  const out=[]
- const add=(key,name,x=0,y=0)=>{
-   if(Math.abs(x-y)<.00001)return
-   out.push('<div class="diff"><span>'+esc(name)+'</span><span>'+n(x,1)+icon('ArrowRight',13)+'<b>'+n(y,1)+'</b><em class="'+(y>x?'up':'down')+'">'+(y>x?'+':'−')+n(Math.abs(y-x),1)+'</em></span></div>')
+ const add=(key,name,x=0,y=0,digits=1)=>{
+   if(Math.abs(x-y)<(digits>1?1e-8:.00001))return
+   out.push('<div class="diff"><span>'+esc(name)+'</span><span>'+n(x,digits)+icon('ArrowRight',13)+'<b>'+n(y,digits)+'</b><em class="'+(y>x?'up':'down')+'">'+(y>x?'+':'−')+n(Math.abs(y-x),digits)+'</em></span></div>')
  }
- for(const k of Object.keys(r.after.shared))if(k.startsWith('sr.'))add(k,k.slice(3).replace('.',' · '),r.before.shared[k],r.after.shared[k])
- for(const k of ['sp','joy','asc','sharedShield'])add(k,k==='joy'&&r.after.shared.asc?'爽点':K[k],r.before.shared[k],r.after.shared[k])
+ const mainKeys=['sp','joy','asc','sharedShield']
+ for(const k of new Set([...Object.keys(r.after.shared).filter(k=>k.startsWith('sr.')),...r.after.tracked||[]])){
+   if(!mainKeys.includes(k))add(k,sim.trackedInfo?.[k]?.label||(k.startsWith('sr.')?k.slice(3).replace('.',' · '):k),r.before.shared[k],r.after.shared[k],6)
+ }
+ for(const k of mainKeys)add(k,k==='joy'&&r.after.shared.asc?'爽点':K[k],r.before.shared[k],r.after.shared[k])
  r.after.units.forEach((u,i)=>{
    const old=r.before.units[i],pre=u.uid===r.uid?'':u.name.split(' ')[0]+' · '
    for(const k of ['energy','hp','shield'])add(k,pre+(k==='hp'?'生命':K[k]),old[k],u[k])
-   for(const k of new Set(['good','barrier',...Object.keys(catalog[u.id].fields),'追击进度']))add(k,pre+(catalog[u.id].fields[k]?.[0]||K[k]),old.state[k],u.state[k])
+   for(const k of new Set(['good','barrier',...Object.keys(catalog[u.id].fields),'追击进度']))add(k,pre+(catalog[u.id].fields[k]?.[0]||K[k]),old.state[k],u.state[k],catalog[u.id].fields[k]?.[2]||1)
  })
  return out.join('')||'<small class="muted">本次没有数值资源变动</small>'
 }
@@ -232,7 +257,7 @@ function resultView(r){
  const gains=(list,title)=>list?.length?'<details class="gainList"><summary>'+icon('ChevronRight',14)+title+' · '+list.length+' 项</summary><div class="effectBody">'+list.map(g=>'<p>'+esc(effectUnit(r.before,g.unit)?.name)+' · '+esc(g.source)+'<br>'+n(g.base,3)+(g.fixed?'　固定回能':' × '+n(g.rate*100,3)+'%')+'　实得 +'+n(g.actual,4)+'（'+n(g.before,3)+' → '+n(g.after,3)+'）</p>').join('')+'</div></details>':''
  const opening=(r===sim.rows[0]?gains(sim.openingGains,'入场回能'):'')+gains(r.gains,'本次回能')
  const shield=r.after.foes.find(e=>e.state?.shieldStage==='active'||e.state?.shieldStage==='pending'||e.state?.shieldStage==='spent'&&r.before.foes.some(v=>v.uid===e.uid&&v.state?.shieldStage==='active'))
- return stageProgress(r)+orderNotes(r)+decisionView(r)+(shield?barrierInfo(shield):'')+(r.cause?'<div class="trigger">额外回合来源　'+esc(r.cause)+'</div>':'')+'<h4>资源变化</h4>'+diff(r)+opening+(r.hits.length?'<h4>伤害明细 <small>'+r.hits.length+' 段 · '+(runCfg.meanCrit?'暴击期望':cr+' 暴击')+'</small></h4>'+showHits(r):'')+
+ return stageProgress(r)+orderNotes(r)+decisionView(r)+(shield?barrierInfo(shield):'')+(r.cause?'<div class="trigger">额外回合来源　'+esc(r.cause)+'</div>':'')+'<h4>资源变化</h4>'+diff(r)+opening+srLocations(r)+(r.hits.length?'<h4>伤害明细 <small>'+r.hits.length+' 段 · '+(runCfg.meanCrit?'暴击期望':cr+' 暴击')+'</small></h4>'+showHits(r):'')+
  (r.trace.length?'<h4>结算记录</h4>'+r.trace.map(e=>'<div class="trace">'+esc(e.text)+'</div>').join(''):'')+
  '<h4>敌方状态</h4>'+r.after.foes.map(foeStatus).join('')
 }
@@ -240,8 +265,8 @@ function stateView(r){
  const a=r.before.units[viewer],u=r.after.units[viewer]
  const line=(key,x,y,k='')=>'<div class="triple"><span>'+esc(key)+'</span><span>'+esc(x)+k+'</span><b class="'+(x!==y?'change':'')+'">'+esc(y)+k+'</b></div>'
  return '<div class="pickunit">'+r.after.units.map((p,i)=>btn('viewer:'+i,p.name,face(p.id),'icon '+(i===viewer?'focus':''))).join('')+btn('jumpEffects','定位状态效果','效果 ↓','link end jumpEffects')+'</div><div class="triple hd"><strong>'+esc(u.name)+'</strong><span>行动前</span><span>行动后</span></div>'+
- [...new Set([...Object.keys(a.state),...Object.keys(u.state)])].filter(k=>typeof u.state[k]==='number'||typeof a.state[k]==='number').map(k=>line(catalog[u.id].fields[k]?.[0]||effectLabel(k),n(a.state[k],2),n(u.state[k],2))).join('')+
- line('生命',n(a.hp),n(u.hp))+line('能量',n(a.energy,3),n(u.energy,3))+line('护盾',n(a.shield),n(u.shield))+
+ [...new Set([...Object.keys(a.state),...Object.keys(u.state)])].filter(k=>typeof u.state[k]==='number'||typeof a.state[k]==='number').map(k=>line(catalog[u.id].fields[k]?.[0]||effectLabel(k),n(a.state[k],catalog[u.id].fields[k]?.[2]||2),n(u.state[k],catalog[u.id].fields[k]?.[2]||2))).join('')+
+ spriteView(r,a,u,line)+line('生命',n(a.hp),n(u.hp))+line('能量',n(a.energy,3),n(u.energy,3))+line('护盾',n(a.shield),n(u.shield))+
  [...new Set([...statKeys,...Object.keys(a.stats),...Object.keys(u.stats)])].filter(k=>!['foxStacks','budStacks'].includes(k)).map(k=>line(effectLabel(k),n(a.stats[k]*(k==='rainbow'?100:1)||0,3),n(u.stats[k]*(k==='rainbow'?100:1)||0,3),pct(k))).join('')+
  effectBlock(r,u,a)+r.after.foes.map(e=>effectBlock(r,e,r.before.foes.find(t=>t.uid===e.uid))).join('')
 }
@@ -249,7 +274,7 @@ function detail(){
  const r=sim.rows[sel]
  if(!r)return '<section class="panel detail"><div class="empty">尚无结算动作</div></section>'
  return '<section class="panel detail" style="--c:'+color(r.id)+'"><div class="sectionTitle">'+icon('Layers3',18)+'行动详情 '+editTrigger(r)+'<div class="end">'+btn('prev','上一个动作',icon('ChevronLeft',17))+'<small>'+String(sel+1).padStart(2,'0')+' / '+sim.rows.length+'</small>'+btn('next','下一个动作',icon('ChevronRight',17))+'</div></div>'+
- '<div class="focusart">'+actionArt(r)+'<div class="caption"><small>'+esc(r.actor)+'　/　'+esc(r.kind)+'</small><strong>'+esc(r.label)+'</strong><b>'+n(r.damage)+'<small> 伤害</small></b></div></div>'+
+ '<div class="focusart">'+actionArt(r)+'<div class="caption"><small><span>'+esc(r.actor)+'</span><i>'+esc(r.kind)+'</i></small><strong>'+esc(r.label)+'</strong><b>'+railNumber(r.damage)+'<small> 伤害</small></b></div></div>'+
  '<div class="tabs">'+['结算明细','属性状态','随机记录'].map((s,i)=>btn('tab:'+i,s,s,'tab '+(tab===i?'active':''))).join('')+'</div>'+
  '<div class="scroll record">'+[()=>resultView(r),()=>stateView(r),()=>'<h4>Seed '+esc(runCfg.seed)+'</h4>'+(r.rolls.map((x,i)=>'<div class="roll"><small>'+(i+1)+'</small><span>'+esc(x.label)+'</span><b>'+x.n.toFixed(5)+'</b></div>').join('')||'<p>本次行动没有随机判定</p>')][tab]()+'</div></section>'
 }
@@ -262,10 +287,12 @@ function render(){
  if(page==='stages'){stagePage();return}
  if(page==='relics'){workshopPage();return}
  $('#main').innerHTML=roster()+'<div class="results"><div class="resultHead">'+summary()+clearBanner()+'</div><div class="bodygrid">'+timeline()+detail()+'</div></div>'
+ railPosition()
 }
 function select(i,scroll=false){
  if(i<0||i>=sim.rows.length)return
  sel=i;viewer=Math.max(0,sim.rows[i].after.units.findIndex(u=>u.uid===sim.rows[i].uid))
+ railPosition()
  $$('.act').forEach(t=>t.setAttribute('aria-selected',t.dataset.do==='sel:'+sel))
  $('.detail').outerHTML=detail()
  if(scroll)$('.act[aria-selected="true"]')?.scrollIntoView({block:'nearest'})
@@ -288,7 +315,7 @@ function advanced(){
  if(!spark&&!wolf)return
  modal('高级设置',checkbox('meanCrit','暴击取期望值（弹射与奖励仍按种子抽样）',cfg.meanCrit)+
    (spark?'<h4>火花 · 互动奖励 <i class="gold">考据模型</i></h4><p>每轮从 28 份礼物中不放回抽取，含 3 份红红火火。连续第 7 抽保底，抽中后计数归零。大奖耗尽时暂停计数。连空跨轮保留，初值在火花实例中修改，默认 4。首轮计数与重置时点仍待验证。</p><div class="formGrid">'+selectBox('model','抽取规则',{pool:'不放回',curve:'自定义曲线'},k.model)+num('pool','奖池总量',k.pool,20,100,1)+num('cap','单轮大奖数',k.cap,0,20,1)+num('pity','第几次保底',k.pity,1,100,1)+'</div><p>选择自定义曲线后按此前连空次数查表，最后一项重复使用，替代奖池和保底。填一个数即可使用固定概率。</p><label class="field">自定义条件概率 %<input name="curve" value="'+esc(k.curve.join(', '))+'"></label>':'')+
-   (wolf?'<h4>银狼 · 盲盒相对权重 <i class="gold">估算</i></h4><p>结界触发率固定按 100% → 20% → 4% 递减。下方只改变盒内奖励。炸蛋权重乘以 1 + 系数 × 缺失战技点比例，怪味豆按缺失隐藏分比例（60 分内）同理。</p><div class="formGrid">'+[['sword','大剑'],['bomb','炸蛋'],['bean','怪味豆'],['lowSP','缺战技点系数'],['lowScore','缺隐藏分系数']].map(([x,v])=>num(x,v,k[x],0,100)).join('')+'</div>':''),f=>{
+   (wolf?'<h4>银狼 · 盲盒相对权重 <i class="gold">首抽等权假设</i></h4><p>秘技固定开出怪味豆。结界按 100% → 20% → 4% 递减，下面只调整盒内奖励。抽中的一项下次沿用本轮档位调整后的权重 × 1%，另外两项恢复基础权重。</p><p>默认战技点 ≤ 1 时炸蛋 × 10，≥ 4 时 × 0.1。隐藏分 &lt; 60 时怪味豆 × 10，≥ 120 时 × 0.1。资源满时对应奖励改为 × 0.001。档位强度填 1 使用上述倍率，填 0 关闭该项调整。</p><div class="formGrid">'+[['sword','大剑'],['bomb','炸蛋'],['bean','怪味豆'],['lowSP','战技点档位强度'],['lowScore','隐藏分档位强度']].map(([x,v])=>num(x,v,k[x],0,100)).join('')+'</div>':''),f=>{
    const next={...k}
    for(const key of Object.keys(k))if(f.has(key))next[key]=key==='model'?f.get(key):+f.get(key)
    if(spark){
@@ -305,7 +332,7 @@ function hitModal(i){
  const vals=[['出手者',h.actor],['伤害来源',h.from],['采用面板',h.src],['目标',h.target],['类型',h.element+' · '+h.type],['所属攻击',h.attack?'#'+h.attack+' '+h.tag:'独立结算'],[hasJoy(runCfg)?'当段战技点 / 笑点':'当段战技点 / 能量',n(h.resources.sp)+' / '+n(hasJoy(runCfg)?h.resources.joy:h.resources.energy,1)],['面板攻 / 防 / 速',[h.stats.atk,h.stats.def,h.stats.spd].map(v=>n(v,2)).join(' / ')],['基础值',n(h.base,4)],['倍率',n(h.n*100,4)+'%'],...(h.type==='欢愉'?[['欢愉度',n(h.el,2)+'%'],['计入点数',h.points],['增笑',n(h.amplify,2)+'%']]:[]),['增幅',n(h.bonus,5)],['减防与无视防御合计',n(h.ign,3)+'%'],['防御乘数',n(h.def,5)],['抗性乘数',n(1-h.res/100,3)],['易伤乘数',n(1+h.vul/100,4)],['韧性乘数',h.tough],['独立倍率',n(h.mult,3)],...(h.mid?[['其中 · 中盘最终伤害','+'+h.mid+'%']]:[]),['实际扣血',n(h.taken,2)],...(h.negated!=null?[['屏障抵挡',n(h.negated,2)]]:[]),...(h.absorbed!=null?[['护盾抵挡',n(h.absorbed,2)]]:[]),...(h.locked?[['锁血拦截',n(h.locked,2)]]:[]),...(h.shieldTaken!=null?[['血脑屏障倍率',h.type==='欢愉'?'1':'0.25'],['屏障损耗',n(h.shieldTaken,2)],['破盾流失 · 不计伤害',n(h.mechanicLoss,2)]]:[]),...(h.debtAdded?[['新增欢愉负债',n(h.debtAdded,2)]]:[]),...(h.suppression?[['压制流失 · 不计伤害',n(h.suppression,2)]]:[]),...(h.roll===null?[]:[['暴击抽样 / 暴击率',n(h.roll*100,3)+'% / '+n(h.cr,3)+'%'],['暴击伤害',n(h.cd,2)+'%']]),[runCfg.meanCrit?'期望暴击乘数':'暴击乘数',n(h.factor,5)]]
  const attack=sim.rows[sel].attacks.find(a=>a.id===h.attack)
  const eventInfo=attack?'<h4>这次攻击内的资源变化</h4>'+diff({...attack,uid:h.owner}):''
- const local=Object.entries(h.resources).filter(([k,t])=>typeof t==='number'&&!['joy','sp'].includes(k)).map(([k,t])=>'<div class="diff">'+text(catalog[runCfg.team[+h.owner.slice(1)]?.id]?.fields[k]?.[0]||K[k]||k,n(t,3))+'</div>').join('')
+ const local=Object.entries(h.resources).filter(([k,t])=>typeof t==='number'&&!['joy','sp'].includes(k)).map(([k,t])=>'<div class="diff">'+text(catalog[runCfg.team[+h.owner.slice(1)]?.id]?.fields[k]?.[0]||sim.trackedInfo?.[k]?.label||K[k]||k,n(t,3))+'</div>').join('')
  modal('第 '+(i+1)+' 段 · '+h.name,'<div class="formula">'+n(h.value,2)+'<small> 伤害</small></div>'+vals.map(([x,v])=>'<div class="diff">'+text(x,v)+'</div>').join('')+eventInfo+'<h4>出伤时的个人资源</h4>'+local+'<p>结算保留内部精度，界面按显示位数取整。</p>')
 }
 function help(){
@@ -331,12 +358,38 @@ function storeAxisTeam(team){
  if(count)persist(list)
  return count
 }
+function compareAxisModal(result,comparison,apply){
+ const {before,after,changes}=comparison
+ const names={specialAttack:'同一时刻的特殊攻击',tail:'同一时刻的自动结算',targets:'命中目标',rng:'随机抽样',damage:'伤害',sp:'战技点',joy:'笑点',av:'行动值',round:'轮次'}
+ const format=(key,value)=>{
+   if(key==='tail'||key==='specialAttack')return value?value.actor+' · '+value.kind+' · '+format('damage',value.damage)+' 伤害':'无'
+   if(key==='targets')return value.join('、')||'无'
+   if(key==='rng')return value.length+' 次'
+   return Number(value).toLocaleString('zh-CN',{maximumFractionDigits:5})
+ }
+ const lines=changes.slice(0,160).map(c=>{
+   const row=c.field==='specialAttack'&&!c.after?null:result.rows[c.step-1]
+   let detail=''
+   if(c.field==='rng'){
+     const pos=c.before.findIndex((v,i)=>v!==c.after[i])
+     detail=' · 从第 '+((pos<0?c.before.length:pos)+1)+' 次开始变化'
+   }
+   return '<div class="axisDiff"><b>'+c.step+' · '+esc(row?.actor??c.before?.actor??'')+' · '+esc(row?.label??(c.field==='specialAttack'?'原轴特殊攻击':'原轴末尾'))+'</b><span>'+names[c.field]+'　'+esc(format(c.field,c.before))+' → '+esc(format(c.field,c.after))+detail+'</span></div>'
+ }).join('')
+ const delta=after.damage-before.damage
+ modal('按原操作重算 · '+result.rows.length+' 步',
+   '<div class="axisTop"><b>总伤害 '+format('damage',before.damage)+' → '+format('damage',after.damage)+'</b><small>变化 '+(delta>0?'+':'')+format('damage',delta)+'　·　'+before.av+' → '+after.av+' AV</small></div>'+
+   '<p>已核对行动者、波次和每一步操作。'+(changes.some(c=>c.field==='specialAttack')?'同一时刻自动触发的特殊攻击有增减。':'')+''+(changes.some(c=>c.field==='tail')?'最后一击同一时刻的自动行动有变化。':'')+''+(changes.length?new Set(changes.map(v=>v.step)).size+' 步发生变化，共 '+changes.length+' 处。':'重算结果一致。')+'导入后可另行导出新轴，原文件保留。</p>'+
+   lines+(changes.length>160?'<p>仅显示前 160 处变化。</p>':''),apply,'导入重算结果',false)
+}
 function axisModal(){
- const summary=runCfg.team.map(u=>'<div>'+face(u.id)+'<span><b>'+esc(catalog[u.id].name)+'</b><small>'+esc(u.instance)+' · '+u.rank+' 魂</small></span><span><b>'+esc(coneName(u))+(u.gear?.super?' · 叠 '+u.gear.super:'')+'</b><small>'+u.pieces.filter(Boolean).length+' 件遗器 · '+Object.keys(u.bonus||{}).length+' 项额外增幅</small></span></div>').join('')
+ const summary=runCfg.team.map(u=>'<div>'+face(u.id)+'<span><b>'+esc(catalog[u.id].name)+'</b><small>'+esc(u.instance)+' · '+u.rank+' 魂</small></span><span><b>'+esc(coneName(u))+(u.gear?.cone?' · 叠 '+u.gear.super:'')+'</b><small>'+u.pieces.filter(Boolean).length+' 件遗器 · '+Object.keys(u.bonus||{}).length+' 项额外增幅</small></span></div>').join('')
  modal('行动轴 · JSON','<div class="axisTop"><b>'+esc(axisStageName(runCfg))+'</b><small>Seed '+esc(runCfg.seed)+' · '+sim.rows.length+' 步 · '+(sim.orders?.applied.length||0)+' 条手动指令</small></div>'+
    '<div class="axisSquad">'+summary+'</div><p>导出包含角色实例、开局设置与操作。关卡按名称匹配，角色脚本和装备效果由本地加载。</p>'+
    '<div class="preset">'+btn('axisSave','导出已结算的行动轴',icon('Download')+'导出行动轴','primary')+'<label class="secondary">'+icon('Upload')+'导入 JSON<input type="file" id="axisFile" accept=".json,application/json" hidden></label></div>'+
    checkbox('axisStore','导入时将新实例另存到实例仓库',false)+
+   checkbox('axisCompare','按原操作重算并对比差异',false)+
+   '<p class="muted">默认逐步校验。改过脚本时可勾选重算，操作或时机对不上会在该步停下。</p>'+
    '<details class="axisHint"><summary>只写阵容和关卡也能开战</summary><p>完整行动轴会逐步复核。下面的简写会按默认配装开始新模拟，角色可以写名称或编号。用 instance 指定已有实例名。</p><pre>'+esc(JSON.stringify({stage:'三目标训练',seed:'97',team:['艾莲',{id:'1515',rank:2},'藿藿']},null,2))+'</pre></details>'+
    btn('axisDebug','保存完整结算数据','导出逐段调试记录','link'))
 }
@@ -344,28 +397,66 @@ function fileModal(){
  modal('模拟配置','<p>配置包括编队、初始资源、敌人、随机参数和 Seed。自编角色脚本需单独保存和加载。</p><div class="preset">'+btn('save','导出配置',icon('Download')+'导出配置','secondary')+'<label class="secondary">'+icon('Upload')+'加载配置<input type="file" id="configFile" accept=".json" hidden></label></div>')
 }
 const modules={'autoplay.js':'自动战斗','planner.js':'成绩推演','orders.js':'行动选择','Enemies/503501202.js':'敌人 · 圣婴','rules.js':'角色与奇缘规则','Enemies/5034010.js':'敌人 · 亚婆离','Enemies/knights.js':'敌人 · 骑士','season.js':'当期关卡','relics.js':'遗器生成','Enemies/801503006.js':'敌人 · 归寂','stages.js':'关卡数据','encounters.js':'关卡效果','engine.js':'行动与伤害','elation.js':'欢愉命途','equipment.js':'光锥与遗器','instances.js':'实例与换装'}
+// An SRE file is compiler input. Keep it separate from the optional trusted
+// JavaScript extension list, including when a project shadows a builtin id.
+let sourceRole,sourceSearch=''
+function roleDocument(r){
+ const project=srLibrary.find(p=>p.ids.includes(r.id))
+ const file=project?r.sourceFile:DATA.nativeRoles?.[r.id]
+ const value=(project?.files??DATA.srNative)?.[file]
+ if(typeof value==='string')return {file,value,project}
+}
 function codePage(shared){
  const scroll=$('.scriptList')?.scrollTop||0
- const r=catalog[chosenFile.split('.')[0]]
- $('#main').innerHTML='<aside class="panel scriptList"><div class="sectionTitle">'+icon('Braces')+'角色脚本</div><div class="commonRules">'+Object.entries(modules).map(([file,label])=>btn('shared:'+file,label,label,'secondary '+(shared===file?'active':''))).join('')+'</div>'+Object.keys(sources).map((k,i)=>{
-   const r=Object.values(catalog).find(r=>r.id===k.split('.')[0])||Object.values(catalog).find(r=>sources[k].includes("id:'"+r.id+"'"))
-   return btn('source:'+i,k,face(r?.id||k)+'<span>'+esc(r?.name||k)+'<small>'+esc(k)+'</small></span>','source '+(!shared&&k===chosenFile?'active':''))
- }).join('')+'<div class="preset">'+btn('example','新建示例',icon('Plus')+'新建示例','secondary')+'<label class="secondary">'+icon('Upload')+'导入 JS<input type="file" id="roleFile" accept=".js,.txt" hidden></label></div><p>每个脚本注册一个角色。可直接编辑和试算，建议将修改下载留存。刷新页面会恢复内置版本。</p><p>仅运行你信任的代码。脚本在本地 Web Worker 中执行。</p></aside><section class="panel editor"><div class="sectionTitle">'+icon('FileCode2')+'<span id="fileName">'+esc(chosenFile)+'</span><div class="end">'+btn('api','接口说明',icon('BookOpen')+'接口说明','link')+btn('savecode','下载脚本',icon('Download')+'下载','link')+btn('apply','加载脚本',icon('Play')+'加载脚本','primary')+'</div></div><textarea spellcheck="false" id="src" aria-label="角色脚本源码"></textarea><div class="codefoot" id="errors">角色自行定义触发、公式和行动。新角色会进入仓库，保存实例后可在战斗模拟中导入。</div></section>'
- $('.scriptList .sectionTitle').insertAdjacentHTML('afterend',btn('srIDE','打开独立 IDE',icon('FileCode2')+'星轨工坊 · IDE ↗','secondary srEntry'))
+ const team=cfg.team.map(u=>u.id)
+ const slot=id=>team.includes(id)?team.indexOf(id):team.length
+ const docs=Object.values(catalog).filter(r=>roleDocument(r)).sort((x,y)=>slot(x.id)-slot(y.id))
+ if(sourceRole!==null&&!docs.some(r=>r.id===sourceRole))sourceRole=docs[0]?.id
+ const r=catalog[sourceRole],doc=!shared&&r&&roleDocument(r)
+ const title=shared||doc?.file||chosenFile
+ const button=doc?btn('srEdit:'+r.id,'在工坊编辑 '+r.name,icon('FileCode2')+'在工坊编辑','primary'):
+   !shared?btn('apply','加载脚本',icon('Play')+'加载脚本','primary'):''
+ const sourceRows=docs.map(x=>{
+   const {file,project}=roleDocument(x)
+   const hint=project?'本地':team.includes(x.id)?'出战':''
+   return btn('roleSource:'+x.id,x.name+' · '+x.path+' · '+file,face(x.id)+'<span>'+esc(x.name)+'<small>'+esc(x.path)+' · '+esc(file)+'</small></span>'+(hint?'<i>'+hint+'</i>':''),'source srRoleSource'+(doc&&x.id===r.id?' active':''))
+ }).join('')
+ $('#main').innerHTML='<aside class="panel scriptList"><div class="sectionTitle">'+icon('Braces')+'角色脚本<small class="count">'+docs.length+'</small></div>'+
+   '<div class="sourceTools"><input type="search" id="sourceSearch" aria-label="查找角色脚本" placeholder="角色、命途或编号" value="'+esc(sourceSearch)+'">'+
+   btn('srIDE','打开星轨工坊',icon('Orbit',16),'icon')+'</div>'+
+   '<details class="sourceRules"'+(shared?' open':'')+'><summary>公共规则</summary><div class="commonRules">'+Object.entries(modules).map(([file,label])=>btn('shared:'+file,label,label,'secondary '+(shared===file?'active':''))).join('')+'</div></details>'+
+   '<details class="sourceRules"'+(!shared&&!doc?' open':'')+'><summary>JavaScript 扩展</summary>'+
+   Object.keys(sources).map((k,i)=>{
+     const ext=Object.values(catalog).find(r=>r.id===k.split('.')[0])||Object.values(catalog).find(r=>sources[k].includes("id:'"+r.id+"'"))
+     return btn('source:'+i,k,face(ext?.id||k)+'<span>'+esc(ext?.name||k)+'<small>'+esc(k)+'</small></span>','source '+(!shared&&!doc&&k===chosenFile?'active':''))
+   }).join('')+'<div class="preset">'+btn('example','新建 JS 示例',icon('Plus')+'新建示例','secondary')+'<label class="secondary">'+icon('Upload')+'导入 JS<input type="file" id="roleFile" accept=".js,.txt" hidden></label></div><p>只加载你信任的 JS。脚本在本地 Worker 执行，刷新后清除。</p></details>'+
+   sourceRows+'<p id="noSources" hidden>没有符合条件的脚本</p></aside>'+
+   '<section class="panel editor"><div class="sectionTitle">'+icon('FileCode2')+'<span id="fileName">'+esc(title)+'</span><div class="end">'+
+   (!shared&&!doc?btn('api','JS 接口说明',icon('BookOpen')+'接口说明','link'):'')+btn('savecode','下载脚本',icon('Download')+'下载','link')+button+'</div></div>'+
+   '<textarea spellcheck="false" id="src" aria-label="角色脚本源码"></textarea><div class="codefoot" id="errors"></div></section>'
+ const input=$('#sourceSearch')
+ input.oninput=()=>{
+   sourceSearch=input.value
+   const q=sourceSearch.trim().toLowerCase()
+   let shown=0
+   for(const row of $$('.srRoleSource')){
+     row.hidden=!row.title.toLowerCase().includes(q)
+     if(!row.hidden)shown++
+   }
+   $('#noSources').hidden=!!shown
+ }
+ input.oninput()
  $('.scriptList').scrollTop=scroll
  const src=$('#src')
- if(shared){
-   $('#fileName').textContent=shared
-   src.value=DATA.engine.slice(...DATA.sections[shared]);src.readOnly=true
-   $('[data-do="apply"]').remove()
-   $('#errors').textContent='公共规则 · '+modules[shared]+'　只读，可下载源文件。选择左侧角色可编辑和试算。'
- }else{
-   src.value=sources[chosenFile]||DATA.example
-   if(r)$('#errors').textContent=r.name+'　·　0–'+(r.maxRank??r.rank)+' 魂　'+(r.coverage||'')
- }
+ src.readOnly=!!(shared||doc)
+ src.value=shared?DATA.engine.slice(...DATA.sections[shared]):doc?.value??sources[chosenFile]??DATA.example
+ $('#errors').textContent=shared?'公共规则 · '+modules[shared]+'　只读，可下载源文件。':
+   doc?r.name+' · '+(doc.project?'本地项目':'内置角色')+'　'+(r.coverage||'保存到工坊的项目会在这里同步更新。'):
+   '新建 JS 扩展请使用独立编号。编辑内置角色请在星轨工坊保存。'
  if(innerWidth<860&&shared)src.scrollIntoView({block:'center'})
 }
 function applyCode(){
+ if($('#src').readOnly||sourceRole)return
  const updated={...sources,[chosenFile]:$('#src').value}
  exec('catalog',{},updated,({list})=>{
    const previous=Object.keys(catalog)
@@ -396,11 +487,13 @@ function applyCode(){
  })
 }
 function refreshTimeline(){
+ $$('.legend [data-do^="actor:"]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.do==='actor:'+actor))
  $('.timeline').outerHTML=timeline()
  const first=sim.rows.findIndex(matches)
- if(first<0){sel=-1;$('.detail').outerHTML=detail()}else if(!sim.rows[sel]||!matches(sim.rows[sel]))select(first)
+ if(first<0){sel=-1;railPosition();$('.detail').outerHTML=detail()}else if(!sim.rows[sel]||!matches(sim.rows[sel]))select(first)
 }
 function setNewCode(fn,content){
+ sourceRole=null
  chosenFile=fn
  if(Object.hasOwn(sources,fn)&&sources[fn]!==content&&fn==='回响.js')chosenFile='新角色.js'
  codePage();$('#src').value=content
@@ -427,7 +520,7 @@ document.addEventListener('click',e=>{
  case 'close':dlog.close();break
  case 'globalOptions':globalOptions();break
  case 'global':{
-   const on=!globalEnabled(cfg,arg)
+   const on=!globalEnabled(cfg,arg,catalog)
    ;(cfg.globalSkills??={})[arg]=on
    changed()
    if(page==='sim'){$('.globalRow').outerHTML=globalRow();run()}
@@ -476,6 +569,7 @@ document.addEventListener('click',e=>{
  case 'reset':modal('还原默认配置','<p>恢复默认四人编队、初始资源、训练目标和种子，保留已加载的角色脚本。</p>',()=>{cfg=fresh();title()},'还原');break
  case 'file':fileModal();break
  case 'save':download('开局配置.json',JSON.stringify(cfg,null,2));break
+ case 'goldInfo':showTeamGold();break
  case 'team':teamModal();break
  case 'actor':actor=actor===arg?'全部':arg;filter='全部';refreshTimeline();break
  case 'jumpLast':{
@@ -489,7 +583,7 @@ document.addEventListener('click',e=>{
   while(sim.rows[j]&&!matches(sim.rows[j]))j+=step
   if(sim.rows[j]){let opened=$('.detail').classList.contains('open');select(j,true);if(opened){$('.detail').classList.add('open');replaceDetail()}}
   break}
- case 'jumpEffects':$('.effectList')?.scrollIntoView({block:'start'});break
+ case 'jumpEffects':$('.effectList:not(.spritePanel .effectList)')?.scrollIntoView({block:'start'});break
  case 'expandEffects':{
    const cards=[...t.closest('.effectList').querySelectorAll('details.effectCard')],open=cards.some(f=>!f.open)
    for(const card of cards)card.open=open
@@ -511,7 +605,8 @@ document.addEventListener('click',e=>{
  }
  case 'axisDebug':download('调试记录-'+runCfg.seed+'.json',JSON.stringify({config:runCfg,...sim},null,2));break
  case 'shared':codePage(arg);break
- case 'source':chosenFile=Object.keys(sources)[i];codePage();if(innerWidth<860)$('#src').scrollIntoView({block:'center'});break
+ case 'roleSource':sourceRole=arg;codePage();if(innerWidth<860)$('#src').scrollIntoView({block:'center'});break
+ case 'source':sourceRole=null;chosenFile=Object.keys(sources)[i];codePage();if(innerWidth<860)$('#src').scrollIntoView({block:'center'});break
  case 'example':setNewCode('回响.js',DATA.example);break
  case 'savecode':download($('#fileName').textContent,$('#src').value);break
  case 'apply':applyCode();break
@@ -541,7 +636,7 @@ document.addEventListener('change',async e=>{
      const r=catalog[v.id],nums=o=>o&&Object.values(o).every(Number.isFinite)
      if(typeof v.instance!=='string'||!v.instance.trim()||typeof v.tech!=='boolean'||!Number.isInteger(v.rank)||v.rank<0||v.rank>(r.maxRank??r.rank)||!nums(v.stats)||!nums(v.traces)||!(v.stats.spd>0&&v.stats.hp>0)||!v.state||!Number.isFinite(v.energy)||!Number.isFinite(v.hp)||v.hp<=0||v.hp>100||!v.gear||!Object.keys(r.fields).every(k=>Number.isFinite(v.state[k]))||!Object.entries(r.traces||{}).every(([k,m])=>Number.isInteger(v.traces[k])&&v.traces[k]>=1&&v.traces[k]<=m))throw Error('角色实例格式错误')
      const g=v.gear
-     if(r.gear&&(cones[g.cone]?.path!==r.path||!Number.isInteger(g.super)||!cones[g.cone].params[g.super-1]||
+     if(r.gear&&(!validCone(r,g)||
         !['outer','inner'].every((k,i)=>typeof g[k]==='string'&&(g[k]==='0'||Object.hasOwn(relics,g[k])&&(+g[k]>300)===!!i))))throw Error('装备数据无效')
      if(v.key&&typeof v.key!=='string')throw Error()
    }
@@ -572,14 +667,18 @@ document.addEventListener('change',async e=>{
      if(axis){
        const status=dlog.querySelector('#errors')
        const saveInstances=dlog.querySelector('[name=axisStore]')?.checked
-       status.textContent=doc.format?'正在重放校验…':'正在补全实例并试算…';t.disabled=true
-       exec('axis',{axis:doc,cfg:val},sources,({cfg:next,result})=>{
+       const compare=!!doc.format&&!!dlog.querySelector('[name=axisCompare]')?.checked
+       status.textContent=compare?'正在按原操作重算…':doc.format?'正在重放校验…':'正在补全实例并试算…';t.disabled=true
+       exec('axis',{axis:doc,cfg:val,compare},sources,({cfg:next,result,comparison})=>{
          if(!dlog.open||!t.isConnected)return
-         let note=''
-         if(saveInstances)try{note=' · 新增 '+storeAxisTeam(next.team)+' 个实例'}catch(err){status.textContent=err.message;t.value='';t.disabled=false;return}
-         priorOrders.length=0;cfg=next;runCfg=structuredClone(cfg);sim=result
-         stageDraft=null;stageDirty=dirty=false;sel=viewer=tab=0;actor=filter='全部'
-         dlog.close();render();toast((doc.format?'行动轴已导入 · '+result.rows.length+' 步核对一致':'已补全并模拟 · '+result.rows.length+' 步')+note)
+         const apply=()=>{
+           const note=saveInstances?' · 新增 '+storeAxisTeam(next.team)+' 个实例':''
+           priorOrders.length=0;cfg=next;runCfg=structuredClone(cfg);sim=result
+           stageDraft=null;stageDirty=dirty=false;sel=viewer=tab=0;actor=filter='全部'
+           dlog.close();render();toast((comparison?'已导入重算结果 · '+result.rows.length+' 步':doc.format?'行动轴已导入 · '+result.rows.length+' 步核对一致':'已补全并模拟 · '+result.rows.length+' 步')+note)
+         }
+         if(comparison)return compareAxisModal(result,comparison,apply)
+         try{apply()}catch(err){status.textContent=err.message;t.value='';t.disabled=false}
        },message=>{status.textContent=message;t.value='';t.disabled=false})
        return
      }

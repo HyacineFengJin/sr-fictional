@@ -11,7 +11,7 @@
     "maxRank": 6,
     "stats": {},
     "energy": 130,
-    "start": 65,
+    "start": 65.0,
     "traces": {
       "basic": 6,
       "skill": 10,

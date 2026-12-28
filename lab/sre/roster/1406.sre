@@ -1,0 +1,290 @@
+use Battle
+
+// 来自 Content/role-1406.json。Nanoka 4.7.55。
+role R1406 "1406" {
+  identity "1406"
+  name "赛飞儿"
+  path "虚无"
+  element "量子"
+  energy 130 start 65
+  technique "穿靴子的猫"
+  coverage "记录实际生命损失，老主顾更换时保留。按单体量子、单体真实、扩散量子、均分真实顺序结算，每次真实伤害读取当时记录。秘技记录加成与速度行迹的记录加成相加。"
+  baseStats {hp: 931.392, atk: 640.332, def: 509.355, spd: 106}
+  stats {hp: 3212.694844, atk: 2179.558848, def: 1429.975203, cr: 26.82, cd: 119.984, spd: 175.912, err: 105, be: 29.16, ehr: 35.92, effectRes: 8.208, quantumDamage: 53.2803}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "速度" spd 14
+  minor "量子属性伤害" quantumDamage 14.4
+  minor "效果命中" ehr 10
+
+  // 等级加成在此声明，其他效果见战斗规则中的 u.rank。
+  eidolon 1 "察言观色看笑脸" {}
+  eidolon 2 "焦头烂额顺手牵" {}
+  eidolon 3 "无中生有难分辨" { boost ultimate 2 boost basic 1 }
+  eidolon 4 "东窗事发一溜烟" {}
+  eidolon 5 "狡兔三窟轻如燕" { boost skill 2 boost talent 2 }
+  eidolon 6 "大盗无名天地间" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // 01 · 呀，漏网之鱼 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // 02 · 嘿，空手套白银 · 15 级
+  skillColumn "02" 0 {1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.625, 1.75, 1.875, 2, 2.1, 2.2, 2.3, 2.4, 2.5}
+  skillColumn "02" 1 {0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8125, 0.875, 0.9375, 1, 1.05, 1.1, 1.15, 1.2, 1.25}
+  skillColumn "02" 2 {0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}
+  skillColumn "02" 3 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "02" 4 {0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3}
+  skillColumn "02" 5 {1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2}
+
+  // 03 · 猫咪怪盗，敬上！ · 15 级
+  skillColumn "03" 0 {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.975, 1.05, 1.125, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5}
+  skillColumn "03" 1 {0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25}
+  skillColumn "03" 2 {0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75}
+  skillColumn "03" 3 {0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.325, 0.35, 0.375, 0.4, 0.42, 0.44, 0.46, 0.48, 0.5}
+
+  // 04 · 热情好客的多洛斯人 · 15 级
+  skillColumn "04" 0 {0.75, 0.825, 0.9, 0.975, 1.05, 1.125, 1.21875, 1.3125, 1.40625, 1.5, 1.575, 1.65, 1.725, 1.8, 1.875}
+  skillColumn "04" 1 {0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12}
+  skillColumn "04" 2 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  skillColumn "04" 3 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // 07 · 穿靴子的猫 · 1 级
+  skillColumn "07" 0 {15}
+  skillColumn "07" 1 {2}
+  skillColumn "07" 2 {1}
+  skillColumn "07" 3 {50}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["神行宝鞋", "三百侠盗", "偷天换日"]
+    data state = {record: 0, chase: 1, poem: 0}
+    data fields = {record: ["天赋记录值", 999999999999, 2], chase: ["可用追击", 1], poem: ["诡计之诗", 1]}
+    data auto = {
+      move: fn(b, u, ctx) {
+        if b.world.sp >= 3 and not effectFrom(u, "嘿，空手套白银", u) {
+          return {move: "skill", reason: "补充攻击力并削弱敌人"}
+        }
+        return {move: "basic", reason: "为队伍补充战技点"}
+      }
+    }
+
+    fn removeMark(e, u, name) {
+      e.buffs = e.buffs.filter(fn(f) { return f.name != name or f.by != u.uid })
+    }
+
+    // 诡计之诗的减防随老主顾转移。更换、退场、换波都不清空记录。
+    // @skill 04
+    fn markPatron(b, u, selected = null) {
+      let all = b.targets()
+      if not selected and all.includes(u.patron) { selected = u.patron }
+      if not selected {
+        selected = all.slice().sort(fn(a, d) { return d.base.hp - a.base.hp })[0]
+      }
+      if u.patron and u.patron != selected { removeMark(u.patron, u, "老主顾") }
+      u.patron = selected
+      if selected and not effectFrom(selected, "老主顾", u) {
+        let sign = applyDebuff(b, u, selected, "老主顾", 9999, {})
+        sign.undispellable = true
+      }
+      if u.trickVerse {
+        for e in all {
+          let down = 100 * (e == selected ? u.trickVerse[1] : u.trickVerse[2])
+          if effectFrom(e, "献予「诡计」之诗", u)?.mods.defDown != down {
+            let verse = applyDebuff(b, u, e, "献予「诡计」之诗", 9999, {defDown: down})
+            verse.undispellable = true
+          }
+        }
+      }
+    }
+
+    // @skill 04
+    fn boots(u, speed) {
+      if not traceEnabled(u, "神行宝鞋") { return 0 }
+      return speed >= 170 ? 2 : speed >= 140 ? 1 : 0
+    }
+
+    // @skill 04
+    fn recordHit(b, u, x) {
+      if x.unit.environment or x.hit.type == "真实" or x.hit.taken <= 0 { stop }
+      let main = x.enemy == u.patron
+      if not main and not traceEnabled(u, "三百侠盗") { stop }
+      let rate = main ? talentParam(u, 1) : 0.08
+      let own = x.unit == u and x.hit.attack and x.attack?.unit == u
+      if own and x.attack.cipherChase and u.rank >= 6 { rate += 0.16 }
+      let extra = 0.5 * boots(u, b.stat(u).spd)
+      if own and x.attack.cipherTech { extra += tableParam(u, "07", 1, 1) }
+      u.state.record += x.hit.taken * rate * (1 + extra) * (u.rank >= 1 ? 1.5 : 1)
+    }
+
+    // @skill 04
+    fn chase(b, u, e) {
+      if u.rank >= 1 { b.buff(u, "察言观色看笑脸", 2, {atk: 0.8 * u.white.atk}, u) }
+      for weight in [0.2, 0.1, 0.1, 0.6] {
+        if not b.targetable(e) { break }
+        b.deal(u, e, talentParam(u) * weight, {
+          label: "热情好客的多洛斯人", cipherChase: true, dmg: u.rank >= 6 ? 350 : 0, breakPower: 20 * weight
+        })
+      }
+      b.energy(u, talentParam(u, 3))
+    }
+
+    // @skill 04 07
+    hook setup(b, u) {
+      u.state.chase = talentParam(u, 2)
+      markPatron(b, u)
+      if u.tech {
+        b.enqueue(u, "秘技", "穿靴子的猫", fn() {
+          b.strike(u, "秘技", fn() {
+            for e in b.targets() {
+              b.deal(u, e, tableParam(u, "07", 1, 2), {label: "穿靴子的猫"})
+            }
+          }, {cipherTech: true})
+        }, 0)
+      }
+    }
+
+    hook onDefeat(b, u) {
+      for e in b.targets() {
+        removeMark(e, u, "老主顾")
+        removeMark(e, u, "献予「诡计」之诗")
+      }
+    }
+
+    // @skill 04
+    hook modifiers(b, u, v, p, mark) {
+      if traceEnabled(u, "偷天换日") {
+        p.vul += 40
+        mark?.("偷天换日", u)
+      }
+      if u == v and u.trickVerse {
+        p.dmg += 100 * u.trickVerse[0]
+        mark?.("献予「诡计」之诗", u)
+      }
+    }
+
+    hook share(b, u, v, p, mark) {
+      if u == v {
+        p.cr += 25 * boots(u, p.spd)
+        mark?.("神行宝鞋", u)
+      }
+    }
+
+    // @skill 04
+    hook modifyHit(b, u, x) {
+      if x.u != u { stop }
+      if x.o.cipherChase {
+        x.attack.cipherChase = true
+        if traceEnabled(u, "偷天换日") { x.s.cd += 100 }
+      }
+      if u.rank >= 2 and not x.o.additional and x.attack?.unit == u and not x.attack.enemies.has(x.e) {
+        if statusLands(b, u, x.e, 1.2, "焦头烂额顺手牵") {
+          applyDebuff(b, u, x.e, "焦头烂额顺手牵", 2, {vul: 30})
+        }
+      }
+    }
+
+    // @skill 04
+    hook on(b, u, event, x) {
+      // @receives 1415 m20
+      if event == "verse" and x.unit == u and x.code == "m20" {
+        bindEffect(x, "poem", fn() {
+          delete u.trickVerse
+          u.state.poem = 0
+          for e in b.foes { removeMark(e, u, "献予「诡计」之诗") }
+        })
+        u.trickVerse = x.values
+        u.state.poem = 1
+        x.handled = true
+        markPatron(b, u)
+      }
+      if ["enemyEnter", "enemyLeave", "kill", "phaseStart", "waveStart", "pollutionRefill"].includes(event) {
+        markPatron(b, u)
+      }
+      if event == "turnStart" and x.unit == u { u.state.chase = talentParam(u, 2) }
+      if event == "damage" {
+        if x.hit.attack and x.enemy == u.patron { x.attack.cipherPatron = x.enemy }
+        recordHit(b, u, x)
+      }
+      if event == "attackEnd" and x.cipherPatron and not x.unit.environment {
+        let e = x.cipherPatron
+        if u.rank >= 4 and b.targetable(e) {
+          b.deal(u, e, 0.5, {label: "东窗事发一溜烟", additional: true})
+        }
+        if x.unit != u and u.state.chase > 0 and u.patron {
+          u.state.chase -= 1
+          followUp(b, u, "热情好客的多洛斯人", u.patron, chase)
+        }
+      }
+    }
+
+    basic "呀，漏网之鱼" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), u.param("basic", "01"), {label: "呀，漏网之鱼", breakPower: 10})
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "嘿，空手套白银" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        let p = skillValues(u, "skill", "02")
+        let main = b.main()
+        markPatron(b, u, main)
+        b.buff(u, "嘿，空手套白银", p[3], {atk: u.white.atk * p[4]}, u)
+        b.strike(u, "战技", fn() {
+          let group = [main, ...b.targets().filter(fn(e) { return Math.abs(e.slot - main.slot) == 1 })]
+          for e in group {
+            if statusLands(b, u, e, p[5], "虚弱") {
+              applyDebuff(b, u, e, "虚弱", p[3], {fatigue: 100 * p[2]})
+            }
+          }
+          for weight in [0.1, 0.1, 0.1, 0.1, 0.1, 0.5] {
+            for e in group {
+              if b.targetable(e) {
+                b.deal(u, e, (e == main ? p[0] : p[1]) * weight, {
+                  label: "嘿，空手套白银", breakPower: (e == main ? 20 : 10) * weight
+                })
+              }
+            }
+          }
+        })
+        b.energy(u, 30)
+      }
+    }
+
+    // 扩散范围按施放时的站位固定，死亡目标不参与尾段均分。
+    ultimate "猫咪怪盗，敬上！" {
+      run: fn(b, u) {
+        let p = skillValues(u, "ultimate", "03")
+        let main = b.main()
+        markPatron(b, u, main)
+        b.strike(u, "终结技", fn() {
+          let group = aroundTarget(b.targets(), main)
+          b.deal(u, main, p[0], {label: "猫咪怪盗，敬上！", breakPower: 10})
+          if b.targetable(main) {
+            b.deal(u, main, p[1], {label: "记录结算 · 单体", type: "真实", base: u.state.record, additional: true, crit: false})
+          }
+          for e in group {
+            if b.targetable(e) { b.deal(u, e, p[3], {label: "猫咪怪盗，敬上！ · 扩散", breakPower: 20}) }
+          }
+          let living = group.filter(fn(e) { return b.targetable(e) })
+          let amount = u.state.record
+          for e in living {
+            b.deal(u, e, p[2] / living.length, {label: "记录结算 · 均分", type: "真实", base: amount, additional: true, crit: false})
+          }
+        })
+        u.state.record *= u.rank >= 6 ? 0.2 : 0
+        b.energy(u, 5)
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+/* Shared materials. The artwork lives in the application bundle so standalone
+   projects and the split site use the same paths even on file://. */
+:root{
+ --night:#0c1020;--starlight:#f7dc9d;--ice:#a6e4ff;--milk:#f8f5ed;
+ --rim:#aec4ff35;--hair:#c1ceff1d;--shine:linear-gradient(108deg,#fffdf4,#e9e7e4 80%,#f6f5f0);
+ --spark-shape:polygon(50% 0,61% 37%,100% 50%,61% 61%,50% 100%,38% 61%,0 50%,38% 37%);
+ --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='427' height='211' viewBox='0 0 427 211'%3E%3Cg fill='%23e9f6ff'%3E%3Cpath d='M299 40l.7 3.2 3.3.8-3.3.8L299 48l-.7-3.2-3.3-.8 3.3-.8zM77 160l.7 2.1 2.3.9-2.3.7L77 166l-.7-2.3-2.3-.7 2.3-.9z'/%3E%3Ccircle cx='41' cy='59' r='1'/%3E%3Ccircle cx='126' cy='100' r='.75'/%3E%3Ccircle cx='226' cy='166' r='.85'/%3E%3Ccircle cx='23' cy='23' r='.55'/%3E%3Ccircle cx='201' cy='195' r='.65'/%3E%3Ccircle cx='395' cy='121' r='.7'/%3E%3Ccircle cx='402' cy='180' r='.7'/%3E%3Cpath opacity='.6' stroke='%23c4cbff' stroke-linecap='round' d='M9 128h.6m71-61h.1m133-38h.7m33 68h.5m119-24h.2m-18 49h.3m-40-17h.5m-132-50h.1m41 10h.8m-30 21h.2m-67-45h.6m-47-6h.4m32 158h.5m182-27h.5m-9-12h.2m66 38h.2m48-145h.4M173 158h.4m-21-17h.5m-91-15h.4M383 17h.1'/%3E%3C/g%3E%3C/svg%3E");
+ --atlas-orb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 280'%3E%3Cg fill='none' stroke='%23ede4ba' stroke-width='.8'%3E%3Ccircle cx='140' cy='140' r='109'/%3E%3Ccircle cx='140' cy='140' r='105' stroke-dasharray='2 7.16' stroke-width='5'/%3E%3Ccircle cx='140' cy='140' r='92'/%3E%3Ccircle cx='140' cy='140' r='68' stroke-dasharray='75 9.4 10 12.4'/%3E%3Cpath d='M140 4v272M4 140h272M140 22 258 140 140 258 22 140zM48 48l184 184M48 232 232 48M140 36l22 82 82 22-82 22-22 82-22-82-82-22 82-22Z'/%3E%3Cpath d='M140 10l6 20-6 14-6-14zM140 270l-6-20 6-14 6 14zM10 140l20 6 14-6-14-6zM270 140l-20 6-14-6 14-6z' fill='%23fce5a8'/%3E%3Cellipse cx='140' cy='140' rx='154' ry='44' transform='rotate(-28 140 140)'/%3E%3Cg fill='%23ffe7c1'%3E%3Ccircle cx='75' cy='75' r='3'/%3E%3Ccircle cx='205' cy='205' r='3'/%3E%3Ccircle cx='74' cy='223' r='3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+ --track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='534' height='190' viewBox='0 0 534 190' fill='none'%3E%3Cg stroke='%23e7d3a6'%3E%3Cpath opacity='.35' d='M-56 180Q141 141 238 81T557-22M-56 186Q141 147 238 87T557-16'/%3E%3Cpath d='M-74 153Q110 165 246 105T549-34M-38 221Q116 140 213 116T540 23' stroke-width='1.1'/%3E%3Cpath opacity='.7' d='M-38 214Q116 133 213 109T540 16' stroke-dasharray='3 6'/%3E%3Cpath d='m120 144 4-7 7 4-4 7zM337 64l6-9 9 6-6 9zM283 100l3-6 6 3-3 6z' fill='%23ffeabe'/%3E%3C/g%3E%3C/svg%3E");
+}
+#head,#studioHead{
+ background:radial-gradient(ellipse 25% 150% at 3% -25%,#6b6eaa38,transparent),radial-gradient(ellipse 27% 280% at 82% -190%,#3243726b,transparent),linear-gradient(113deg,#15192c 1%,#191d33 50%,#101326);
+ color:var(--milk);border-bottom:1px solid #a9c6f635;box-shadow:0 3px 18px #04061544
+}
+#head:after{background:linear-gradient(90deg,transparent 4%,#daaef63d 15%,transparent 45%,#badcff3b 83%,transparent)}
+#head .brand,#studioHead .studioBrand{color:var(--milk);font-weight:760;text-shadow:0 2px 5px #06071575}
+#head .brand>svg,#studioHead .studioBrand>svg{color:#ad9bff;filter:drop-shadow(0 0 8px #906fff40)}
+#head .nav,#studioHead .studioNav{color:#c1c6dc;font-weight:550;transition:color .16s,background-color .16s}
+#studioHead .studioNav:hover,#head .nav:hover{color:white}
+#studioHead .studioNav[aria-current],#head .nav.active{
+ color:var(--starlight);font-weight:650;background:linear-gradient(0deg,#ffca741a,transparent 74%);text-shadow:0 1px 7px #ffc86f25
+}
+#studioHead .studioNav[aria-current]:after,#head .nav.active:after{
+ inset:auto 0 -1px;height:2px;box-shadow:none;background:linear-gradient(90deg,transparent,#ffe2a2 22% 78%,transparent)
+}
+#head .nav.active:before,#studioHead .studioNav[aria-current]:before{
+ content:"";position:absolute;bottom:-6px;left:calc(50% - 7px);width:14px;height:14px;z-index:1;transform:none;clip-path:var(--spark-shape);background:#fff2bf
+}
+#head .toptools .seed{background:#0a0e1ca6;border-color:#a7b9ef47;box-shadow:inset 0 1px 5px #04061775}
+#head .seed:focus-within{border-color:var(--starlight)}
+#head #run,#studioHead .primary,.studio:not(.lobby) .modalfoot .primary,.studio .atlasActions .primary,.cover .primary{
+ color:#212236;background:var(--shine);border-radius:24px;border:1px solid #fffbe9;box-shadow:inset 0 0 0 2px #efede8,inset 0 0 0 3px #3d426268,0 3px 12px #0303196b;font-weight:720
+}
+#head #run.changed{background:linear-gradient(115deg,#fff1c2,#f8d48d);border-color:#ffdf98;box-shadow:inset 0 0 0 2px #ffedc6,inset 0 0 0 3px #8b613e73,0 0 12px #e4b57640}
+#head #run:hover,#studioHead .primary:hover,.studio .modalfoot .primary:hover,.studio .atlasActions .primary:hover,.cover .primary:hover{background:#fff8df;box-shadow:inset 0 0 0 2px #fff8df,inset 0 0 0 3px #9a70479e,0 0 14px #fde3a22b}
+body #dialog,body #packDialog{
+ background:radial-gradient(ellipse 55% 32% at 7% 0,#464e7c55,transparent),linear-gradient(127deg,#202741,#15192b 59%);
+ border:1px solid #a3b3dc68;border-radius:5px 19px 5px 5px;box-shadow:0 18px 100px #000819c9,inset 0 1px #fdf5ff14
+}
+#dialog::backdrop,#packDialog::backdrop{background:#040716b0;backdrop-filter:blur(6px)}
+#dialog .modalhead,#packDialog .pkgHead{
+ background:linear-gradient(97deg,#24294466,#1c2138f0),var(--track) right -110px center/450px auto no-repeat;
+ color:#fff8e9;border-color:var(--rim);letter-spacing:.035em
+}
+#dialog .modalhead:before,#packDialog .pkgHead:before{content:'';width:15px;height:18px;flex:none;clip-path:var(--spark-shape);background:var(--starlight)}
+#dialog .modalfoot,#packDialog .pkgFoot{background:#08102454;border-color:var(--rim)}
+body select option,body select optgroup{background-color:#1d2339;color:#ecf0ff}
+body :is(button,input,select,a,summary,textarea):focus-visible{outline:2px solid #bfe4ff;outline-offset:-2px}
+@media(min-width:1060px){
+ #studioHead .studioNav{padding-inline:6px}
+ #studioHead .studioNav[aria-current]:after,#head .nav.active:after{filter:drop-shadow(0 0 5px #ffdb7b7d)}
+ #head .nav.active:before,#studioHead .studioNav[aria-current]:before{width:19px;height:17px;left:calc(50% - 9.5px);bottom:-8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

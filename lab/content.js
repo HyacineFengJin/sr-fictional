@@ -1,5 +1,6 @@
 // Keep data ownership separate from hand-authored mechanics. No dynamic script execution here.
 const importedRules={}, importedProfiles={}, importedFoes=[], importedStages=[]
+const relicPanels={}
 function insertUnique(table,id,item){
  if(!/^\d+$/.test(id)||Object.hasOwn(table,id))throw Error('重复或非法编号 '+id)
  table[id]=item
@@ -11,6 +12,13 @@ for(const p of additions){
    importedRules[key]=item.desc
  }
  if(p.cone)insertUnique(cones,p.id,p.cone)
+ if(p.relic){
+   const {name,pieces,help,panel}=p.relic
+   insertUnique(relics,p.id,name)
+   insertUnique(relicHelp,p.id,help)
+   for(const [k,n] of Object.entries(pieces))insertUnique(pieceNames,k,n)
+   relicPanels[p.id]=panel
+ }
  if(p.binding){
    insertUnique(enemyScripts,p.id,p.binding)
  }

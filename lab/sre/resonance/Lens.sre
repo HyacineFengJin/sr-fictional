@@ -1,0 +1,30 @@
+use Prism
+
+role Lens "demo-lens" {
+  name "棱镜师"
+  path "折光"
+  element "量子"
+  energy 100 start 0
+  stats {hp: 3700, atk: 3000, def: 900, spd: 160, cr: 50, cd: 100}
+  battle {
+    data state = {followUps: 0, ultCasts: 0}
+    data fields = {followUps: ["追加攻击次数", 100], ultCasts: ["施放终结技次数", 100]}
+
+    basic "聚光" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          b.deal(u, b.main(), 1, {label: "聚光", breakPower: 15, ignoreWeakness: true})
+        })
+        b.energy(u, 20)
+        b.sp(1, u)
+      }
+    }
+
+    hook on(b, u, event, x) {
+      if x.unit != u { stop }
+      if event == "attackEnd" and x.tag == "追加攻击" { u.state.followUps += 1 }
+      if event == "ultimate" { u.state.ultCasts += 1 }
+    }
+  }
+}

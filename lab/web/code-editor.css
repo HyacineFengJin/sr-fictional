@@ -1,0 +1,102 @@
+/* CodeMirror 6. Tooltips mount on the document so they can cross panel boundaries. */
+.srPad.srCodeHost{
+  --sr-mono:"JetBrains Mono","SFMono-Regular","Cascadia Code","DejaVu Sans Mono",Consolas,"Noto Sans Mono CJK SC","Noto Sans CJK SC",monospace;
+  --sr-font:14px;--sr-leading:24px;isolation:isolate;min-height:0;min-width:0;
+  background:var(--editor-bg,#10111a);container:codepad / inline-size
+}
+.srCodeHost #src[hidden]{display:none!important}
+.srCodeHost .srCode.cm-editor{min-width:0;min-height:0;flex:1;height:100%;color:#e4e4f3;outline:none;letter-spacing:0;overflow:hidden;background:transparent;text-align:left}
+.srCodeHost .cm-editor .cm-scroller{min-height:0;overflow:auto;font:var(--sr-font)/var(--sr-leading) var(--sr-mono);font-variant-ligatures:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3c4057 transparent}
+.srCodeHost .srCode .cm-line{padding-inline:14px 28px}
+.srCodeHost .srCode .cm-content{padding:14px 0 55px;caret-color:#f3ecff}
+.srCodeHost .srCode .cm-cursor,.srCodeHost .srCode .cm-dropCursor{border-left:2px solid #e0d5ff}
+.srCodeHost .cm-editor .cm-gutters{border-right:1px solid #9195bd1c;color:#727997;background:var(--editor-bg,#10111a);font-size:12px}
+.srCodeHost .srCode .cm-lineNumbers .cm-gutterElement{min-width:35px;padding:0 2px 0 8px}
+.srCodeHost .cm-editor .cm-foldGutter .cm-gutterElement{display:grid;place-items:center;min-width:18px;padding:0}
+.srFoldArrow{display:grid;place-items:center;font:18px/16px system-ui;color:#c4baf0;width:16px;height:18px;cursor:pointer;opacity:.95;user-select:none}
+.srFoldArrow.open{transform:rotate(90deg);opacity:.36}
+.srCodeHost .cm-gutters:hover .srFoldArrow{opacity:1}
+.srCodeHost .srCode .cm-foldPlaceholder{color:#d8caff;background:#b29bf222;border:1px solid #ab96ff4f;border-radius:4px;padding:0 6px;margin:0 3px;cursor:pointer}
+.srCodeHost .srCode .cm-activeLine,.srCodeHost .srCode .cm-activeLineGutter{background-color:rgba(162,146,223,.083)}
+.srCodeHost .srCode .cm-activeLineGutter{color:#d6caff}
+.srCodeHost .srCode .cm-selectionBackground,.srCodeHost .srCode.cm-focused .cm-selectionBackground,.srCodeHost .srCode .cm-content ::selection{background-color:#57488d8c}
+.srCodeHost .srCode .cm-selectionMatch{background-color:#b8a5ff24;border-radius:2px;outline:1px solid #cabdf338}
+.srCodeHost .srCode .cm-matchingBracket{color:#fff;background:#b6a2e327;outline:1px solid #beabe379;border-radius:2px}
+.srCodeHost .srCode .cm-nonmatchingBracket{color:#ff8988;background:#ff91912b}
+.srCodeHost .srCode .cm-searchMatch{background:#d4963c47;outline:1px solid #d69b625c;border-radius:2px}
+.srCodeHost .srCode .cm-searchMatch-selected{background:#ddaa4666;outline-color:#f8c583}
+.srCodeHost .srCode .cm-snippetField{background:#bda9ff21;box-shadow:0 0 0 1px #aa99ef62;border-radius:3px}
+.srCodeHost .srCode .cm-lintRange-error{text-decoration:underline wavy #ff8f97 1px;text-underline-offset:3px;background:#ff7a8b19;border-radius:2px}
+.srCodeHost .srCode .cm-lintPoint-error:after{border-bottom-color:#ff8f97}
+.srCodeComment{color:#8994aa}
+.srCodeKeyword{color:#c7adff}
+.srCodeString{color:#a2dbc1}
+.srCodeNumber,.srCodeBool{color:#f4c37e}
+.srCodeVariable{color:#e4e4f1}
+.srCodeRef,.srCodeField{color:#9fd0ee}
+.srCodeFunction{color:#8ddbde}
+.srCodeType{color:#ded2ff;font-weight:600}
+.srCodeOperator{color:#abaec5}
+.srCodeBrace{color:#cbc6e6}
+.studio .cm-tooltip{z-index:18;background:#20212f;color:#e2e3f3;border:1px solid #464860;border-radius:7px;box-shadow:0 9px 26px #06071266;font:13px/1.6 system-ui,sans-serif;letter-spacing:0}
+.studio .cm-tooltip.cm-tooltip-hover{max-width:min(410px,92vw)}
+.studio .cm-tooltip .cm-tooltip-section:not(:first-child){border-color:#43445b}
+.studio .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:min(265px,40dvh);min-width:min(298px,85vw);max-width:min(410px,90vw);padding:4px;font:13px/1.5 system-ui,sans-serif;scrollbar-width:thin}
+.studio .cm-tooltip.cm-tooltip-autocomplete>ul>li{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;border-radius:4px;color:#dedff0}
+.studio .cm-tooltip.cm-tooltip-autocomplete>ul>li:hover{background:#e1dcff0e}
+.studio .cm-tooltip.cm-tooltip-autocomplete>ul>li[aria-selected]{background:#423761;color:#faf9ff}
+.studio .cm-tooltip .cm-completionLabel{font-weight:570;flex:none}
+.studio .cm-tooltip .cm-completionDetail{font-size:11px;font-style:normal;color:#a6aec9;margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.studio .cm-tooltip li[aria-selected] .cm-completionDetail{color:#d1c8ea}
+.studio .cm-tooltip .cm-completionIcon{display:grid;place-items:center;opacity:1;flex:none;width:18px;height:19px;line-height:18px;font:11px ui-monospace,monospace;color:#ccafff;background:#b495fc23;border-radius:4px;padding:0}
+.studio .cm-completionIcon.cm-completionIcon-function:after{content:'ƒ';font:bold 14px Georgia;color:#a3ece7}
+.studio .cm-completionIcon.cm-completionIcon-snippet:after{content:'{}';color:#eec781}
+.studio .cm-completionIcon.cm-completionIcon-event:after{content:'↯';color:#ffcd88;font-size:15px}
+.studio .cm-completionIcon.cm-completionIcon-property:after{content:'·';color:#9ed8ff;font-size:20px}
+.studio .cm-completionIcon.cm-completionIcon-keyword:after{content:'K'}
+.studio .cm-completionIcon.cm-completionIcon-variable:after{content:'v';color:#9ed8ff}
+.studio .cm-tooltip.cm-tooltip-autocomplete .cm-completionInfo{padding:0;max-width:min(370px,86vw);max-height:min(270px,40vh);overflow:auto}
+.studio .cm-tooltip .srCodeInfo{max-width:min(380px,90vw);padding:10px 13px;overflow-wrap:anywhere}
+.srCodeInfoTitle{color:#b8ebeb;font:13px/1.65 ui-monospace,monospace}
+.srCodeInfoMeta{white-space:pre-wrap;color:#adabc5;font-size:12px;margin-top:2px}
+.srCodeInfoNote{border-top:1px solid #ffffff16;margin-top:7px;padding-top:6px;white-space:pre-wrap;tab-size:2;font-size:12px}
+.srCodeGo{font-size:12px;color:#cbbaff;padding:3px 0;margin-top:4px}
+.studio .cm-tooltip.srCodeSignature{padding:6px 10px;color:#b7b8cf;max-width:min(84vw,520px);font:12px/1.6 ui-monospace,monospace}
+.srCodeSignature strong{color:#a3e4e5;margin-right:3px}
+.srCodeSignature .srCurrentParam{background:#d8c1fe1a;color:#f4d49e;border-radius:3px;font-weight:600}
+.srCodeSignature .srParamHint{margin-top:3px;white-space:normal;overflow-wrap:anywhere;color:#d4d6e5;font:12px/1.55 system-ui,sans-serif}
+.studio .cm-tooltip .cm-diagnostic{padding:7px 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.studio .cm-tooltip .cm-diagnostic-error{border-color:#ff8f97}
+.srCodeHost .srCode .cm-panels{background:#171824;color:#eff1f8;border-color:#303147}
+.srCodeHost .srCode .cm-panels-top{border-bottom-width:1px}
+.srCodeSearch{padding:8px;display:flex;flex-direction:column;gap:6px}
+.srCodeSearchRow{display:flex;align-items:center;gap:4px}
+.srCodeSearchRow[hidden]{display:none}
+.srCodeReplace{padding-left:26px}
+.srCodeSearch .srCodeQuery,.srCodeHost .cm-dialog input{height:28px;min-width:0;flex:1;color:#f0edf8;background:#10111b;border:1px solid #343648;border-radius:5px;padding:0 8px;font-size:13px}
+.srCodeSearch .srCodeQuery:focus,.srCodeHost .cm-dialog input:focus{border-color:#b19bee;outline:none}
+.srCodeSearch .srCodeQuery[aria-invalid=true]{border-color:#fb8f98}
+.srCodeSearch button{font-size:12px;color:#c0c3dc;min-width:23px;height:24px;border-radius:4px;padding:0 4px}
+.srCodeSearch button:disabled{opacity:.42;cursor:default}
+.srCodeSearch button:enabled:hover,.srCodeSearch button[aria-pressed=true]{background:#302b49;color:#dacbff}
+.srCodeSearch button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #b69ffb54}
+.srCodeSearch .flag-wholeWord{text-decoration:underline}
+.srCodeCount{min-width:36px;text-align:center;color:#a5aac6;font:11px ui-monospace,monospace}
+.srCodeSearchRow .srCodeToggle{font-size:20px}
+.srCodeToggle[aria-expanded=true]{transform:rotate(90deg)}
+.srCodeHost .cm-dialog{display:flex;gap:8px;align-items:center;font-size:13px}
+.srCodeHost .cm-dialog button{background:#353047;padding:3px 7px;border-radius:4px;color:#d5cbff}
+@container codepad (max-width:510px){
+ .srCodeHost .cm-editor .cm-scroller{font-size:13px;line-height:23px}
+ .srCodeHost .srCode .cm-line{padding-inline:9px 16px}
+ .srCodeHost .srCode .cm-lineNumbers .cm-gutterElement{min-width:28px;padding:0 1px 0 5px}
+ .srCodeHost .cm-editor .cm-foldGutter .cm-gutterElement{min-width:15px}
+ .srCodeSearchRow{gap:2px}
+ .srCodeSearch .srCodeBtn{padding:0 2px;min-width:21px}
+}
+@container codepad (max-width:330px){
+ .srCodeSearchRow{flex-wrap:wrap}
+ .srCodeSearch .srCodeQuery{min-width:90px}
+ .srCodeCount{min-width:24px}
+}
+@media(max-width:540px){.studio .cm-tooltip.cm-completionInfo{display:none}}

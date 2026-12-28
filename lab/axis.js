@@ -1,6 +1,6 @@
 // Versioned wire format. No callbacks, generated JS, localized action labels or internal guard keys.
 const axisKinds={'命途行动':'pathAction','回合开始':'turnStart','普攻':'basic','强化普攻':'enhancedBasic','战技':'skill','强化战技':'enhancedSkill','终结技':'ultimate','秘技':'technique','追击':'followUp','追加攻击':'followUp','反击':'counter','额外回合':'extraTurn','召唤物':'summon','忆灵技':'memo','敌方行动':'enemy','转阶段':'phase','轮次':'round','换波':'wave','受控':'control','退场':'defeat','环境终结技':'environmentUlt','贪欢时刻':'feast','贪饕污染':'refill','插入行动':'interrupt','阿哈时刻':'aha','欢愉技':'elation','时刻结束':'showEnd','倒计时':'countdown','连携':'link','指令':'command','助战技':'support','敌方增援':'spawn','撤离':'exit',
- '关卡机制':'stageMechanic','敌方机制':'enemyMechanic','敌方追加行动':'enemyExtraTurn','天赋':'talent','奇缘':'affinity','忆灵天赋':'memoTalent','资源':'resource','特殊行动':'special','通常回合':'turn'}
+ '关卡机制':'stageMechanic','敌方机制':'enemyMechanic','敌方追加行动':'enemyExtraTurn','天赋':'talent','奇缘':'affinity','忆灵天赋':'memoTalent','资源':'resource','特殊行动':'special','特殊攻击':'specialAttack','通常回合':'turn'}
 const axisTime=x=>Number(x.toFixed(5))
 function axisStep(r,i){
  return {step:i+1,av:axisTime(r.av),wave:r.wave,round:r.round,actor:r.uid,kind:axisKinds[r.kind]||'event',
@@ -16,7 +16,7 @@ function axisStageName(s){
  const period=/^aa(\d+)-[123]$/.exec(s.stageId)
  return period?'第 '+period[1].padStart(3,'0')+' 期 · '+s.preset:s.preset
 }
-const axisOptions=['finish','limit','rounds','quadrant','sp','spMax','shared','auto','globalSkills','ahaReserve','rates','meanCrit','augments']
+const axisOptions=['finish','limit','rounds','quadrant','sp','spMax','shared','ruleOptions','auto','globalSkills','ahaReserve','rates','meanCrit','augments']
 const axisBuildKeys=['id','instance','rank','traces','disabledTraces','pieces','gear','bonus','tech','hp','energy','state','weights']
 const axisPick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj[k]!==undefined).map(k=>[k,structuredClone(obj[k])]))
 function axisBuild(u){
@@ -89,7 +89,7 @@ function axisMember(input,roster,lookup){
    throw Error('行动轴角色实例有误 · '+r.name)
  if(kits[r.id]){
    v.gear.cone=String(v.gear.cone)
-   if(cones[v.gear.cone]?.path!==r.path||!Number.isInteger(v.gear.super)||!cones[v.gear.cone]?.params[v.gear.super-1])
+   if(!validCone(r,v.gear))
      throw Error('行动轴光锥或叠影有误 · '+r.name)
    recompute(v)
  }
@@ -112,26 +112,65 @@ function axisConfig(a,stages=builtStages(),roster=axisRoster(),lookup){
  if(typeof cfg.meanCrit!=='boolean'||input.globalSkills&&Object.values(input.globalSkills).some(t=>typeof t!=='boolean'))throw Error('行动轴设置无效')
  cfg.rates={...base.rates,...cfg.rates}
  cfg.shared={...matches[0].shared,...cfg.shared}
- cfg.sp=Math.min(cfg.sp,openingCap(cfg))
+ cfg.sp=Math.min(cfg.sp,openingCap(cfg,roster))
  validateStage(stageCopy(cfg))
  return cfg
 }
 function replayAxis(a,stages){
+ return runRecordedAxis(a,stages,false)
+}
+// An explicit comparison is for an edited script. Never fall back here
+// silently when strict import fails. A different action is a different test.
+function recalculateAxis(a,stages){
+ if(!a?.format)throw Error('重算需要包含原操作的完整行动轴')
+ return runRecordedAxis(a,stages,true)
+}
+function runRecordedAxis(a,stages,compare){
  const cfg=axisConfig(a,stages)
  if(!a.format)return {cfg,result:simulate(cfg)}
- const queue=a.steps.flatMap((s,i)=>s.commands.map(c=>({...c,row:i})))
+ // An autonomous special attack may be split out of its parent's row.
+ // Only permit that in comparison mode, without a decision or time advance.
+ const automatic=(step,prev)=>!!(compare&&step&&prev&&step.kind==='specialAttack'&&!step.commands.length&&step.move===null&&step.av===prev.av&&step.wave===prev.wave&&step.round===prev.round)
+ let skipped=0,scanned=0,insertions=0
+ const queue=a.steps.flatMap((s,i)=>{
+   if(automatic(s,a.steps[i-1]))skipped++
+   return s.commands.map(c=>({...c,row:i-skipped}))
+ })
  // Manual inputs are binding. Auto and planned inputs must remain reproducible.
  const result=simulate(cfg,false,null,({pos,type,live,rows})=>{
    const c=queue[pos]
+   while(compare&&scanned<rows.length){
+     const i=scanned++,row=rows[i]
+     if(row.kind==='特殊攻击'&&i&&automatic(axisStep(row,i),axisStep(rows[i-1],i-1)))insertions++
+   }
+   const position=rows.length-insertions
    // At a time limit an automatic hold may have no following action to attach to.
-   if(!c&&type==='ult'&&rows.length===a.steps.length)return
-   if(!c||type!==c.op||rows.length!==c.row)axisError(rows.length,'指令 '+pos+' 的时机或类型不匹配')
+   if(!c&&type==='ult'&&position===a.steps.length-skipped)return
+   if(!c||type!==c.op||position!==c.row)axisError(rows.length,'指令 '+pos+' 的时机或类型不匹配')
    if(!live.some(o=>String(o.id)===c.value))axisError(c.row,'指令 '+pos+' 的选项不可用')
    if(c.source==='manual')return c.value
  })
- function check(actual,expected,i){
-   if(!expected||!actual)axisError(i,'记录长度不匹配')
+ const changes=[]
+ function check(actual,expected,i,step=false){
+   if(!expected||!actual){
+     // With unchanged commands the killing blow can move between a skill and
+     // its immediate follow-up. Never accept a new decision, wave or AV.
+     const tail=actual||expected,last=(actual?reproduced:a).steps[tail.step-2]
+     if(compare&&step&&last&&tail&&!tail.commands.length&&tail.move===null&&tail.wave===last.wave&&tail.round===last.round&&tail.av===last.av&&
+        ['followUp','counter','memoTalent','link','talent','summon','event','showEnd','support'].includes(tail.kind)){
+       changes.push({step:i+1,field:'tail',before:expected??null,after:actual??null})
+       return
+     }
+     axisError(i,'记录长度不匹配')
+   }
    for(const k of Object.keys(actual)){
+     if(compare&&step&&k==='step')continue
+     if(compare&&step&&['av','round','rng','targets','damage','sp','joy'].includes(k)){
+       const after=actual[k],before=expected[k]
+       const same=Array.isArray(after)?after.length===before.length&&after.every((v,j)=>v===before[j]):after===before
+       if(!same)changes.push({step:i+1,field:k,before,after})
+       continue
+     }
      if(k==='commands'){
        if(actual.commands.length!==expected.commands.length)axisError(i,'选择数量不匹配')
        actual.commands.forEach((c,j)=>check(c,expected.commands[j],i))
@@ -143,8 +182,18 @@ function replayAxis(a,stages){
    }
  }
  const reproduced=exportAxis(cfg,result)
- for(let i=0;i<Math.max(a.steps.length,reproduced.steps.length);i++)check(reproduced.steps[i],a.steps[i],i)
- check(reproduced.result,a.result,Math.max(0,a.steps.length-1))
+ const next=reproduced.steps,prior=a.steps
+ for(let i=0,j=0;i<next.length||j<prior.length;){
+   const added=automatic(next[i],next[i-1]),removed=automatic(prior[j],prior[j-1])
+   if(added!==removed){
+     changes.push({step:i+1,field:'specialAttack',before:removed?prior[j++]:null,after:added?next[i++]:null})
+     continue
+   }
+   check(next[i],prior[j],i,true)
+   i++;j++
+ }
+ if(!compare)check(reproduced.result,a.result,Math.max(0,a.steps.length-1))
  if(result.orders.applied.length)cfg.orders=result.orders.applied
+ if(compare)return {cfg,result,comparison:{before:a.result,after:reproduced.result,changes}}
  return {cfg,result}
 }

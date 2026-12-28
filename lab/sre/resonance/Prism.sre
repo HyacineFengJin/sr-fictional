@@ -1,0 +1,45 @@
+// 自定义命途示例。用一次攻击的溢出削韧攒「光束」，满 10 点插入一次追加攻击。
+// 回放需要的数值放在 b.world，施放者等引用存在本场的频道里。
+library Prism {
+  battle {
+    fn addLight(b, amount) {
+      b.world.light = Math.min(20, b.world.light + amount)
+    }
+
+    system "example/prism" {
+      paths: ["折光"],
+      init: fn(b) {
+        b.world.light = 0
+        b.trackResource("light")
+        b.channel("example/prism").user = b.party.find(fn(v) { return v.role.path == "折光" })
+        // 第三个参数表示沿用直伤类装备的触发条件。伤害公式仍由作者定义。
+        b.registerDamage("折光伤害", fn(b, hit) {
+          let ratio = 1 + 0.05 * hit.o.used
+          return {base: hit.s.atk, bonus: ratio, extra: {lightUsed: hit.o.used}}
+        }, "直伤")
+      },
+      toughness: fn(b, phase, x) {
+        if phase != "after" or x.unit.role.path != "折光" { stop }
+        // 完整进入白条与第二条韧性的部分不计入光束，已击破时计本次剩余削韧。
+        addLight(b, x.remaining)
+      },
+      window: fn(b, menu) {
+        if menu or b.world.light < 10 { stop }
+        let user = b.channel("example/prism").user
+        if not b.available().includes(user) or not b.targets().length { stop }
+        let count = b.world.light
+        b.world.light = 0
+        b.enqueue(user, "追加攻击", "光斑", fn() {
+          if not b.targets().length { stop }
+          b.strike(user, "追加攻击", fn() {
+            b.deal(user, b.main(), 1, {label: "光斑", used: count, damageTag: "终结技"})
+          }, {prism: true})
+        })
+      },
+      convert: fn(b, hit) {
+        // 施放的是追加攻击，伤害标签为终结技。只转换直接命中，不转换后续击破。
+        if hit.attack?.prism and hit.direct and hit.type == "直伤" { return "折光伤害" }
+      }
+    }
+  }
+}

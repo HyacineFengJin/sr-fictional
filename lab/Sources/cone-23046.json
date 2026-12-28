@@ -1,0 +1,6 @@
+{
+  "version": "4.7.55",
+  "panel": {"cr": [0, 100]},
+  "notes": "MEquip_23046_Main 在第一波 OnEnterBattle 按队伍战技点上限判定一次，OnAfterSkillUse 按战技施放次数叠层。",
+  "references": ["https://raw.githubusercontent.com/DimbreathBot/TurnBasedGameData/252855699b4c177e7b249cfd92e57781ec455a67/Config/ConfigAbility/Equip/Equip34.json"]
+}

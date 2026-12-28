@@ -1,0 +1,135 @@
+use Battle
+
+// 来自 Content/role-1108.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+role R1108 "1108" {
+  identity "1108"
+  name "桑博"
+  path "虚无"
+  element "风"
+  energy 120 start 60
+  technique "你最闪亮"
+  coverage "风化每段独立判定，四魂仅引爆风化。普攻三段，终结技四段后上持续易伤。四魂计入击破风化与奥迹。"
+  baseStats {hp: 1023.12, atk: 617.4, def: 396.9, spd: 102}
+
+  // minor 已按属性合计。速度为固定值，百分比保留原单位。
+  minor "攻击百分比" atkPct 28
+  minor "效果命中" ehr 18
+  minor "效果抵抗" effectRes 10
+
+  // kit.ranks 只提供名称和文案。核对后在下方通过 u.rank 实现触发。
+  eidolon 1 "加码的爱" {}
+  eidolon 2 "热情会传染" {}
+  eidolon 3 "大数字！" { boost skill 2 boost basic 1 }
+  eidolon 4 "爱之深，恨之切" {}
+  eidolon 5 "超大数字！" { boost ultimate 2 boost talent 2 }
+  eidolon 6 "消费升级" {}
+
+  // kit.params[表号][等级 - 1][列号]。用 u.param(行迹槽, 表号, 列号) 读取，列号从 0 开始。
+
+  // kit.params["01"] · 角色 · 10 级
+  skillColumn "01" 0 {0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4}
+
+  // kit.params["02"] · 角色 · 15 级
+  skillColumn "02" 0 {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+  skillColumn "02" 1 {0.28, 0.308, 0.336, 0.364, 0.392, 0.42, 0.455, 0.49, 0.525, 0.56, 0.588, 0.616, 0.644, 0.672, 0.7}
+
+  // kit.params["03"] · 角色 · 15 级
+  skillColumn "03" 0 {0.96, 1.024, 1.088, 1.152, 1.216, 1.28, 1.36, 1.44, 1.52, 1.6, 1.664, 1.728, 1.792, 1.856, 1.92}
+  skillColumn "03" 1 {0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.2625, 0.275, 0.2875, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35}
+  skillColumn "03" 2 {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+  skillColumn "03" 3 {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+
+  // kit.params["04"] · 角色 · 15 级
+  skillColumn "04" 0 {0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65}
+  skillColumn "04" 1 {0.2, 0.22, 0.24, 0.26, 0.28, 0.31, 0.35, 0.4, 0.46, 0.52, 0.546, 0.572, 0.598, 0.624, 0.65}
+  skillColumn "04" 2 {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+  skillColumn "04" 3 {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
+
+  // kit.params["07"] · 角色 · 1 级
+  skillColumn "07" 0 {10}
+  skillColumn "07" 1 {1}
+  skillColumn "07" 2 {0.25}
+
+  battle {
+    data rank = 0
+    data maxRank = 6
+    data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
+    data traceNodes = ["圈套", "后手", "加料"]
+    data state = {}
+    data fields = {}
+
+    fn stacks(e) {
+      return e.buffs.reduce(fn(n, f) { return n + (f.dot and (f.allDots or f.dot.kind == "风化") ? f.dot.stacks : 0) }, 0)
+    }
+
+    fn wind(b, u, e, chance) {
+      if statusLands(b, u, e, chance, "风化") {
+        applyDot(b, u, e, "桑博 · 风化", u.param("talent", "04", 2) + (traceEnabled(u, "圈套") ? 1 : 0),
+          {kind: "风化", element: "风", multiplier: u.param("talent", "04", 1) + (u.rank >= 6 ? 0.15 : 0), maxStacks: u.param("talent", "04", 3)})
+      }
+    }
+
+    hook setup(b, u) {
+      if u.tech { for e in b.targets() { b.advance(e, -25, u) } }
+    }
+
+    hook modifyHit(b, u, c) {
+      if c.tag == "持续伤害" and hasEffectFrom(c.e, "惊喜礼盒", u) { c.p.vul = (c.p.vul or 0) + u.param("ultimate", "03", 1) * 100 }
+    }
+
+    hook on(b, u, event, x) {
+      if event == "beforeHurt" and x.unit == u and x.from and stacks(x.from) and traceEnabled(u, "加料") { x.amount *= 0.85 }
+      if event == "kill" and u.rank >= 2 and stacks(x.enemy) {
+        for e in b.targets() { wind(b, u, e, 1) }
+      }
+      if event == "damage" and x.unit == u and x.hit.attack and ["普攻", "战技", "终结技"].includes(x.hit.tag) {
+        wind(b, u, x.enemy, u.param("talent", "04", 0))
+        if u.rank >= 4 and x.hit.tag == "战技" and stacks(x.enemy) >= 5 { detonate(b, x.enemy, 0.08, "风化") }
+      }
+    }
+
+    basic "酷炫的刀花" {
+      kind: "普攻",
+      run: fn(b, u) {
+        b.strike(u, "普攻", fn() {
+          let e = b.main()
+          splitHits(b, [e], [3, 3, 4], fn(t, w) {
+            b.deal(u, t, u.param("basic", "01") * w, {label: "酷炫的刀花", breakPower: 10 * w})
+          })
+        })
+        b.energy(u, 20)
+        b.sp(1)
+      }
+    }
+
+    skill "反复横跳的爱" {
+      kind: "战技",
+      run: fn(b, u) {
+        b.pay(u)
+        b.strike(u, "战技", fn() {
+          repeat 1 + u.param("skill", "02", 0) + (u.rank >= 1 ? 1 : 0) as i {
+            let e = i == 0 ? b.main() : b.pick(b.targets())
+            if not e { break }
+            b.deal(u, e, u.param("skill", "02", 1), {label: "反复横跳的爱", breakPower: i == 0 ? 10 : 5})
+            b.energy(u, 6)
+          }
+        })
+      }
+    }
+
+    ultimate "惊喜礼盒" {
+      run: fn(b, u) {
+        b.strike(u, "终结技", fn() {
+          splitHits(b, b.targets(), [1, 1, 1, 1], fn(e, w) {
+            b.deal(u, e, u.param("ultimate", "03") * w, {label: "惊喜礼盒", breakPower: 20 * w})
+          })
+          for e in b.targets() {
+            if statusLands(b, u, e, u.param("ultimate", "03", 3), "惊喜礼盒") { applyDebuff(b, u, e, "惊喜礼盒", u.param("ultimate", "03", 2), {dotVul: u.param("ultimate", "03", 1) * 100}) }
+          }
+          if traceEnabled(u, "后手") { b.energy(u, 10) }
+        })
+        b.energy(u, 5)
+      }
+    }
+  }
+}
