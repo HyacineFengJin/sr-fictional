@@ -11,7 +11,7 @@ role R1104 "1104" {
   element "冰"
   energy 100 start 50
   technique "有情之证"
-  coverage "护盾覆盖统一护盾池，角色和在场忆灵按自身通常回合计时。普攻分 2 段，战技分 3 段。战意入场和回合开始时刷新，六魂触发立即行动。"
+  coverage "护盾与其他来源分别计值，角色和在场忆灵按自身通常回合计时。普攻分 2 段，战技分 3 段。战意入场和回合开始时刷新，六魂触发立即行动。"
   baseStats {hp: 1397.088, atk: 543.312, def: 654.885, spd: 92}
   stats {hp: 3600, atk: 1550, def: 3000, spd: 121, cr: 5, cd: 50, dmg: 22.4, ehr: 25, err: 119.4}
 
@@ -60,10 +60,7 @@ role R1104 "1104" {
       let p = b.stat(u)
       let amount = (p.def * n + flat) * (1 + (p.shieldBonus or 0) / 100)
       for v in teamTargets(b) {
-        v.shield = amount
-        let effect = b.buff(v, "永屹之壁 · 护盾", turns, {}, u)
-        effect.srShield = true
-        b.emit("shield", {unit: v, from: u, effect: effect})
+        b.grantShield(v, u, "永屹之壁 · 护盾", turns, amount)
       }
     }
 
@@ -135,9 +132,8 @@ role R1104 "1104" {
             if not u.copiedStrike { b.energy(u, 30 * ratio) }
           }
           let chance = u.param("skill", "02", 1) + (u.rank >= 1 ? 0.35 : 0)
-          if e?.hp > 0 and statusLands(b, u, e, chance, "震慑之击 · 冻结") {
-            e.frozen = true
-            e.freezeHit = {unit: u, n: u.param("skill", "02", 3)}
+          if e?.hp > 0 and statusLands(b, u, e, chance, "震慑之击 · 冻结", 0, "冻结") {
+            freezeTarget(b, u, e, u.param("skill", "02", 3))
           }
         })
       }

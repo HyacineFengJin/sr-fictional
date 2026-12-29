@@ -8,7 +8,7 @@ role R1111 "1111" {
   element "物理"
   energy 130 start 65
   technique "抢先者"
-  coverage "斗志满两层可选择强化普攻，逐段判定粉碎斗志。裂伤引爆包含击破裂伤与奥迹。强化普攻削韧为 4、3、3、10，额外段不削韧。WIP · 六魂额外引爆按直冲拳实际段数结算。"
+  coverage "斗志满两层可选择强化普攻，逐段判定粉碎斗志。裂伤引爆包含击破裂伤与奥迹。强化普攻削韧为 4、3、3、10，额外段不削韧。六魂按直冲拳及额外拳的总段数逐次引爆，每次为裂伤的 8%。"
   baseStats {hp: 917.28, atk: 582.12, def: 485.1, spd: 103}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -95,7 +95,7 @@ role R1111 "1111" {
             }
             gain(b, u, 1)
           })
-        }, 0)
+        }, -70)
       }
     }
 
@@ -112,20 +112,22 @@ role R1111 "1111" {
         b.strike(u, "强化普攻", fn() {
           let e = b.main()
           prepare(b, u, e)
-          let n = 3
+          let punches = 0
           // Skill11_Phase02 首拳先出，循环内触发的额外拳不消耗 PunchCount。
           repeat 3 as i {
             let bonus = traceEnabled(u, "粉碎斗志") and b.random("粉碎斗志") < 0.5
+            punches += 1
             if i == 0 { b.deal(u, e, u.param("basic", "08"), {label: "直冲拳", breakPower: 4}) }
             if bonus {
-              n += 1
+              punches += 1
               b.deal(u, e, u.param("basic", "08"), {label: "粉碎斗志"})
             }
             if i > 0 { b.deal(u, e, u.param("basic", "08"), {label: "直冲拳", breakPower: 3}) }
           }
           b.deal(u, e, u.param("basic", "08", 1), {label: "碎天拳", breakPower: 10})
           detonate(b, e, u.param("talent", "04", 1), "裂伤")
-          if u.rank >= 6 { repeat n as i { detonate(b, e, 0.08, "裂伤") } }
+          // 六魂先循环 HitCount − 1 次，循环外再单独引爆一次。
+          if u.rank >= 6 { repeat punches as i { detonate(b, e, 0.08, "裂伤") } }
         })
         b.energy(u, 20)
         b.sp(1)

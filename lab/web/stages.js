@@ -250,6 +250,14 @@ function stagePage(keep=false){
 }
 function foeEdit(w,i,e=stageWaves(stageDraft)[w][i]){
  const group=e.group,theater=group==='theater'
+ const baseStatus=enemyStatusRes({...e,statusRes:undefined})
+ const unknownResist=[8034020,5024020].includes(Number(e.monsterId||e.script))
+ const namedStatus={control:'控制',dot:'持续伤害'}
+ const statusFields=specialStatusKinds.map(k=>{
+   const label=namedStatus[k]||k
+   return '<label class="field">'+label+'抵抗 %<input type="number" name="status-'+k+'" min="0" max="100" step="any" placeholder="默认 '+esc(baseStatus[k]??0)+'" value="'+esc(e.statusRes?.[k]??'')+'"></label>'
+ }).join('')
+ const statusNote=specialStatusKinds.filter(k=>enemyStatusRes(e)[k]).map(k=>(namedStatus[k]||k)+' '+enemyStatusRes(e)[k]+'%').join(' · ')
  const override=(key,label,tip)=>'<label class="field">'+label+'<input type="number" name="'+key+'" min="0" max="1000" step="any" placeholder="'+esc(tip)+'" value="'+esc(e[key]??'')+'"></label>'
  const attributes=unitKeys.map(k=>'<div>'+checkbox('w'+k,k,e.weak.includes(k))+num('r'+k,k+'抗性 %',e.res[k]??e.res.all??0,-100,100)+'</div>').join('')
  modal('编辑敌人','<div class="formGrid"><label class="field">名称<input maxlength="64" name="name" value="'+esc(e.name)+'" required></label>'+num('level','等级',e.level,1,200,1)+
@@ -259,6 +267,7 @@ function foeEdit(w,i,e=stageWaves(stageDraft)[w][i]){
  checkbox('aoe','通用攻击改为群攻，攻击力设为 0 时待机',e.aoe)+(!group?checkbox('pollution','4 级贪饕污染',e.pollution):e.group==='theater'?'<p>三傀儡共享生命，独立计算速度、弱点与韧性。</p>':'<p>蕉研组按五目标共享血条结算。成员使用各自的弱点、速度、韧性与抗性，攻击按谐乐蕉师一次简化计算。</p>')+
  (e.script==='5034010'?checkbox('fallenSupport','幻身优先使用战技支援队友，关闭时使用普攻',e.fallenSupport):'')+
  (e.script==='801503006'?'<div class="bossOptions">'+checkbox('disarm','自动逐层主动引爆，受控时保留爆梗',e.disarm)+selectBox('dicePolicy','收束命运的博弈 · 选骰策略',{auto:'自动 · 按王棋权重',first:'第一项 · 阿哈时刻 / 虚弱',second:'第二项 · 屏障 / 护盾',third:'第三项 · 火属性伤害与强烈震荡'},e.dicePolicy||'auto')+'<p>前后两套骰面交替出现。选中一项给我方，未选两项给敌方。</p></div>':'')+
+ '<details class="bossOptions"><summary>特殊抵抗'+(statusNote?' · '+esc(statusNote):unknownResist?' · 暂无资料':'')+'</summary><p>'+(unknownResist?'这个敌人的特殊抵抗尚未查到，未填项暂按 0% 计算。':'留空沿用敌人配置。')+'效果抵抗、类别抵抗、具体状态抵抗各算一次，填 100 可免疫对应状态。</p><div class="formGrid">'+statusFields+'</div></details>'+
  '<h4>单独设置回能 <small>留空则继承，填 0 则不回能</small></h4><div class="formGrid">'+override('killEnergy','击杀回能','关卡 · '+stageDraft.killEnergy)+override('hitEnergy','受击回能',stageDraft.useSkillEnergy&&e.script?'跟随脚本':stageDraft.useSkillEnergy&&e.skillEnergy!=null?'技能 · '+e.skillEnergy:'关卡 · '+stageDraft.hitEnergy)+'</div>'+
  (theater?e.members.map((m,j)=>'<h4>'+esc(m.name)+'</h4><div class="formGrid">'+num('spd'+j,'速度',m.speed,.01,5000)+num('tough'+j,'韧性',m.tough,0,1e6)+'</div><div class="stElemGrid">'+unitKeys.map(k=>'<div>'+checkbox('w'+j+k,k,m.weak.includes(k))+num('r'+j+k,k+'抗性 %',m.res[k]??m.res.all??0,-100,100)+'</div>').join('')+'</div>').join(''):
  '<h4>勾选弱点 · 各属性抗性独立设置</h4><div class="stElemGrid">'+attributes+'</div>'),f=>{
@@ -270,6 +279,8 @@ function foeEdit(w,i,e=stageWaves(stageDraft)[w][i]){
        weak:unitKeys.filter(k=>f.has('w'+j+k)),res:Object.fromEntries(unitKeys.map(k=>[k,+f.get('r'+j+k)]))}))
      for(const k of ['speed','tough','weak','res'])v[k]=v.members[1][k]
    }
+   v.statusRes=Object.fromEntries(specialStatusKinds.filter(k=>f.get('status-'+k)!=='').map(k=>[k,+f.get('status-'+k)]))
+   if(!Object.keys(v.statusRes).length)delete v.statusRes
    if(f.get('script'))v.script=f.get('script');else delete v.script
    if(v.script==='801503006'){v.disarm=f.has('disarm');v.dicePolicy=f.get('dicePolicy')||'auto'}
    else{delete v.disarm;delete v.dicePolicy}

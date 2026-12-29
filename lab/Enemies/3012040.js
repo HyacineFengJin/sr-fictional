@@ -5,7 +5,7 @@
    const t=b.targets().find(v=>v.script!=='3012040'&&!v.state.crown&&!v.passive)
    b.action.label='浮名加封'
    if(!t){b.note('没有可附身的异种目标');return}
-   t.state.crown=e.uid;t.tough=t.maxTough;t.frozen=false;t.freezeHit=null
+   t.state.crown=e.uid;t.tough=t.maxTough;t.frozen=false;t.freezeHit=t.iceBreak=null
    t.buffs=t.buffs.filter(f=>!f.control)
    for(const k of ['物理','火'])b.implant(e,t,k,9999,crown)
    b.buff(t,crown,9999,{'击破易伤':100},e)

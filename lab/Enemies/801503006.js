@@ -58,11 +58,16 @@
    }else if(v===27){
     for(const u of targets){
      const amount=light?b.stat(u).hp*.5:u.base.hp*.05
-     u.shield=Math.max(u.shield||0,amount)
+     if(light)b.grantShield(u,e,'收束命运的博弈 · 护盾',999,amount,undefined,'max')
+     else u.shield=Math.max(u.shield||0,amount)
      b.note(u.name+' · 护盾 '+Math.round(amount))
     }
    }else if(v===31){
-    for(const u of light?foes:team)b.buff(u,'虚弱',2,{fatigue:30},e)
+    if(light){
+     for(const u of foes)b.buff(u,'虚弱',2,{fatigue:30},e).debuff=true
+    }else{
+     for(const u of team)b.debuff(e,u,{name:'虚弱',turns:2,mods:{fatigue:30}})
+    }
    }else if(light){
     // Buff_13 is nonlethal and cannot be credited to a party member.
     for(const v of foes){
@@ -72,8 +77,7 @@
       b.note(v.name+' · 屏障抵挡骰子伤害')
       continue
      }
-     const absorbed=Math.min(v.shield||0,damage)
-     v.shield=(v.shield||0)-absorbed
+     const absorbed=b.absorbShield(v,damage)
      v.hp-=damage-absorbed
      b.note(v.name+' · 骰子火伤 −'+Math.round(damage-absorbed))
     }
@@ -116,7 +120,7 @@
          // Shell Skill01 / Skill01Multi / Restart sweep the whole group after the attack.
          if(guest.tough<=0||guest.frozen||guest.buffs.some(v=>v.control)){
            guest.tough=guest.maxTough;guest.exo=guest.maxExo||0
-           guest.speed=guest.base.spd;guest.frozen=false;guest.freezeHit=null
+           guest.speed=guest.base.spd;guest.frozen=false;guest.freezeHit=guest.iceBreak=null
            b.note('喜剧学家 · 谐星荟萃结束，恢复韧性并解除控制')
          }
          guest.buffs=guest.buffs.filter(v=>!v.control&&(v.name!=='虚弱'||--v.turns>0))
@@ -177,7 +181,7 @@
    return timer
   }
   if(phase>=2)e.ultra=clock('好戏开场',phase===2?95:95*1.35,10000,()=>{
-   e.frozen=false;e.freezeHit=null;e.tough=e.maxTough;e.exo=e.maxExo||0;e.speed=e.base.spd
+   e.frozen=false;e.freezeHit=e.iceBreak=null;e.tough=e.maxTough;e.exo=e.maxExo||0;e.speed=e.base.spd
    b.note('好戏开场 · 解除冻结与弱点击破')
    cast(b,e,phase===2?9:10)
   })

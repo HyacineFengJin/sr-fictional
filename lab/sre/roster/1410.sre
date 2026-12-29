@@ -8,7 +8,7 @@ role R1410 "1410" {
   element "物理"
   energy 110 start 55
   technique "于海的栖息地"
-  coverage "四种持续伤害分来源保存。结界对单次攻击内同一目标的多次引爆合并计数，敌方回合开始另行结算。秘技与天赋先选种类，再分别判定原效果和一魂副本。海洋之诗生效时，昔涟本体的直接命中也计入结界。WIP · 来世的乐土转换真伤是否额外计数待核。"
+  coverage "四种持续伤害分来源保存。结界对单次攻击内同一目标的多次引爆合并计数，敌方回合开始另行结算。秘技与天赋先选种类，再分别判定原效果和一魂副本。海洋之诗生效时，按昔涟本体的命中计数，包含停云与龙灵归给她的附伤。WIP · 来世的乐土转换真伤暂不另计，待独立实测。"
   baseStats {hp: 1203.048, atk: 601.524, def: 485.1, spd: 102}
   stats {hp: 3539.341622, atk: 2482.160203, def: 1237.823015, cr: 10.508, cd: 72.032, spd: 147.632, err: 119.4394, be: 11.016, ehr: 127.328, effectRes: 3.456, physicalDamage: 38.8803}
 
@@ -131,8 +131,8 @@ role R1410 "1410" {
       let index = choices.length == 1 ? 0 : Math.floor(b.random("海妖在欢唱 · " + e.name) * choices.length)
       let kind = choices[index]
       // 一魂的两次 AddModifier 在同一分支依次执行，主状态被抵抗不会阻止副本。
-      if statusLands(b, u, e, chance, "海妖在欢唱 · 原状态") { addAilment(b, u, e, kind, false) }
-      if u.rank >= 1 and statusLands(b, u, e, 1, "海妖在欢唱 · 一魂") {
+      if statusLands(b, u, e, chance, "海妖在欢唱 · 原状态", 0, kind) { addAilment(b, u, e, kind, false) }
+      if u.rank >= 1 and statusLands(b, u, e, 1, "海妖在欢唱 · 一魂", 0, kind) {
         addAilment(b, u, e, kind, true)
       }
     }
@@ -140,6 +140,9 @@ role R1410 "1410" {
     // @skill 03 07
     hook setup(b, u) {
       u.tides = []
+      if b.party.some(fn(v) { return matchesRole(v, "1415") }) {
+        u.countConverted = b.option("Hysilens/countConverted", false, {group: "海瑟音", label: "海洋之诗额外计入昔涟转换真伤（待核）"})
+      }
       if traceEnabled(u, "征服的剑旗") { openZone(b, u) }
       if u.tech {
         repeat tableParam(u, "07", 1, 2) as i {
@@ -222,13 +225,14 @@ role R1410 "1410" {
       if event == "attackStart" { u.tides.push(dict()) }
       if event == "damage" and x.attack and not x.hit.dotEcho and u.state.zone > 0 {
         // PassiveDot_Trigger 的 ByAny 同时接受 DOT 和持诗期间 1415 本体的命中。
-        let poet = u.oceanVerse and matchesRole(x.unit, "1415") and not x.hit.memo and x.hit.tag != "附加伤害"
+        let poet = u.oceanVerse and matchesRole(x.unit, "1415") and not x.hit.memo and (not x.hit.converted or u.countConverted)
         if x.hit.tag != "持续伤害" and not poet { stop }
         let counts = u.tides.at(-1)
         if counts { counts.set(x.enemy, (counts.get(x.enemy) or 0) + 1) }
       }
-      if event == "attackEnd" {
-        if x.unit == u { oceanSong(b, u, x) }
+      if event == "attackEnd" and x.unit == u { oceanSong(b, u, x) }
+      // 队友的 attackEnd 仍可能造成归属昔涟的附伤，收齐后再按目标结算。
+      if event == "attackResolved" {
         let counts = u.tides.pop()
         if counts and u.state.zone > 0 {
           for [e, n] in counts { echo(b, u, e, n) }
@@ -271,7 +275,7 @@ role R1410 "1410" {
             }
             b.deal(u, e, p[0], {label: "泛音，暗流后齐鸣", breakPower: 10})
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 30)
       }
     }
@@ -286,7 +290,7 @@ role R1410 "1410" {
           if traceEnabled(u, "盛会的泡沫") {
             for e in b.targets() { detonate(b, e, 1.5) }
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 5)
       }
     }

@@ -8,7 +8,7 @@ role R1205 "1205" {
   element "风"
   energy 130 start 65
   technique "业途风"
-  coverage "强化版。地狱变连续选招、扣血与治疗累计、生命转换和充能追击。多段攻击按每段实损累计，单次攻击至多充能一次。WIP · 前段的损血在下一段、治疗前或整次受击结束时结算。自穿司铎按可覆盖前两次强化普攻处理，待新版实测。"
+  coverage "强化版。每段扣血即时累计实损并检查四魂，单次受击最多充能一次。满层受控时保留充能，解控后补发。地狱变自选触发司铎，覆盖前两次强化普攻。"
   baseStats {hp: 1358.28, atk: 543.312, def: 485.1, spd: 97}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -94,6 +94,7 @@ role R1205 "1205" {
       }
     }
     hook on(b, u, event, x) {
+      if ["actionResolved", "waveStart", "enemyEnter"].includes(event) { checkCharge(b, u) }
       if x.unit != u { stop }
       let s = u.state
       if event == "moveEnd" and s.chain {
@@ -102,28 +103,12 @@ role R1205 "1205" {
       }
       if event == "turnEnd" and s.hell { s.hell -= 1 }
       if event == "healed" and traceEnabled(u, "吞忍百死") { record(b, u, x.raw * 0.25) }
-      if event == "beforeHurt" and x.packet {
-        flushLoss(b, u, x.packet)
-        x.packet.bladeStart = u.hp
-        u.bladePacket = x.packet
-      }
-      if event == "beforeHeal" and u.bladePacket { flushLoss(b, u, u.bladePacket) }
-      if event == "hurt" and x.packet {
-        flushLoss(b, u, x.packet)
-        u.bladePacket = null
-      } else if ["hurt", "hpLoss"].includes(event) and x.loss > 0 {
-        lose(b, u, x.loss, u.hp + x.loss, null)
+      if ["hurtPart", "hpLoss"].includes(event) and x.loss > 0 {
+        lose(b, u, x.loss, u.hp + x.loss, x.packet)
       }
     }
 
-    // 只读取护盾与分摊结算后的实损，不从来袭伤害推算生命变化。
-    // 每次独立受击拥有一个 packet，同一次攻击中各段共享充能标记。
-    fn flushLoss(b, u, packet) {
-      let delta = packet.loss - (packet.bladeRecorded or 0)
-      if delta <= 0 { stop }
-      packet.bladeRecorded = packet.loss
-      lose(b, u, delta, packet.bladeStart ?? u.hp + delta, packet)
-    }
+    hook afterTurn(b, u) { checkCharge(b, u) }
 
     fn lose(b, u, loss, before, packet) {
       if u.hp <= 0 { stop }
@@ -138,10 +123,23 @@ role R1205 "1205" {
         packet.bladeCharged = true
       }
       let cap = u.rank >= 6 ? 4 : 5
-      if s.charge >= cap { stop }
-      s.charge += 1
-      if s.charge == cap {
-        followUp(b, u, "倏忽恩赐", null, fn(b, u, target) {
+      s.charge = Math.min(cap, s.charge + 1)
+      checkCharge(b, u)
+    }
+
+    fn canAttack(b, u) {
+      return u.hp > 0 and b.available().includes(u) and b.targets().length and
+        not u.buffs.some(fn(f) { return f.control })
+    }
+
+    fn checkCharge(b, u) {
+      let s = u.state
+      if s.charge < (u.rank >= 6 ? 4 : 5) or u.chaseQueued or not canAttack(b, u) { stop }
+      u.chaseQueued = true
+      b.enqueue(u, "追加攻击", "倏忽恩赐", fn() {
+        u.chaseQueued = false
+        if not canAttack(b, u) { stop }
+        b.strike(u, "追加攻击", fn() {
           let extra = traceEnabled(u, "坏劫隳亡")
           let p = b.stat(u)
           splitHits(b, b.targets(), [33, 33, 34], fn(e, w) {
@@ -151,7 +149,7 @@ role R1205 "1205" {
           b.energy(u, extra ? 25 : 10)
           s.charge = 0
         })
-      }
+      })
     }
 
     basic "支离剑" {
@@ -195,7 +193,7 @@ role R1205 "1205" {
           for e in targets {
             if e != m { b.deal(u, e, u.param("basic", "08", 2), {base: hp, breakPower: 10}) }
           }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         b.energy(u, 30)
       }
     }
@@ -212,7 +210,7 @@ role R1205 "1205" {
             let base = e == m ? u.param("ultimate", "03", 0) * hp + (u.param("ultimate", "03", 4) + (u.rank >= 1 ? 1.5 : 0)) * lost : u.param("ultimate", "03", 2) * hp + u.param("ultimate", "03", 5) * lost
             b.deal(u, e, 1, {base: base, breakPower: 20})
           }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         u.state.lost = traceEnabled(u, "无尽形寿") ? lost * 0.5 : 0
         b.energy(u, 5)
       }

@@ -5,7 +5,7 @@ const srBattleRuntime=(()=>{
  'use strict'
  const argumentsFor=Object.freeze({
    stat:'unit local? log?', spritePanel:'unit local?', main:'', first:'except?',
-   chooseAlly:'list preferred', chooseEnemy:'list preferred', living:'',
+   chooseAlly:'list preferred', chooseEnemy:'list preferred', segmentTarget:'title preferred?', living:'',
    available:'', targets:'', targetable:'enemy',
    strike:'unit tag run flags?', hitFrame:'index run', registerDamage:'type run family?', channel:'name', option:'key fallback spec?', trackResource:'name options?', deal:'unit enemy multiplier options?', shave:'unit enemy amount options?',
    implant:'unit enemy element turns name?', isFollow:'tag', energy:'unit amount fixed? source?',
@@ -19,7 +19,8 @@ const srBattleRuntime=(()=>{
    restore:'unit reason?', command:'type title options defaultId hint? allowPlan?', decide:'kind label why options?',
    environment:'request', environmentDamage:'enemy amount label element? breakPower?', enemyAttack:'enemy options?',
    enemyTarget:'enemy', enemyLoseHP:'enemy amount unit', summonEnemy:'owner data side',
-   control:'from unit options', capture:'unit enemy', release:'unit',
+   grantShield:'unit from name turns amount limit? mode?', shieldOf:'unit from? name?',
+   control:'from unit options', debuff:'from unit options', statusChance:'unit enemy chance kind? specificRes?', capture:'unit enemy', release:'unit',
    joy:'amount', charge:'battle unit amount ttl?', extraGoodTurns:'battle unit'
  })
  const methods=new Set(Object.keys(argumentsFor))

@@ -8,7 +8,7 @@ role R1215 "1215" {
   element "物理"
   energy 140 start 70
   technique "判冥"
-  coverage "承负唯一标记，普攻战技终结技按攻击计次。WIP 重施承负按重新计数，增伤在首个命中时施加。"
+  coverage "承负重施同目标保留受击进度，换目标清零。战技先造成伤害再标记，施放后计一次。罚恶按选中目标触发，未声明选区的招式在命中时识别。"
   baseStats {hp: 917.28, atk: 564.48, def: 352.8, spd: 110}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -51,39 +51,54 @@ role R1215 "1215" {
     data fields = {hits: ["承负计数", 2], refunds: ["承负回点", 2]}
 
     fn mark(b, u, e) {
+      if not hasEffectFrom(e, "承负", u) { u.state.hits = 0 }
       for v in b.foes { v.buffs = v.buffs.filter(fn(f) { return f.name != "承负" or f.by != u.uid }) }
-      u.state.hits = 0
       u.state.refunds = 0
       b.buff(e, "承负", 9999, {}, u)
     }
     hook setup(b, u) {
       if u.tech { b.enqueue(u, "秘技", "判冥", fn() { mark(b, u, b.pick(b.targets(), "判冥")) }, 0) }
     }
-    hook modifyHit(b, u, x) {
-      if not x.direct or not x.attack or x.attack.burden or not hasEffectFrom(x.e, "承负", u) { stop }
-      if not ["普攻", "强化普攻", "战技", "强化战技", "终结技"].includes(x.attack.tag) { stop }
+    fn reward(b, u, attack, e) {
+      if attack.burden or not e or not hasEffectFrom(e, "承负", u) { return 0 }
+      if not ["普攻", "强化普攻", "战技", "强化战技", "终结技"].includes(attack.tag) { return 0 }
+      let v = attack.unit
       let dmg = 100 * u.param("talent", "04", 0) + (u.rank >= 6 ? 10 : 0)
-      if not hasEffectFrom(x.u, "罚恶", u) { x.s.dmg += dmg }
-      b.buff(x.u, "罚恶", u.param("talent", "04", 1), {dmg: dmg}, u)
-      x.attack.burden = x.e
+      let delta = hasEffectFrom(v, "罚恶", u) ? 0 : dmg
+      b.buff(v, "罚恶", u.param("talent", "04", 1), {dmg: dmg}, u)
+      attack.burden = e
+      return delta
+    }
+    hook modifyHit(b, u, x) {
+      if x.direct and x.attack and not x.attack.burden { x.s.dmg += reward(b, u, x.attack, x.e) }
     }
     hook on(b, u, event, x) {
       let v = x.unit
       let s = u.state
-      if event == "turnStart" and v == u { s.advanced = 0 }
+      if event == "attackStart" {
+        reward(b, u, x, x.primary)
+        for target in (x.targets or []) { reward(b, u, x, target) }
+      }
+      if event == "turnEnd" and v == u and not x.extra { s.advanced = 0 }
       if event == "kill" {
-        if hasEffectFrom(x.enemy, "承负", u) and s.refunds <= 1 and traceEnabled(u, "幽府") { b.sp(1) }
+        if hasEffectFrom(x.enemy, "承负", u) {
+          if s.refunds <= 1 and traceEnabled(u, "幽府") { b.sp(1, u) }
+          x.enemy.buffs = x.enemy.buffs.filter(fn(f) { return f.name != "承负" or f.by != u.uid })
+          s.hits = 0
+          s.refunds = 0
+        }
         if v and u.rank >= 1 and not s.advanced and hasEffectFrom(v, "十王敕令", u) {
           b.advance(u, 15)
           s.advanced = 1
         }
       }
-      if event == "attackEnd" and x.burden {
+      if event == "attackEnd" and x.newBurden and v == u { x.burden = x.primary }
+      if event == "attackEnd" and x.burden and hasEffectFrom(x.burden, "承负", u) {
         s.hits += 1
         if s.hits < 2 { stop }
         s.hits = 0
         s.refunds += 1
-        b.sp(1)
+        b.sp(1, u)
         if traceEnabled(u, "还阳") { b.energy(u, 2) }
         if traceEnabled(u, "录事") { b.buff(v, "录事", 1, {atk: v.white.atk * 0.1}, u) }
         if s.refunds >= u.param("skill", "02", 1) { x.burden.buffs = x.burden.buffs.filter(fn(f) { return f.name != "承负" or f.by != u.uid }) }
@@ -105,8 +120,12 @@ role R1215 "1215" {
       run: fn(b, u) {
         b.pay(u)
         let e = b.main()
-        mark(b, u, e)
-        b.strike(u, "战技", fn() { b.deal(u, e, u.param("skill", "02", 0), {breakPower: 20}) })
+        b.strike(u, "战技", fn() {
+          b.deal(u, e, u.param("skill", "02", 0), {breakPower: 20})
+          if e.hp > 0 {
+            mark(b, u, e)
+          }
+        }, {primary: e, newBurden: true})
         if u.rank >= 2 { b.buff(u, "二观", 1, {spd: u.white.spd * 0.2}) }
         b.energy(u, 30)
       }

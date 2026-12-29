@@ -117,9 +117,8 @@ role R1212 "1212" {
         b.energy(u, 15)
         gain(b, u, 1)
         for e in b.targets() {
-          if statusLands(b, u, e, 1, "古镜照神") {
-            e.frozen = true
-            e.freezeHit = {unit: u, n: 0.8}
+          if statusLands(b, u, e, 1, "古镜照神", 0, "冻结") {
+            freezeTarget(b, u, e, 0.8)
           }
         }
       }

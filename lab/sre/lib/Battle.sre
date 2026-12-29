@@ -108,7 +108,7 @@ library Battle {
       let active = []
       for unit in b.available() {
         active.push(unit)
-        if unit.memosprite?.targetable and unit.memosprite.active { active.push(unit.memosprite.unit) }
+        if (unit.memosprite?.targetable or unit.memosprite?.allyTargetable) and unit.memosprite?.active { active.push(unit.memosprite.unit) }
       }
       return active
     }
@@ -292,15 +292,24 @@ library Battle {
     }
 
     // 概率用 0 到 1 的倍率，命中与抵抗面板使用百分点。必定成功或失败时不消耗随机数。
-    fn statusLands(b, source, enemy, chance, label, specificRes = 0) {
-      let resist = enemy.effectRes or 0
-      for effect in enemy.buffs or [] { resist -= effect.mods?.effectResDown or 0 }
-      let rate = chance * (1 + (b.stat(source).ehr or 0) / 100) * (1 - resist / 100) * (1 - specificRes / 100)
+    fn statusLands(b, source, enemy, chance, label, specificRes = 0, kind = label) {
+      let rate = b.statusChance(source, enemy, chance, kind, specificRes)
       return rate >= 1 or rate > 0 and b.random(label + " · " + enemy.name) < rate
     }
 
+    // 同一类技能冻结刷新来源。弱点击破的冻结伤害独立保存。
+    fn freezeTarget(b, source, enemy, multiplier) {
+      enemy.frozen = true
+      enemy.freezeHit = {unit: source, n: multiplier}
+      b.emit("debuffApplied", {unit: source, enemy: enemy, effect: {
+        name: "冻结", turns: 1, by: source.uid, control: true, debuff: true, mods: {}
+      }})
+    }
+
     fn applyDebuff(b, source, enemy, name, turns, mods) {
-      let effect = b.buff(enemy, name, turns, mods, source)
+      let hostile = b.foes.includes(source) and (b.party.includes(enemy) or enemy.isMemo)
+      let effect = hostile ? b.debuff(source, enemy, {name: name, turns: turns, mods: mods}) : b.buff(enemy, name, turns, mods, source)
+      if not effect { return null }
       effect.debuff = true
       b.emit("debuffApplied", {unit: source, enemy: enemy, effect: effect})
       return effect
@@ -315,16 +324,15 @@ library Battle {
       if stacks <= 0 or (spec.multiplier ?? 0) < 0 or (spec.hpRatio ?? 0) < 0 or (spec.cap ?? 0) < 0 {
         fail("持续伤害层数或倍率无效")
       }
-      // 敌人向队员施加持续伤害时，专属抵抗发生在覆盖旧层数和持续时间之前。
-      if b.party.includes(enemy) and b.foes.includes(source) {
-        let attempt = b.emit("beforeAllyDot", {unit: enemy, from: source, kind: spec.kind, name: name, prevent: false})
-        if attempt.prevent { return null }
-      }
-      let effect = b.buff(enemy, name, turns, {}, source)
+      // 先构造完整类别再统一判断命中、专属抵抗、限次抵挡。拒绝时保留旧状态。
+      let dot = {element: spec.element, kind: spec.kind, multiplier: spec.multiplier ?? 0,
+        hpRatio: spec.hpRatio ?? 0, cap: spec.cap, stacks: stacks}
+      let hostile = b.foes.includes(source) and (b.party.includes(enemy) or enemy.isMemo)
+      let effect = hostile ? b.debuff(source, enemy, {name: name, turns: turns, dot: dot, chance: spec.chance}) : b.buff(enemy, name, turns, {}, source)
+      if not effect { return null }
       effect.debuff = true
       effect.count = stacks
-      effect.dot = {element: spec.element, kind: spec.kind, multiplier: spec.multiplier ?? 0,
-        hpRatio: spec.hpRatio ?? 0, cap: spec.cap, stacks: stacks}
+      effect.dot = dot
       if spec.baseStat {
         if not ["atk", "def", "hp"].includes(spec.baseStat) { fail("持续伤害的基础属性应为 atk、def 或 hp") }
         effect.dot.baseStat = spec.baseStat
@@ -335,6 +343,7 @@ library Battle {
         effect.dot.sprite = spec.sprite
       }
       if spec.phase1End { effect.dot.phase1End = true }
+      if spec.priority != undefined { effect.dot.priority = spec.priority }
       b.emit("debuffApplied", {unit: source, enemy: enemy, effect: effect})
       return effect
     }
@@ -345,7 +354,7 @@ library Battle {
     fn addBreakDot(b, x) {
       let u = x.unit
       let e = x.enemy
-      if x.exo or not x.element or not b.party.includes(u) or not b.targetable(e) { stop }
+      if x.applied == false or x.exo or not x.element or not b.party.includes(u) or not b.targetable(e) { stop }
       let kind = {物理: "裂伤", 火: "灼烧", 雷: "触电", 风: "风化"}[x.element]
       if not kind { stop }
       let strong = e.elite or e.anchor
@@ -368,12 +377,12 @@ library Battle {
       return base * (1 + be / 100)
     }
 
-    fn tickBreakDot(b, u, enemy, effect, ratio) {
+    fn tickBreakDot(b, u, enemy, effect, ratio, natural) {
       let dot = effect.dot
       let src = dot.sprite and u.memosprite?.active ? u.memosprite.unit : u
       b.deal(u, enemy, ratio * dot.stacks, {
         source: src, type: "击破", damageTag: "持续伤害", additional: true, crit: false,
-        breakDot: dot, base: breakDotBase(dot, enemy.base.hp, 3767.5533, b.stat(src).be),
+        breakDot: dot, natural: natural, base: breakDotBase(dot, enemy.base.hp, 3767.5533, b.stat(src).be),
         element: dot.element, label: effect.name
       })
     }
@@ -383,20 +392,25 @@ library Battle {
       if not (ratio > 0) or not b.targetable(enemy) { return 0 }
       let count = 0
       let ticking = []
-      for effect in enemy.buffs.filter(fn(f) { return Boolean(f.dot) }) {
+      let batch = enemy.buffs.filter(fn(f) { return Boolean(f.dot) })
+      if natural { batch.sort(fn(a, c) { return (a.dot.priority ?? 0) - (c.dot.priority ?? 0) }) }
+      for queued in batch {
         if not b.targetable(enemy) { break }
+        // 自然结算按优先级读取轮到该状态时的层数，引爆始终取发起时的副本。
+        let effect = natural ? enemy.buffs.find(fn(f) { return f.by == queued.by and f.name == queued.name }) : queued
+        if not effect?.dot { continue }
         let u = b.party.find(fn(v) { return v.uid == effect.by })
         if not u { continue }
         let dot = effect.dot
         if kind and dot.kind != kind and not effect.allDots { continue }
         if dot.breakDot {
-          tickBreakDot(b, u, enemy, effect, ratio)
+          tickBreakDot(b, u, enemy, effect, ratio, natural)
         } else {
           let atk = b.stat(u)[dot.baseStat or "atk"]
           let base = dot.hpRatio > 0 ? enemy.base.hp * dot.hpRatio : atk * dot.multiplier
           if dot.cap != undefined { base = Math.min(base, atk * dot.cap) }
           b.deal(u, enemy, ratio * dot.stacks, {base: base, element: dot.element, label: effect.name,
-            damageTag: "持续伤害", additional: true, crit: false})
+            damageTag: "持续伤害", natural: natural, additional: true, crit: false})
         }
         if natural and dot.phase1End and effect.born != enemy.turn { ticking.push(effect) }
         count += 1

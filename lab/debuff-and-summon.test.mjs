@@ -87,7 +87,7 @@ const kafka=fixture('place("战技",()=>v.role.skill.run(b,v));place("终结技"
  }
 }
 
-// 额外层数按实际值引爆，移除超过50的部分后新加一层。
+// 额外层数按实际值引爆，天赋叠层后再移除超过 50 层的部分。
 const overflow=fixture(`
  place("预置60层",()=>{
   for(const e of b.targets()){
@@ -101,7 +101,7 @@ const overflow=fixture(`
 {
  const z=withLabel(run(overflow,1307,{team:[1005],rank:2}),"引爆")
  assert.deepEqual(shots(z,"奥迹").map(h=>h.n),[30,45,30])
- assert.ok(z.after.foes.every(e=>arc(e).count===51))
+ assert.ok(z.after.foes.every(e=>arc(e).count===50))
 }
 
 const sunday=fixture('cast("skill")')

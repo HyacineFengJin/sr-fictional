@@ -634,7 +634,8 @@ document.addEventListener('change',async e=>{
      if(typeof v.id!=='string'||!Object.hasOwn(catalog,v.id))throw Error('请先加载相应的角色脚本')
      Object.assign(v,normalizeBuild(v))
      const r=catalog[v.id],nums=o=>o&&Object.values(o).every(Number.isFinite)
-     if(typeof v.instance!=='string'||!v.instance.trim()||typeof v.tech!=='boolean'||!Number.isInteger(v.rank)||v.rank<0||v.rank>(r.maxRank??r.rank)||!nums(v.stats)||!nums(v.traces)||!(v.stats.spd>0&&v.stats.hp>0)||!v.state||!Number.isFinite(v.energy)||!Number.isFinite(v.hp)||v.hp<=0||v.hp>100||!v.gear||!Object.keys(r.fields).every(k=>Number.isFinite(v.state[k]))||!Object.entries(r.traces||{}).every(([k,m])=>Number.isInteger(v.traces[k])&&v.traces[k]>=1&&v.traces[k]<=m))throw Error('角色实例格式错误')
+     if(typeof v.instance!=='string'||!v.instance.trim()||typeof v.tech!=='boolean'||!Number.isInteger(v.rank)||v.rank<0||v.rank>(r.maxRank??r.rank)||!nums(v.stats)||!nums(v.traces)||!(v.stats.spd>0&&v.stats.hp>0)||!v.state||!Number.isFinite(v.energy)||!Number.isFinite(v.hp)||v.hp<=0||v.hp>100||!v.gear||!Object.entries(r.traces||{}).every(([k,m])=>Number.isInteger(v.traces[k])&&v.traces[k]>=1&&v.traces[k]<=m))throw Error('角色实例格式错误')
+     checkRoleResources(r,v.state)
      const g=v.gear
      if(r.gear&&(!validCone(r,g)||
         !['outer','inner'].every((k,i)=>typeof g[k]==='string'&&(g[k]==='0'||Object.hasOwn(relics,g[k])&&(+g[k]>300)===!!i))))throw Error('装备数据无效')

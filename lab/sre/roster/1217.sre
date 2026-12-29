@@ -173,11 +173,16 @@ role R1217 "1217" {
       run: fn(b, u) {
         b.pay(u)
         let list = fieldTargets(b)
+        // 后援可直接选中，不占横排位置，也不作为相邻目标。
+        let front = list.filter(fn(t) { return not t.backline })
+        let covers = fn(v, t) {
+          return v == t or (not v.backline and not t.backline and Math.abs(front.indexOf(t) - front.indexOf(v)) == 1)
+        }
         let n = fn(i) { return u.param("skill", "02", i) }
         let base = b.stat(u).hp
         let score = fn(v) {
           return list.reduce(
-            fn(sum, t) { return sum + (Math.abs(list.indexOf(t) - list.indexOf(v)) <= 1 ? (1 - ratio(b, t)) * (v == t ? 1 : 0.8) : 0) },
+            fn(sum, t) { return sum + (covers(v, t) ? (1 - ratio(b, t)) * (v == t ? 1 : 0.8) : 0) },
             v.buffs.some(fn(f) { return f.control }) ? 5 : 0
           )
         }
@@ -185,7 +190,7 @@ role R1217 "1217" {
         b.decide("治疗目标", v.name, "优先解控，再比较主目标和相邻位置的生命缺口")
         cleanse(b, v)
         for t in list {
-          if Math.abs(list.indexOf(t) - list.indexOf(v)) <= 1 {
+          if covers(v, t) {
             b.emit("targetAlly", {unit: u, target: t, kind: "战技", group: t != v})
             treat(b, u, t, t == v ? base * n(0) + n(1) : base * n(2) + n(3))
           }

@@ -31,6 +31,8 @@ test('partial builds reject mismatched clients, damaged and incompatible bundles
   assert.throws(()=>decode('CATALOG',src.replace('role-1','role-2')))
   assert.throws(()=>checkPair(CLIENT,CATALOG,false))
   assert.throws(()=>checkPair(CLIENT,{...CATALOG,api:27},true))
+  assert.throws(()=>checkPair({...CLIENT,api:4},CATALOG,true),/接口不匹配/)
+  assert.throws(()=>checkPair(CLIENT,{...CATALOG,api:4},true),/接口不匹配/)
   assert.throws(()=>checkPair(CLIENT,{...CATALOG,files:{}},true))
   assert.throws(()=>checkPair(CLIENT,{...CATALOG,files:{...CATALOG.files,'engine.js':'x'}},true))
 })

@@ -87,6 +87,40 @@ for(const [lang,src] of [['sre',examples.sre],['srz',examples.srz],['sre',se],['
   assert.ok(notes(r).includes('无伤'))
 }
 
+// A native enemy attack, ward, and toughness change should have the same
+// ordering through the SRZ/SRE frontend as in a battle block.
+{
+  const script=role(`
+    on beforeSelfDebuff(e) {
+      if e.unit == self and e.name == "减速" and not e.control and not e.dot { preventDebuff(e) }
+    }
+    on beforeDebuff(e) {
+      if not e.prevented and e.control and e.turns == 2 { note("抵挡控制") preventDebuff(e) }
+      if e.name == "减速" { note("不应二次抵挡") }
+    }
+    on enemyAttackStepStart(e) { if e.noCounter and e.step == 0 { note("开始") } }
+    on hurtPart(e) { if e.loss == 100 { note("分段") } }
+    on hurt(e) { if e.loss == 200 { note("合并") } }
+    on enemyAttackStepEnd(e) { if e.noCounter and e.segments == 1 { note("完成") } }
+    on stanceDamage(e) { if e.amount == 7 and not e.exo and not e.transfer { note("实扣") } }
+    on attackEnd(e) { note("攻击结束") }
+    on attackResolved(e) { note("结算完成") }
+  `)
+  for(const [lang,src] of [['sre',script],['srz',srDialect('guard.sre',script,'srz')]]){
+    const r=battle({['guard.'+lang]:src},`
+      b.debuff(f,u,{name:"减速",turns:1})
+      b.control(f,u,{name:"禁锢",turns:2})
+      b.enemyAttack(f,{targets:[u],fixedDamage:200,split:[.5,.5],noCounter:true})
+      f.tough=7
+      b.strike(u,"普攻",()=>b.shave(u,f,10,{ignoreWeakness:true}))
+    `)
+    const order=['抵挡控制','开始','分段','分段','合并','完成','实扣','攻击结束','结算完成']
+    assert.deepEqual(notes(r).filter(x=>order.includes(x)),order,lang)
+    assert.ok(!notes(r).includes("不应二次抵挡"))
+    assert.ok(!r.final.units[0].buffs.some(f=>f.debuff))
+  }
+}
+
 // A later rescuer cannot override the first. Direct life loss bypasses
 // beforeHurt and reports no attacker. Drain always leaves one HP.
 {
@@ -124,6 +158,7 @@ for(const [body,expected] of [
   ['setup { preventControl() }',/缺少参数 事件/],
   ['fn forged(e: incomingEvent) { reduceHurt(e,10%) }',/未知类型/],
   ['signal Forged(e: lethalEvent)',/未知类型/],
+  ['on beforeHurt(e) { preventDebuff(e) }',/负面|类型|debuffEvent/],
   ['on beforeHurt(e) { let old=e queue "追加攻击" "滞后" { if true { repeat 1 { reduceHurt(old,50%) } } } }',/不能排队/],
   ['on lethal(e) { queue "追加攻击" "滞后" { preventDeath(e,1) } }',/不能排队/]
 ])assert.throws(()=>create([],{'guard.sre':role(body)}),expected)

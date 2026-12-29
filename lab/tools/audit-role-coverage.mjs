@@ -59,6 +59,38 @@ function audit(file){
       if(count&&levels[slot]>count)levelMismatch.push({line:t.at.line,code:key,slot,level:levels[slot],rows:count})
     }
   }
+  // Follow a lexically bound skillValues row into nested hit callbacks.
+  // A local variable with the same name in another skill gets its own table.
+  function scanRows(node,scope=new Map()){
+    if(!node||typeof node!=='object')return
+    if(Array.isArray(node)){
+      const local=new Map(scope)
+      for(const next of node)scanRows(next,local)
+      return
+    }
+    const call=x=>x?.k==='chain'&&x.x?.name==='skillValues'&&x.steps[0]?.k==='invoke'
+    if(node.k==='let'&&node.dest?.k==='binding'){
+      scanRows(node.x,scope)
+      const v=node.x,name=node.dest.name
+      if(call(v)&&v.steps.length===1)scope.set(name,v.steps[0].args)
+      else scope.delete(name)
+      return
+    }
+    if(node.k==='assign'&&node.x?.k==='var')scope.delete(node.x.name)
+    if(node.k==='lambda'||node.k==='routine'||node.k==='repeat'||node.k==='for'){
+      scope=new Map(scope)
+      for(const p of node.params||[])scope.delete(p.name)
+      scope.delete(node.name)
+    }
+    if(node.k==='chain'){
+      const inline=call(node)
+      const args=inline?node.steps[0].args:scope.get(node.x?.name)
+      const key=node.steps[inline?1:0]
+      if(args&&key?.k==='access'&&key.x)note(args[2],key.x,key,args[1]?.v)
+    }
+    for(const [k,v] of Object.entries(node))if(!['at','end','section'].includes(k))scanRows(v,scope)
+  }
+  scanRows(battle)
   for(const n of all){
     if(n.k==='op'&&n.x?.steps?.at(-1)?.name==='rank'&&n.y.k==='value'){
       ranks.add(n.y.v+(['>','<='].includes(n.op)?1:0))

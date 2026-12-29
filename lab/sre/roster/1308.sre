@@ -1,4 +1,5 @@
 use Battle
+use Relics
 
 // 来自 Content/role-1308.json。Nanoka 4.7.55。
 role R1308 "1308" {
@@ -8,7 +9,7 @@ role R1308 "1308" {
   element "雷"
   energy 0 start 0
   technique "四相断我"
-  coverage "残梦使用独立资源。奇缘默认关闭。负面按同一行动去重，自然跳伤不产残梦。跨波保留集真赤，雨斩分单体和群体削韧。WIP · 同层优先站位，未广播的瞬时负面无法追溯。"
+  coverage "残梦按施放去重，含瞬时负面与刷新。集真赤先比层数，再比精英档和负面数量，仍相同则随机。三次雨斩可分别选敌。自然跳伤不产残梦，跨波保留集真赤。"
   baseStats {hp: 1125.432, atk: 698.544, def: 436.59, spd: 101}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -78,7 +79,18 @@ role R1308 "1308" {
     data fields = {dream: ["残梦", 9], overflow: ["四相断我", 3], affinity: ["奇缘星魂", 1], chase: ["本回合奇缘", 1]}
 
     fn layers(u, e) { return effectFrom(e, "集真赤", u)?.count or 0 }
-    fn high(b, u) { return b.targets().slice().sort(fn(a, c) { return layers(u, c) - layers(u, a) })[0] }
+    // 先打乱，再按负面数、怪物等级（封顶精英）、集真赤稳定排序。
+    // 只在最终并列组取一次随机，避免无并列时消耗随机序列。
+    fn high(b, u, list = null) {
+      let pool = list or b.targets()
+      if pool.length < 2 { return pool[0] }
+      let max = pool.reduce(fn(n, e) { return Math.max(n, layers(u, e)) }, 0)
+      let top = pool.filter(fn(e) { return layers(u, e) == max })
+      let elite = top.filter(fn(e) { return e.elite or e.anchor })
+      if elite.length { top = elite }
+      let count = top.reduce(fn(n, e) { return Math.max(n, negativeCount(e)) }, 0)
+      return b.pick(top.filter(fn(e) { return negativeCount(e) == count }), "集真赤 · 同优先级")
+    }
     fn put(b, u, e, n) {
       if not e or n <= 0 { stop }
       let old = layers(u, e)
@@ -108,14 +120,13 @@ role R1308 "1308" {
     hook setup(b, u) {
       u.known = bag()
       u.pending = bag()
-      if traceEnabled(u, "赤鬼") { gain(b, u, b.pick(b.targets(), "赤鬼"), 5) }
+      if traceEnabled(u, "赤鬼") { gain(b, u, high(b, u), 5) }
       wave(b, u)
     }
     hook modifyHit(b, u, x) {
-      if u.casting { x.s.pen += 100 * talentParam(u, 1) }
-      if u.rank >= 4 and x.tag == "终结技" { x.o.vul = (x.o.vul or 0) + 8 }
+      if u.rank >= 4 and x.tag == "终结技" and hasEffectFrom(x.e, "四魂 · 终结技易伤", u) { x.o.vul = (x.o.vul or 0) + 8 }
       if x.u != u or not x.direct { stop }
-      if u.rank >= 1 and x.e.buffs.some(fn(f) { return f.debuff }) { x.s.cr += 18 }
+      if u.rank >= 1 and negativeCount(x.e) > 0 { x.s.cr += 18 }
       if u.rank >= 6 and x.tag == "终结技" { x.s.pen += 20 }
       if traceEnabled(u, "奈落") and ["普攻", "战技", "终结技"].includes(x.tag) {
         let n = pathMembers(b.party, "虚无").length - 1 + (u.rank >= 2 ? 1 : 0)
@@ -151,11 +162,19 @@ role R1308 "1308" {
     }
     fn restore(b, u) {
       // 最后一名敌人退场时可能没有转移目标。残梦仍在，下批入场时补回差额。
-      let n = b.targets().reduce(fn(sum, e) { return sum + layers(u, e) }, 0)
-      put(b, u, high(b, u), u.state.dream - n)
+      // 同次攻击打空多条阶段血条时，引擎逐个恢复。暂不可选中的敌人也可能保留层数。
+      let n = b.foes.reduce(fn(sum, e) { return sum + layers(u, e) }, 0)
+      if n < u.state.dream { put(b, u, high(b, u), u.state.dream - n) }
     }
-    fn finish(b, u) {
+    fn finish(b, u, effects) {
       if recordable(b) and not u.ultimateAction {
+        // 旧脚本会先 b.buff 后标记负面。即使当次被消耗，动作记录仍持有效果引用。
+        for row in effects {
+          let f = row.effect
+          if not (f.debuff or f.dot or f.control) or f.beneficial { continue }
+          if f.name == "四魂 · 终结技易伤" or f.name == "奥迹" and b.action.kind == "敌方行动" { continue }
+          u.pending.add(row.enemy)
+        }
         for e in b.targets() {
           if e.frozen and not u.known.has(e) { u.pending.add(e) }
           for f in e.buffs {
@@ -166,7 +185,7 @@ role R1308 "1308" {
         }
         if u.pending.size {
           let list = b.targets().filter(fn(e) { return u.pending.has(e) })
-          let target = list.sort(fn(a, c) { return layers(u, c) - layers(u, a) })[0] or high(b, u)
+          let target = list.length ? high(b, u, list) : high(b, u)
           gain(b, u, target, 1)
         }
       }
@@ -183,7 +202,7 @@ role R1308 "1308" {
       if event == "enemyEnter" and u.rank >= 4 {
         for e in x.enemies { b.buff(e, "四魂 · 终结技易伤", 999, {}, u).debuff = true }
       }
-      if ["waveStart", "enemyEnter", "phaseStart"].includes(event) { restore(b, u) }
+      if ["waveStart", "enemyEnter", "phaseStart", "pollutionRefill"].includes(event) { restore(b, u) }
       if event == "turnStart" and x.unit == u {
         u.state.chase = 0
         if u.rank >= 2 { gain(b, u, high(b, u), 1) }
@@ -193,12 +212,14 @@ role R1308 "1308" {
         if f {
           let n = f.count
           f.count = 0
-          put(b, u, high(b, u), n)
+          if n { put(b, u, high(b, u, b.targets().filter(fn(e) { return e.hp > 0 })), n) }
         }
       }
-      if event == "actionResolved" { finish(b, u) }
+      if event == "actionResolved" { finish(b, u, x.enemyEffects or []) }
       if u.casting { stop }
       if ["debuffApplied", "break", "defDown", "weakness"].includes(event) and recordable(b) {
+        if event == "break" and x.applied == false { stop }
+        if not b.foes.includes(x.enemy) { stop }
         if x.effect?.name == "奥迹" and b.action.kind == "敌方行动" { stop }
         u.pending.add(x.enemy)
       }
@@ -226,8 +247,10 @@ role R1308 "1308" {
         let m = b.main()
         gain(b, u, m, u.param("skill", "02", 2))
         b.strike(u, "战技", fn() {
-          for e in aroundTarget(b.targets(), m) { b.deal(u, e, u.param("skill", "02", e == m ? 0 : 1), {label: "八雷飞渡", damageTag: u.rank >= 6 ? "终结技" : "战技", ignoreWeakness: u.rank >= 6, breakPower: e == m ? 20 : 10}) }
-        })
+          splitHits(b, aroundTarget(b.targets(), m), [1, 1, 1, 7], fn(e, w) {
+            b.deal(u, e, w * u.param("skill", "02", e == m ? 0 : 1), {label: "八雷飞渡", damageTag: u.rank >= 6 ? "终结技" : "战技", ignoreWeakness: u.rank >= 6, breakPower: w * (e == m ? 20 : 10)})
+          })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
       }
     }
 
@@ -238,10 +261,13 @@ role R1308 "1308" {
         u.casting = true
         u.ultimateAction = true
         u.state.dream = 0
+        let mods = {}
+        for k in ["物理", "火", "冰", "风", "雷", "虚数", "量子"] { mods[k + "ResDown"] = 100 * talentParam(u, 1) }
+        for e in b.targets() { applyDebuff(b, u, e, "红叶时雨 · 降抗", 999, mods) }
         b.strike(u, "终结技", fn() {
           repeat 3 as i {
-            let m = high(b, u)
-            if not m { break }
+            if not b.targets().length { break }
+            let m = b.segmentTarget("啼泽雨斩 · 第 " + (i + 1) + " 斩", high(b, u))
             let mark = effectFrom(m, "集真赤", u)
             let removed = Math.min(3, mark?.count or 0)
             if removed and traceEnabled(u, "雷心") {
@@ -249,15 +275,20 @@ role R1308 "1308" {
               b.buff(u, "雷心", 3, {dmg: 30 * n}).count = n
             }
             if mark { mark.count -= removed }
-            b.deal(u, m, p[0], {label: "啼泽雨斩", breakPower: 5, ignoreWeakness: true})
+            let weights = i == 0 ? [1, 1] : i == 1 ? [3, 3, 4] : [1]
+            splitHits(b, [m], weights, fn(e, w) {
+              b.deal(u, e, p[0] * w, {label: "啼泽雨斩", breakPower: 5 * w, ignoreWeakness: true})
+            })
             if removed {
               for e in b.targets() { b.deal(u, e, Math.min(p[4], p[1] * (1 + removed)), {label: "集真赤", breakPower: 5, ignoreWeakness: true}) }
             }
           }
-          for e in b.targets() {
-            e.buffs = e.buffs.filter(fn(f) { return f.name != "集真赤" })
-            b.deal(u, e, p[2], {label: "黄泉返渡", breakPower: 5, ignoreWeakness: true})
+          for e in b.foes {
+            e.buffs = e.buffs.filter(fn(f) { return f.name != "集真赤" or f.by != u.uid })
           }
+          splitHits(b, b.targets(), [1, 9], fn(e, w) {
+            b.deal(u, e, p[2] * w, {label: "黄泉返渡", breakPower: 5 * w, ignoreWeakness: true})
+          })
           if traceEnabled(u, "雷心") {
             repeat 6 as i {
               if not b.targets().length { break }
@@ -265,9 +296,12 @@ role R1308 "1308" {
             }
           }
         })
+        for e in b.foes {
+          e.buffs = e.buffs.filter(fn(f) { return f.name != "红叶时雨 · 降抗" or f.by != u.uid })
+        }
         u.casting = false
         if u.state.overflow {
-          gain(b, u, b.targets().length ? b.pick(b.targets()) : null, u.state.overflow)
+          gain(b, u, high(b, u), u.state.overflow)
           u.state.overflow = 0
         }
       }

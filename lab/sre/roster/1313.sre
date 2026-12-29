@@ -8,7 +8,7 @@ role R1313 "1313" {
   element "虚数"
   energy 130 start 65
   technique "荣光之秘"
-  coverage "战技优先队友，终结技排除自身，蒙福者按星期日回合递减。拉条同时涵盖独立召唤物、忆灵及同袍持有的龙灵。WIP · 特殊召唤物的伤害归属以攻击标记为准。"
+  coverage "战技同时强化角色和在场忆灵，分别解除一个负面效果。召唤物与同袍的龙灵可一起拉条。一魂按每段伤害来源判定，本体无视 16% 防御，召唤物无视 40%。"
   baseStats {hp: 1241.856, atk: 640.332, def: 533.61, spd: 96}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -70,14 +70,17 @@ role R1313 "1313" {
       return list
     }
     fn gift(b, u, v, skill) {
+      let list = sprite(v) ? [v, sprite(v)] : [v]
       if u.state.tech {
-        b.buff(v, "荣光之秘", 2, {dmg: 50}, u)
+        for t in list { b.buff(t, "荣光之秘", 2, {dmg: 50}, u) }
         u.state.tech = 0
       }
       b.emit("targetAlly", {unit: u, target: v, kind: skill ? "战技" : "终结技"})
       if skill or u.rank >= 6 {
-        let count = u.rank >= 6 ? Math.min(3, (effectFrom(v, "倾诉之肉身", u)?.count or 0) + 1) : 1
-        b.buff(v, "倾诉之肉身", talentParam(u, 1) + (u.rank >= 6 ? 1 : 0), {cr: 100 * talentParam(u) * count}, u).count = count
+        for t in list {
+          let count = u.rank >= 6 ? Math.min(3, (effectFrom(t, "倾诉之肉身", u)?.count or 0) + 1) : 1
+          b.buff(t, "倾诉之肉身", talentParam(u, 1) + (u.rank >= 6 ? 1 : 0), {cr: 100 * talentParam(u) * count}, u).count = count
+        }
       }
     }
     hook setup(b, u) {
@@ -98,10 +101,14 @@ role R1313 "1313" {
       if u.rank >= 6 and effectFrom(v, "倾诉之肉身", u) { p.cd += Math.max(0, p.cr - 100) * 2 }
     }
     hook modifyHit(b, u, x) {
-      if u.rank < 1 or x.src.isMemo or not x.attack or not effectFrom(x.u, "纸与仪典的恩赐", u) { stop }
+      if x.src.isMemo {
+        if u.rank >= 6 and effectFrom(x.src, "倾诉之肉身", u) { x.s.cd += Math.max(0, x.s.cr - 100) * 2 }
+        stop
+      }
+      if u.rank < 1 or not x.attack or not effectFrom(x.u, "纸与仪典的恩赐", u) { stop }
       // 本体已获得16%，召唤物补差额。托帕普攻即使算追击，也不等于账账攻击。
-      let summoned = x.attack.summon or x.attack.numby or (x.u.rabbitClock and b.isFollow(x.tag) and x.o.label?.startsWith("浮元"))
-      if summoned and x.attack.unit == x.u { x.o.ignore = (x.o.ignore or 0) + 24 }
+      let summoned = x.o.summon or (x.direct and x.attack.unit == x.u and (x.attack.summon or x.attack.numby))
+      if summoned { x.o.ignore = (x.o.ignore or 0) + 24 }
     }
 
     basic "闪烁的劝诫" {
@@ -121,7 +128,10 @@ role R1313 "1313" {
         let m = sprite(v)
         let p = skillValues(u, "skill", "02")
         gift(b, u, v, true)
-        if traceEnabled(u, "掌中安港") { cleanseDebuffs(b, v, false, 1, true) }
+        if traceEnabled(u, "掌中安港") {
+          cleanseDebuffs(b, v, false, 1, true)
+          if m { cleanseDebuffs(b, m, false, 1, true) }
+        }
         let clocks = companions(b, v)
         let bonus = 100 * (p[1] + (clocks.size or v.summonActive ? p[3] : 0))
         b.buff(v, "纸与仪典的恩赐", p[2], {dmg: bonus, ignore: u.rank >= 1 ? 16 : 0}, u)

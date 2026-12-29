@@ -8,7 +8,7 @@ role R8004 "8004" {
   element "火"
   energy 120 start 60
   technique "守护者召令"
-  coverage "灼热意志与终结技免耗分开计算。WIP · 与其他护盾共享吸收池。"
+  coverage "灼热意志与终结技免耗分开计算。秘技盾和天赋盾分别计时，受击时各来源同步扣减。"
   baseStats {hp: 1241.856, atk: 601.524, def: 606.375, spd: 95}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -66,11 +66,8 @@ role R8004 "8004" {
       let n = p.def * talentParam(u) + talentParam(u, 3) + (u.rank >= 2 ? p.def * 0.02 + 27 : 0)
       let list = tech ? [u] : fieldTargets(b)
       for v in list {
-        let old = v.shield
-        v.shield = Math.max(old, (tech ? p.def * 0.3 + 384 : n) * (1 + p.shieldBonus / 100))
-        let effect = b.buff(v, "筑城者遗宝", tech ? 1 : talentParam(u, 1), {}, u)
-        effect.srShield = true
-        b.emit("shield", {unit: v, from: u, effect: effect, amount: v.shield - old})
+        let amount = (tech ? p.def * tableParam(u, "07", 1, 0) + tableParam(u, "07", 1, 1) : n) * (1 + p.shieldBonus / 100)
+        b.grantShield(v, u, tech ? "守护者召令" : "筑城者遗宝", tech ? tableParam(u, "07", 1, 2) : talentParam(u, 1), amount)
       }
     }
     fn add(u) { u.state.will = Math.min(talentParam(u, 2), u.state.will + 1) }
@@ -120,7 +117,7 @@ role R8004 "8004" {
             let p = b.stat(u)
             b.deal(u, e, 1, {base: n * p.atk + (u.rank >= 1 ? p.def * (plus ? 0.5 : 0.25) : 0), label: plus ? "强化普攻" : "穿彻坚冰的烈芒", breakPower: plus and e == m ? 20 : 10})
           }
-        })
+        }, {primary: m, targets: list})
         if plus {
           if not u.state.free { u.state.will -= 4 }
           u.state.free = 0
@@ -155,7 +152,7 @@ role R8004 "8004" {
           for e in b.targets() {
             b.deal(u, e, 1, {base: p.atk * u.param("ultimate", "03") + p.def * u.param("ultimate", "03", 1), label: "陷阵无回的炎枪", breakPower: 20})
           }
-        })
+        }, {targets: b.targets()})
         u.state.free = 1
         fort(u)
         shield(b, u)

@@ -135,6 +135,7 @@ function srAPI(){
  ])prop('unit',names,type,(u,c)=>get(needUnit(u),c))
  for(const [names,key,t] of [
    ['战斗开始|boot','boot'],['攻击开始|attackStart','attackStart','attack'],['攻击结束|attackEnd','attackEnd','attack'],
+   ['攻击结算完毕|attackResolved','attackResolved','attack'],['实际削韧|stanceDamage','stanceDamage','stanceEvent'],
    ['造成伤害|damage','damage','hit'],['换波|waveStart','waveStart','entry'],['敌人入场|enemyEnter','enemyEnter','entry'],
    ['敌人离场|enemyLeave','enemyLeave','leave'],['转阶段|phaseStart','phaseStart','entry'],
    ['生命流失|hpLoss','hpLoss','loss'],['受到治疗|healed','healed','heal'],['倒下|death','death','actor'],
@@ -150,19 +151,21 @@ function srAPI(){
    ['忆灵受击前|beforeMemoHurt','beforeMemoHurt','incomingEvent'],['忆灵受击|memoHurt','memoHurt','memoHurtEvent'],
    ['忆灵生命流失|memoLoss','memoLoss','memoLossEvent'],['忆灵受到治疗|memoHeal','memoHeal','memoHealEvent'],
    ['忆灵倒下|memoDefeat','memoDefeat','memoHurtEvent'],
+   ['自身负面免疫判定|beforeSelfDebuff','beforeSelfDebuff','debuffEvent'],['负面附加前|beforeDebuff','beforeDebuff','debuffEvent'],
    ['受控前|beforeControl','beforeControl','controlEvent'],['受击前|beforeHurt','beforeHurt','incomingEvent'],
    ['致命伤害|lethal','lethal','lethalEvent'],
-   ['受击|hurt','hurt','hurt'],['战技点消耗|spent','spent','spent'],['回能后|energized','energized','gain'],
+   ['受击分段损血|hurtPart','hurtPart','hurt'],['受击|hurt','hurt','hurt'],['战技点消耗|spent','spent','spent'],['回能后|energized','energized','gain'],
    ['行动结算|actionResolved','actionResolved','resolved'],['击破|break','break','kill'],
    ['状态变化|statusChange','srStatusChange','statusEvent'],['指定友方后|allyTargeted','targetAlly','targetEvent'],
    ['资源变化|resourceChange','srResourceChange','resourceEvent'],
    ['战技点恢复|spGain','spGain','spEvent'],['弱点击破|weaknessBroken','weaknessBroken','kill'],
-   ['敌方回合开始|enemyTurnStart','enemyTurnStart','actor'],['敌方单次攻击结束|enemyAttackStepEnd','enemyAttackStepEnd','enemyAttackStep'],['敌方攻击结束|enemyAttackEnd','enemyAttackEnd','enemyAttack'],
+   ['敌方回合开始|enemyTurnStart','enemyTurnStart','actor'],['敌方单次攻击开始|enemyAttackStepStart','enemyAttackStepStart','enemyAttackStart'],
+   ['敌方单次攻击结束|enemyAttackStepEnd','enemyAttackStepEnd','enemyAttackStep'],['敌方攻击结束|enemyAttackEnd','enemyAttackEnd','enemyAttack'],
    ['攻击本体结束|attackPayloadEnd','attackPayloadEnd','attack'],['超击破结算前|beforeSuperBreak','beforeSuperBreak','attack'],
    ['超击破结算后|afterSuperBreak','afterSuperBreak','attack']
  ])event(names,key,t)
- for(const type of ['actor','attack','hit','kill','turn','spent','gain','resolved','loss','heal','move','hurt','statusEvent','targetEvent','enemyAttack','enemyAttackStep','spEvent'])prop(type,'单位|unit','unit',x=>x.unit)
- for(const type of ['hit','kill','leave'])prop(type,'目标|enemy','unit',x=>x.enemy)
+ for(const type of ['actor','attack','hit','kill','turn','spent','gain','resolved','loss','heal','move','hurt','statusEvent','targetEvent','enemyAttack','enemyAttackStart','enemyAttackStep','spEvent','stanceEvent'])prop(type,'单位|unit','unit',x=>x.unit)
+ for(const type of ['hit','kill','leave','stanceEvent'])prop(type,'目标|enemy','unit',x=>x.enemy)
  for(const type of ['attack','entry'])prop(type,'目标集|enemies','group',x=>Array.from(x.enemies))
  for(const type of ['statusEvent','targetEvent'])prop(type,'目标|target','unit',x=>x.target)
  for(const type of ['status','statusEvent'])prop(type,'名称|name','text',x=>x.name)
@@ -202,22 +205,32 @@ function srAPI(){
  prop('targetEvent','群体|group','bool',x=>!!x.group)
  prop('spEvent','实际|actual','num',x=>x.amount)
  prop('enemyAttack','目标集|targets','group',x=>x.victims.slice())
- prop('enemyAttackStep','目标集|targets','group',x=>x.victims.slice())
+ for(const type of ['enemyAttackStart','enemyAttackStep']){
+   prop(type,'目标集|targets','group',x=>x.victims.slice())
+   prop(type,'索引|step','num',x=>x.step)
+   prop(type,'总次数|segments','num',x=>x.segments)
+   prop(type,'不可反击|noCounter','bool',x=>!!x.noCounter)
+ }
  prop('enemyAttackStep','带盾目标|shielded','group',x=>x.shielded.slice())
- prop('enemyAttackStep','索引|step','num',x=>x.step)
- prop('enemyAttackStep','总次数|segments','num',x=>x.segments)
+ prop('stanceEvent','削韧量|amount','num',x=>x.amount)
+ prop('stanceEvent','虚韧性|exo','bool',x=>!!x.exo)
+ prop('stanceEvent','转移|transfer','bool',x=>!!x.transfer)
  prop('round','轮次|number','num',x=>x.round)
  prop('move','名称|name','text',x=>x.move.name)
  prop('move','类别|kind','text',x=>x.move.kind)
  prop('move','额外|extra','bool',x=>!!x.extra)
  prop('move','强化|enhanced','bool',x=>x.move===x.unit.role.enhanced)
- for(const type of ['controlEvent','incomingEvent','lethalEvent']){
+ for(const type of ['controlEvent','debuffEvent','incomingEvent','lethalEvent']){
    prop(type,'单位|unit','unit',x=>x.unit)
    prop(type,'来源|from','unit',x=>x.from)
  }
- for(const type of ['controlEvent','lethalEvent'])prop(type,'已阻止|prevented','bool',x=>!!x.prevent)
- prop('controlEvent','名称|name','text',x=>x.name)
- prop('controlEvent','持续回合|turns','num',x=>x.turns)
+ for(const type of ['controlEvent','debuffEvent','lethalEvent'])prop(type,'已阻止|prevented','bool',x=>!!x.prevent)
+ for(const type of ['controlEvent','debuffEvent']){
+   prop(type,'名称|name','text',x=>x.name)
+   prop(type,'持续回合|turns','num',x=>x.turns)
+ }
+ prop('debuffEvent','控制|control','bool',x=>!!x.control)
+ prop('debuffEvent','持续伤害|dot','bool',x=>!!x.dot)
  prop('incomingEvent','当前伤害|amount','num',x=>x.amount)
  prop('incomingEvent','有盾|shielded','bool',x=>!!x.shielded)
  prop('lethalEvent','施救者|rescuer','unit',x=>x.source)
@@ -305,6 +318,7 @@ function srAPI(){
  fn('可转化属性|convertible','目标|target:unit 属性|stat:text','num',(c,u,k)=>c.b.stat(ally(u),true)[stat(k)]??0,'panel')
  fn('主目标|main','', 'unit',c=>c.b.main(),'choose')
  fn('指定敌方|chooseEnemy','列表|list:group 默认|preferred:unit','unit',(c,list,t)=>c.b.chooseEnemy(list,t),'choose')
+ fn('分段选敌|segmentTarget','标题|title:text 默认|preferred:unit?','unit',(c,title,t)=>c.b.segmentTarget(title,t),'choose')
  fn('指定友方|chooseAlly','列表|list:group 默认|preferred:unit','unit',(c,list,t)=>c.b.chooseAlly(list,t),'choose')
  fn('随机目标|pick','列表|list:group 记录|label:text','unit',(c,xs,label)=>c.b.pick(xs,label),'choose')
  fn('随机数|random','记录|label:text','num',(c,label)=>c.b.random(label),'choose')
@@ -316,6 +330,7 @@ function srAPI(){
    if(!Number.isFinite(n)||n<0)throw Error('治疗量应为非负有限数')
    event.raw=n
  })
+ intercept('阻止负面|preventDebuff','debuffEvent','',(_,event)=>{event.prevent=true})
  intercept('阻止控制|preventControl','controlEvent','',(_,event)=>{event.prevent=true})
  intercept('降低受伤|reduceHurt','incomingEvent','比例|ratio:num',(_,event,ratio)=>{
    if(!Number.isFinite(ratio)||ratio<0||ratio>1)throw Error('减伤比例须在 0% 至 100% 之间')
@@ -342,10 +357,7 @@ function srAPI(){
    if(!Number.isInteger(t)||t<=0||n<0)throw Error('护盾需要正整数回合和非负护盾值')
    ally(u)
    requireFreeMark(c,u,name)
-   const f=c.b.buff(u,name,t,{},c.u)
-   f.srShield=true
-   u.shield=n
-   c.b.emit('shield',{unit:u,from:c.u,amount:n,effect:f})
+   c.b.grantShield(u,c.u,name,t,n)
  })
  act('消耗生命|drain','目标|target:unit 数值|amount:num',(c,u,n)=>{if(n<0)throw Error('生命消耗不可为负');c.b.drain(ally(u),n,c.u)})
  act('治疗|heal','目标|target:unit 数值|amount:num',(c,u,n)=>{if(n<0)throw Error('治疗不可为负');c.b.heal(ally(u),n,c.u)})

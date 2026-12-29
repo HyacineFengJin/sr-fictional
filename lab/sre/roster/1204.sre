@@ -8,7 +8,7 @@ role R1204 "1204" {
   element "雷"
   energy 130 start 65
   technique "摄召威灵"
-  coverage "独立神君时钟，可受星期日拉条、逐段随机与易伤、可选奇缘。WIP 控制期间采用暂停时钟。"
+  coverage "神君受控期间照常计时，到期时若景元仍受控则跳过攻击并保留段数，重新计时。支持星期日拉条、逐段随机与易伤、可选奇缘。"
   baseStats {hp: 1164.24, atk: 698.544, def: 485.1, spd: 99}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -60,7 +60,11 @@ role R1204 "1204" {
       let s = u.state
       s.queued = 0
       u.summonClock.gauge = 10000
-      if u.buffs.some(fn(f) { return f.control }) { stop }
+      if u.buffs.some(fn(f) { return f.control }) {
+        b.action.kind = "受控"
+        b.action.label = "神君 · 景元受控"
+        stop
+      }
       b.strike(u, "追加攻击", fn() {
         repeat s.hits as i {
           if not b.targets().length { break }
@@ -99,7 +103,6 @@ role R1204 "1204" {
       u.summonClock = {
         name: "神君", gauge: 10000, remainingKey: "lightningLordAV",
         get hp() { return u.hp },
-        get paused() { return u.buffs.some(fn(f) { return f.control }) },
         speed: fn() { return u.param("talent", "04", 0) + (s.hits - u.param("talent", "04", 3)) * u.param("talent", "04", 2) }
       }
       b.addClock(u.summonClock, fn() {
@@ -139,7 +142,7 @@ role R1204 "1204" {
           splitHits(b, b.targets(), [4, 3, 3], fn(e, w) {
             b.deal(u, e, u.param("skill", "02", 0) * w, {breakPower: 10 * w})
           })
-        })
+        }, {targets: b.targets()})
         charge(b, u, u.param("skill", "02", 1) + (u.state.empowered ? 6 : 0))
         if traceEnabled(u, "遣将") { b.buff(u, "遣将", 2, {cr: 10}) }
         b.energy(u, 30)
@@ -150,7 +153,7 @@ role R1204 "1204" {
       run: fn(b, u) {
         b.strike(u, "终结技", fn() {
           for e in b.targets() { b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20}) }
-        })
+        }, {targets: b.targets()})
         charge(b, u, u.param("ultimate", "03", 1) + (u.state.empowered ? 12 : 0))
         b.energy(u, 5)
       }

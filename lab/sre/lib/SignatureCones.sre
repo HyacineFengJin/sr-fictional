@@ -490,10 +490,7 @@ library SignatureCones {
           if u.shield > 0 { x.amount *= 1 - u.lc[4] }
         } else if u.hp > 0 and not u.shield and u.turn >= (u.eq.memoryReady or 0) {
           u.eq.memoryReady = u.turn + u.lc[3]
-          u.shield = b.stat(u).hp * u.lc[1] * (1 + b.stat(u).shieldBonus / 100)
-          let effect = b.buff(u, "记忆的质料", u.lc[2], {}, u)
-          effect.srShield = true
-          b.emit("shield", {unit: u, from: u, effect: effect})
+          b.grantShield(u, u, "记忆的质料", u.lc[2], b.stat(u).hp * u.lc[1] * (1 + b.stat(u).shieldBonus / 100))
         }
       }
     }

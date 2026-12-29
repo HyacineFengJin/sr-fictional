@@ -8,7 +8,7 @@ role R8010 "8010" {
   element "雷"
   energy 160 start 80
   technique "燃起来了！"
-  coverage "欢愉技分弹射和全体均分两段。WIP · 秘技采用大概率档，升格以在场最高好活当赏计算。"
+  coverage "秘技可选实际结果或按普通抽取分界判定。升格时以角色最高绝活共赏触发主角光环，排除忆灵和转换真伤。战技的固定好活在伤害后获得。"
   baseStats {hp: 1086.624, atk: 465.696, def: 630.63, spd: 106}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -77,10 +77,38 @@ role R8010 "8010" {
         x.o.base = u.stage * asc(b, u, 2) / (x.u.param("show", "20", 1) * (x.u.rank >= 4 ? 1.25 : 1))
       }
     }
-    fn best(b) { return Math.max(...b.living().map(fn(v) { return v.state.good or 0 })) }
+    // 两处都读 ElationEchoPoint。主角光环额外指定 RemoveBattleEvent.RemoveServant。
+    fn best(b, charactersOnly = false) {
+      let members = b.living()
+      if not charactersOnly {
+        for t in b.living() {
+          if t.memosprite?.active and (t.memosprite.targetable or t.memosprite.inField) { members.push(t.memosprite.unit) }
+        }
+      }
+      return members.reduce(fn(n, v) { return Math.max(n, v?.state?.good or 0) }, 0)
+    }
     hook setup(b, u) {
       if u.tech {
-        for v in teamTargets(b) { b.buff(v, "燃起来了！", 3, {el: 20}, u) }
+        // 已知结果直接指定。模拟连用时抽到大档即停，保底间隔未公开。
+        let result = b.option("Trailblazer/technique", "roll", {
+          group: "开拓者·欢愉", label: "燃起来了！",
+          choices: {roll: "按下方设置抽取", big: "开怀大笑", small: "忍俊不禁"}
+        })
+        let big = result == "big"
+        if result == "roll" {
+          let uses = Math.floor(b.option("Trailblazer/uses", 1, {group: "开拓者·欢愉", label: "最多使用次数 · 开怀大笑即停", min: 1, max: 99}))
+          let pity = Math.floor(b.option("Trailblazer/pity", 0, {group: "开拓者·欢愉", label: "自定第几次保底（未公布）· 0 关闭", min: 0, max: 99}))
+          let misses = Math.floor(b.option("Trailblazer/misses", 0, {group: "开拓者·欢愉", label: "初始连续小档次数 · 仅保底生效", min: 0, max: 99}))
+          repeat uses as i {
+            if (pity > 0 and misses >= pity - 1) or Math.floor(b.random("燃起来了！") * 100) >= 60 {
+              big = true
+              break
+            }
+            misses += 1
+          }
+        }
+        let rate = tableParam(u, "07", 1, big ? 0 : 2)
+        for v in teamTargets(b) { b.buff(v, big ? "开怀大笑" : "忍俊不禁", tableParam(u, "07", 1, 4), {el: rate * 100}, u) }
       }
     }
     hook modifiers(b, u, v, p) {
@@ -100,7 +128,7 @@ role R8010 "8010" {
     }
     data show = {
       name: "我说欢愉，你耳朵聋吗？",
-      run: fn(b, u, n) {
+      run: fn(b, u, n, scale = 1) {
         let p = skillValues(u, "show", "20")
         if u.rank >= 6 { b.buff(u, "六魂", 3, {cd: 100}) }
         b.strike(u, "欢愉技", fn() {
@@ -109,10 +137,10 @@ role R8010 "8010" {
           }
           repeat p[0] as i {
             if not b.targets().length { break }
-            elHit(b, u, b.pick(b.targets()), p[1], "我说欢愉，你耳朵聋吗？", {points: n})
+            elHit(b, u, b.pick(b.targets()), p[1] * scale, "我说欢愉，你耳朵聋吗？", {points: n})
           }
           let list = b.targets()
-          for e in list { elHit(b, u, e, p[2] / list.length, "我说欢愉，你耳朵聋吗？", {points: n, breakPower: 20}) }
+          for e in list { elHit(b, u, e, p[2] * scale / list.length, "我说欢愉，你耳朵聋吗？", {points: n, breakPower: 20}) }
         })
         b.energy(u, 5)
       }
@@ -131,14 +159,18 @@ role R8010 "8010" {
       kind: "战技",
       run: fn(b, u) {
         b.pay(u)
-        charge(b, u, u.param("skill", "02", 1) + u.state.bonus)
+        // PointB3 的额外好活在伤害前入账，战技固定值在 DamagePerformFinish 之后。
+        if u.state.bonus { charge(b, u, u.state.bonus) }
         u.state.bonus = 0
         b.strike(u, "战技", fn() {
           for e in b.targets() {
             b.deal(u, e, u.param("skill", "02"), {label: "风暴甚是喧嚣", breakPower: 20})
-            if u.state.good { elHit(b, u, e, talentParam(u, 2), "英雄一笑，生死难料", {points: best(b)}) }
           }
-        })
+          if u.state.good {
+            for e in b.targets() { elHit(b, u, e, talentParam(u, 2), "英雄一笑，生死难料", {points: best(b)}) }
+          }
+        }, {targets: b.targets()})
+        charge(b, u, u.param("skill", "02", 1))
         if u.rank >= 1 { u.state.stack = Math.min(3, u.state.stack + 1) }
         b.energy(u, 30)
       }
@@ -148,31 +180,35 @@ role R8010 "8010" {
       allies: true,
       run: fn(b, u) {
         let p = skillValues(u, "ultimate", "03")
-        let list = b.available()
-        let v = b.chooseAlly(list, list.find(fn(a) { return a != u and a.role.show }) or list.find(fn(a) { return a != u }) or u)
+        let list = fieldTargets(b)
+        let v = b.chooseAlly(list, list.find(fn(a) { return a != u and a.role?.show }) or list.find(fn(a) { return a != u }) or u)
         b.emit("targetAlly", {unit: u, target: v, kind: "终结技"})
         b.joy(p[5])
         let allies = b.world.asc ? teamTargets(b) : [v]
         for t in allies { b.buff(t, "放心飞，开拓永相随！", p[1], {cd: p[0] * 100 + (b.world.asc ? asc(b, u, 0) * 100 : 0)}, u) }
         cleanseDebuffs(b, v, true)
         if u.rank >= 2 { b.buff(v, "二魂", 2, {el: 12}, u) }
-        if v.role.show {
+        if v.role?.show {
           charge(b, v, p[3] + 2 * u.state.stack)
           let name = v.role.show.name
           let title = isRoutine(name) ? name(b, v) : name
-          if b.world.asc and matchesRole(v, "1511") {
+          let halo = b.world.asc and matchesRole(v, "1511")
+          let total = null
+          if halo {
+            let n = best(b, true)
             b.enqueue(u, "欢愉技", "主角光环", fn() {
-              let n = best(b)
               b.emit("showStart", {unit: u, n: n})
-              let before = b.action.damage
-              b.world.showMult = 1 + asc(b, u, 1)
-              u.role.show.run(b, u, n)
-              b.world.showMult = 1
-              u.stage = b.action.damage - before
+              let start = b.action.hits.length
+              u.role.show.run(b, u, n, 1 + asc(b, u, 1))
+              // DamageRecorder 的 IgnoreConvert 只记录这次插入技，不带入转换真伤。
+              total = b.action.hits.slice(start).reduce(fn(sum, h) {
+                return sum + (h.converted or h.owner != u.uid ? 0 : h.value)
+              }, 0)
             })
           }
           b.enqueue(v, "欢愉技", title, fn() {
             b.emit("showStart", {unit: v, n: p[4]})
+            u.stage = total
             v.role.show.run(b, v, p[4])
             u.stage = null
           })

@@ -21,6 +21,18 @@ for(const id of [8002,1510]){
   }
  }
 }
+// 合计列只展示理论上限。黄泉连续三斩各消三层，飞霄六击皆用对应倍率。
+for(let i=0;i<15;i++){
+ const p=lab.kits[1308].params['03'][i]
+ close(p[4],4*p[1])
+ close(p[5],3*(p[0]+p[4])+p[2])
+ close(p[6],3*p[4]+p[2])
+ const t=lab.kits[1220].params,u=t['03'][i]
+ for(const key of ['08','09']){
+  const [base,extra]=t[key][i]
+  close(u[3],u[2]*(base+extra)+u[0])
+ }
+}
 for(const rank of [0,5])for(const n of [1,3]){
  const [r]=run(ultimate,8002,{rank,configure:clean(n)})
  const [single,main,side]=lab.kits[8002].params['03'][rank===5?11:9]
@@ -36,4 +48,4 @@ for(const rank of [0,3,5])for(const n of [1,2,3]){
  assert.equal(new Set(tail.map(h=>h.targetId)).size,n)
  for(const h of tail)close(h.n,total/n)
 }
-console.log('通过 · 8002 和 1510 终结技汇总、8010 均分')
+console.log('通过 · 8002、1510、1308 和 1220 终结技汇总、8010 均分')

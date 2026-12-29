@@ -8,7 +8,7 @@ role R1109 "1109" {
   element "火"
   energy 120 start 60
   technique "哎！瞧这一团糟"
-  coverage "终结技后保留强化至下一次战技。强化战技在主副目标伤害后逐个触发已灼烧目标的天赋，最后施加主目标灼烧。WIP · 多目标处理次序和已致死目标的追结算待核。"
+  coverage "终结技后保留强化至下一次战技。强化战技在主副目标伤害后逐个触发已灼烧目标的天赋，最后施加主目标灼烧。对命中名单内的灼烧目标随机不放回结算，包含本次直伤致死者。"
   baseStats {hp: 1340.64, atk: 617.4, def: 352.8, spd: 94}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -77,19 +77,19 @@ role R1109 "1109" {
       if c.u == u and u.rank >= 6 and burning(c.e) { c.s.dmg += 20 }
     }
 
-    fn aid(b, u, center) {
+    fn aid(b, u, center, neighbors = null) {
       if u.rank >= 4 {
-        for e in aroundTarget(b.targets(), center) { if e != center { burn(b, u, e, 1) } }
+        for e in (neighbors or aroundTarget(b.targets(), center)) { if e != center and b.targetable(e) { burn(b, u, e, 1) } }
       }
       if traceEnabled(u, "童真") { b.heal(u, b.stat(u).hp * 0.05 * (1 + b.stat(u).healing / 100), u) }
     }
 
-    fn ignite(b, u, m, center, enhanced = false) {
-      if not m or not b.targetable(m) or not burning(m) { stop }
+    fn ignite(b, u, m, center, neighbors = null) {
+      if not m or m.dismissed or (not neighbors and not b.targetable(m)) or not burning(m) { stop }
       b.energy(u, u.param("talent", "04", 1))
-      if enhanced { aid(b, u, center) }
-      b.deal(u, m, u.param("talent", "04", 0), {label: "哈！火上浇油", additional: true})
-      if not enhanced { aid(b, u, center) }
+      if neighbors { aid(b, u, center, neighbors) }
+      b.deal(u, m, u.param("talent", "04", 0), {label: "哈！火上浇油", additional: true, finishHit: Boolean(neighbors)})
+      if not neighbors { aid(b, u, center) }
     }
 
     hook on(b, u, event, x) {
@@ -107,12 +107,12 @@ role R1109 "1109" {
               ignite(b, u, m, m)
             }
             for e in b.targets() {
-              if statusLands(b, u, e, tableParam(u, "07", 1, 0), "哎！瞧这一团糟") {
+              if statusLands(b, u, e, tableParam(u, "07", 1, 0), "哎！瞧这一团糟", 0, "灼烧") {
                 applyDot(b, u, e, "虎克 · 秘技灼烧", tableParam(u, "07", 1, 2), {kind: "灼烧", element: "火", multiplier: tableParam(u, "07", 1, 1)})
               }
             }
           })
-        }, 0)
+        }, -70)
       }
     }
 
@@ -133,26 +133,26 @@ role R1109 "1109" {
       kind: "战技",
       run: fn(b, u) {
         b.pay(u)
+        let boost = u.state.boost
+        let m = b.main()
+        let list = boost ? aroundTarget(b.targets(), m) : [m]
         b.strike(u, "战技", fn() {
-          let boost = u.state.boost
-          let m = b.main()
-          let list = aroundTarget(b.targets(), m)
           b.deal(u, m, boost ? u.param("skill", "09") : u.param("skill", "02", 0), {label: "嘿！记得虎克吗", breakPower: 20, dmg: boost and u.rank >= 1 ? 20 : 0})
           if boost {
             for e in list {
               if e != m { b.deal(u, e, u.param("skill", "09", 4), {label: "嘿！记得虎克吗", breakPower: 10, dmg: u.rank >= 1 ? 20 : 0}) }
             }
-            // Skill21_Phase02：Retarget 无 MaxNumber。先锁定灼烧名单，四魂新挂的灼烧不追加本次判定。
-            let pool = list.filter(fn(v) { return burning(v) and b.targetable(v) })
+            // Skill21_Phase02：IncludeLimbo 包括本击致死目标。四魂仍以原主目标的相邻位置为准。
+            let pool = list.filter(fn(v) { return burning(v) and not v.dismissed })
             repeat pool.length as i {
               let target = b.pick(pool, "火上浇油")
               pool = pool.filter(fn(v) { return v != target })
-              ignite(b, u, target, m, true)
+              ignite(b, u, target, m, list)
             }
             u.state.boost = false
           } else { ignite(b, u, m, m) }
-          burn(b, u, m, boost ? u.param("skill", "09", 1) : u.param("skill", "02", 1), boost)
-        })
+          if b.targetable(m) { burn(b, u, m, boost ? u.param("skill", "09", 1) : u.param("skill", "02", 1), boost) }
+        }, {finishLethalCut: u.state.boost, primary: m, targets: list})
         b.energy(u, 30)
       }
     }

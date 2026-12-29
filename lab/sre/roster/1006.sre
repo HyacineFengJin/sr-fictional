@@ -1,7 +1,7 @@
 use Battle
 use Relics
 
-// 来自 Content/role-1006.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+// 来自 Content/role-1006.json。Nanoka 4.7.55，强化版。见核查-削韧与弱点。
 role R1006 "1006" {
   identity "1006"
   name "银狼"
@@ -9,7 +9,7 @@ role R1006 "1006" {
   element "量子"
   energy 110 start 55
   technique "|强制结束进程|"
-  coverage "强化版。优先首位属性，弱点转移沿用剩余回合。WIP · 同优先级转移随机，缺陷优先补缺，三种齐全后随机刷新。"
+  coverage "强化版。优先植入编队首位属性，已有则从缺少的队伍属性中选。转移优先精英及以上并重置时长。缺陷优先补缺，三种齐全后随机刷新。"
   baseStats {hp: 1047.816, atk: 640.332, def: 460.845, spd: 107}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -64,10 +64,16 @@ role R1006 "1006" {
     data fields = {}
 
     fn flaw(b, u, e, chance) {
-      if not b.targetable(e) or not statusLands(b, u, e, chance, "缺陷") { stop }
+      if not b.targetable(e) { stop }
       let names = ["缺陷 · 攻击", "缺陷 · 防御", "缺陷 · 速度"]
       let missing = [0, 1, 2].filter(fn(i) { return not hasEffectFrom(e, names[i], u) })
-      let i = b.pick(missing.length ? missing : [0, 1, 2], "缺陷")
+      let i = missing[0]
+      if missing.length == 2 { i = b.pick(missing, "缺陷") }
+      if not missing.length or missing.length == 3 {
+        let roll = b.random("缺陷")
+        i = roll < 0.3333 ? 0 : roll < 0.6666 ? 1 : 2
+      }
+      if not statusLands(b, u, e, chance, "缺陷") { stop }
       let mods = [{atkDown: u.param("talent", "04", 0) * 100}, {defDown: u.param("talent", "04", 1) * 100}, {slow: u.param("talent", "04", 2) * 100}]
       applyDebuff(b, u, e, names[i],
         u.param("talent", "04", 4) + (traceEnabled(u, "生成") ? 1 : 0), mods[i])
@@ -88,6 +94,12 @@ role R1006 "1006" {
           e.weak = e.weak.filter(fn(v) { return v != k })
         }
       }
+      let choices = []
+      for v in b.available() {
+        if not e.weak.includes(v.element) and not choices.includes(v.element) { choices.push(v.element) }
+      }
+      if not choices.length { stop }
+      if not choices.includes(element) { element = b.pick(choices, "弱点植入") }
       b.implant(u, e, element, turns, "银狼")
       let effect = installed(u, e)
       if not effect { stop }
@@ -101,6 +113,7 @@ role R1006 "1006" {
     }
 
     hook setup(b, u) {
+      u.firstElement = b.party[0].element
       enter(b, u, b.targets())
       if traceEnabled(u, "注入") { b.energy(u, 20) }
       if u.tech {
@@ -117,6 +130,9 @@ role R1006 "1006" {
     }
 
     hook modifyHit(b, u, c) {
+      if u.rank >= 2 and c.attack and not c.o.additional and not c.attack.enemies.has(c.e) and b.party.includes(c.u) {
+        flaw(b, u, c.e, 1)
+      }
       if u.rank >= 6 and c.u == u { c.s.dmg += count(c.e) * 20 }
     }
 
@@ -127,16 +143,15 @@ role R1006 "1006" {
       if event == "kill" {
         let old = installed(u, x.enemy)
         if old {
-          let list = b.targets().filter(fn(e) { return not installed(u, e) })
-          let elite = list.filter(fn(e) { return e.elite })
-          let e = b.pick(elite.length ? elite : list, "弱点转移")
-          if e { install(b, u, e, old.mods.weakness, old.turns) }
+          let list = b.targets().filter(fn(e) { return e != x.enemy and e.hp > 0 and not installed(u, e) })
+          let elite = list.filter(fn(e) { return e.elite or e.anchor })
+          let e = elite[0] or list[0]
+          if e { install(b, u, e, old.mods.weakness, u.param("skill", "02", 2)) }
         }
       }
       if event == "attackEnd" {
         let total = 0
         for e in x.enemies {
-          if u.rank >= 2 { flaw(b, u, e, 1) }
           if x.unit == u {
             flaw(b, u, e, u.param("talent", "04", 3))
             if x.tag == "终结技" {
@@ -171,12 +186,12 @@ role R1006 "1006" {
         b.pay(u)
         b.strike(u, "战技", fn() {
           let e = b.main()
-          if statusLands(b, u, e, u.param("skill", "02", 1), "弱点植入") { install(b, u, e, b.available()[0].element, u.param("skill", "02", 2)) }
           if statusLands(b, u, e, u.param("skill", "02", 4), "全属性减抗") {
             let mods = {}
             for k in ["物理", "火", "冰", "风", "雷", "虚数", "量子"] { mods[k + "ResDown"] = u.param("skill", "02", 5) * 100 }
             applyDebuff(b, u, e, "全属性减抗", u.param("skill", "02", 6), mods)
           }
+          if statusLands(b, u, e, u.param("skill", "02", 1), "弱点植入") { install(b, u, e, u.firstElement, u.param("skill", "02", 2)) }
           b.deal(u, e, u.param("skill", "02", 0), {label: "是否允许更改？", breakPower: 20})
         })
         b.energy(u, 30)
@@ -190,7 +205,7 @@ role R1006 "1006" {
             if statusLands(b, u, e, u.param("ultimate", "03", 1), "|账号已封禁|") { applyDebuff(b, u, e, "|账号已封禁|", u.param("ultimate", "03", 3), {defDown: u.param("ultimate", "03", 2) * 100}) }
             b.deal(u, e, u.param("ultimate", "03", 0), {label: "|账号已封禁|", breakPower: 20})
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 5)
       }
     }

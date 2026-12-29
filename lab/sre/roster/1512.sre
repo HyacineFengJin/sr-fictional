@@ -7,7 +7,7 @@ role R1512 "1512" {
   element "风"
   energy 140 start 70
   technique "我们自成旋律"
-  coverage "贝茜、啾米、派丁共享一个忆灵单位，独立生命、护盾、受击、控制和行动轴。晴歌再次施放战技会治疗乐手。Fever 登台解除双方控制，到期或乐手退场时结束。满气氛仍刷新偏离和弦、律动，倒计时按配置直接扣减，保留小数。WIP · 奇数气氛实机显示、逐个成员登台回能仍待复测。"
+  coverage "晴空乐手共享一个忆灵单位。默认只在创建忆灵时回能。旧录像的初始能量与回能来源待核，可切换为伙伴登台也回能。再施放战技解除乐手控制并治疗。Fever 倒计时扣当前气氛的一半，至少扣 12，内部保留小数。"
   baseStats {hp: 1203.048, atk: 601.524, def: 485.1, spd: 95}
   stats {hp: 6846.345, atk: 1536.444, def: 937, spd: 143.2, cr: 48, cd: 83.7, err: 119.4}
 
@@ -96,8 +96,8 @@ role R1512 "1512" {
         band.gauge = 10000
         band.hp = b.stat(band).hp
       }
-      // 当前按每名乐手登台分别结算回能，合并召唤的时点仍待核实。
-      b.energy(u, u.param("memoTalent", "m05", 0, 20))
+      // BattleCry 在创建忆灵时回能。另一个分支只用于对照未显示初能的录像。
+      if member == 1 or u.partnerEnergy { b.energy(u, u.param("memoTalent", "m05", 0, 20)) }
       b.note("晴空乐手 · " + name + "登台")
       if member == 1 { b.emit("summon", {unit: u, memo: band}) }
     }
@@ -253,6 +253,7 @@ role R1512 "1512" {
     }
 
     hook setup(b, u) {
+      u.partnerEnergy = b.option("RobinS/partnerEnergy", false, {group: "知更鸟·晴歌", label: "啾米和派丁登台也触发召唤回能（录像对照，待核）"})
       let s = u.state
       let band = {
         name: "晴空乐手",
@@ -385,6 +386,7 @@ role R1512 "1512" {
           updateBand(b, u)
         } else {
           let band = u.robin.band
+          cleanseDebuffs(b, band, true)
           b.heal(band, b.stat(band).hp * u.param("skill", "02") * (1 + b.stat(u).healing / 100), u)
           gain(b, u, u.param("skill", "02", 1), u, true)
         }

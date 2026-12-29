@@ -153,7 +153,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
      if(out.extra!=null){
        if(typeof out.extra!=='object'||Array.isArray(out.extra))throw Error(type+' 的 extra 应为记录')
        for(const key of Object.keys(out.extra)){
-         if(['actor','stats','resources','owner','name','src','from','targetId','target','element','type','base','n','bonus','crit','roll','cr','cd','el','factor','ign','vul','res','def','tough','mult','value','attack','tag','memo','frame','firstHit','taken','suppression','debtAdded','mid','srCustom','direct','originalType'].includes(key))
+         if(['actor','converted','stats','resources','owner','name','src','from','targetId','target','element','type','base','n','bonus','crit','roll','cr','cd','el','factor','ign','vul','res','def','tough','mult','value','attack','tag','memo','frame','firstHit','taken','suppression','debtAdded','mid','srCustom','direct','originalType'].includes(key))
            throw Error(type+' 的 extra 不能覆盖伤害记录字段 '+key)
          const v=out.extra[key]
          if(typeof v!=='boolean'&&typeof v!=='string'&&!Number.isFinite(v))throw Error(type+' 的 extra 只接受文本、布尔和有限数值')
@@ -191,36 +191,43 @@ function simulate(cfg,brief=false,probe=null,driver=null){
  const available=()=>activeAllies().filter(v=>!v.departed)
  let directing=false
  const chosen={}
- function targetChoice(type,title,list,auto,explicit=false){
+ function targetChoice(type,title,list,auto,explicit=false,segment=false){
    if(type==='ally'){
      list=list.filter(v=>!v.departed)
      if(auto?.departed)auto=list[0]
    }
    if((!directing||depth)&&!explicit||!auto||list.length<2)return auto
-   if(chosen[type])return list.find(t=>t.uid===chosen[type])||auto
+   if(!segment&&chosen[type])return list.find(t=>t.uid===chosen[type])||auto
    const ally=type==='ally'
    const options=list.map(t=>({id:t.uid,label:((t.slot??t.owner?.slot??0)+1)+' · '+t.name,
      detail:ally?(t.maxEnergy?'能量 '+Math.floor(t.energy)+' / '+t.maxEnergy:'特殊资源')+'　生命 '+Math.floor(t.hp):
       '生命 '+Math.ceil(t.hp)+'　韧性 '+Math.ceil(t.tough)}))
    const canPlan=ally?(!cfg.auto?.ally||cfg.auto.ally==='auto'):!cfg.auto?.hand||cfg.auto.hand==='auto'||!list.some(t=>t.hand)
-   const uid=chosen[type]=orders.ask(type,title,options,auto.uid,'',canPlan)
+   const uid=orders.ask(type,title,options,auto.uid,'',canPlan)
+   if(!segment)chosen[type]=uid
    return list.find(t=>t.uid===uid)
  }
  const first=except=>targetChoice('ally','选择队友',available().filter(v=>v!==except),policy.support(except))
+ const centralEnemy=list=>list.slice().sort((a,b)=>Math.abs(a.slot-(foes.length-1)/2)-Math.abs(b.slot-(foes.length-1)/2))[0]
  const main=()=>{
    const list=targets()
-   const preferred=list.slice().sort((a,b)=>Math.abs(a.slot-(foes.length-1)/2)-Math.abs(b.slot-(foes.length-1)/2))[0]
-   return policy.target(preferred,t=>targetChoice('enemy','选择攻击目标',list,t))
+   return policy.target(centralEnemy(list),t=>targetChoice('enemy','选择攻击目标',list,t))
+ }
+ // A player may aim again during a single attack. This does not replace the
+ // cast's primary target or begin another attack, turn or ultimate window.
+ function segmentTarget(title,preferred){
+   const list=targets()
+   if(!list.length)return
+   if(typeof title!=='string'||!title.trim())throw Error('分段选敌需要操作名称')
+   const select=t=>targetChoice('enemy',title,list,t,false,true)
+   return list.includes(preferred)?select(preferred):policy.target(centralEnemy(list),select)
  }
  const note=t=>{if(current&&!probe) current.trace.push({type:'text',text:String(t)})}
  function random(label,next=rand){const n=probe?.active?probe.random(label):next();if(probe?.active&&!label?.startsWith('暴击 · '))probe.varies=true;if(current&&!probe)current.rolls.push({label,n});return n}
  function pick(arr,label='随机目标'){return arr.length>1?arr[Math.floor(random(label)*arr.length)]:arr[0]}
  function emit(event,payload={}){
    if(event==='summon'&&companion(payload.memo))prepareSprite(payload.memo)
-   if(event==='shield'&&payload.unit){
-     payload.unit.shieldSource=payload.from?.uid
-     for(const buff of payload.unit.buffs||[])if(buff.srShield&&buff!==payload.effect)delete buff.srShield
-   }
+   if(event==='shield'&&payload.unit&&!payload.effect?.srShield)payload.unit.shieldSource=payload.from?.uid
    if(++depth>48) throw Error('触发递归超过 48 层，请检查脚本条件')
    for(const e of foes)if((e.atk>0||e.ai?.passiveMechanics)&&(alive(e)||payload.enemy===e))e.ai?.on?.(b,e,event,payload)
    let subscribers=listeners.get(event)
@@ -313,18 +320,63 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    if(!Number.isFinite(p.spd)||p.spd<=0)throw Error('速度必须是正数')
    return p
  }
- function buff(u,name,turns,mods={},owner=u,converted=[]){
+ function buff(u,name,turns,mods={},owner=u,converted=[],checked=false){
    const prev=u.buffs.findIndex(s=>s.name===name&&s.by===owner.uid)
    const val={name,by:owner.uid,source:owner.name,turns,mods,converted,born:u.turn}
+   if(!checked&&foes.includes(owner)&&(party.includes(u)||companion(u)))observeNegative(u,owner,val,u.buffs[prev])
    if(prev<0)u.buffs.push(val);else u.buffs[prev]=val
+   if(enemyEffects&&foes.includes(u))enemyEffects.push({unit:owner,enemy:u,effect:val,attack})
    note(u.name+' · '+name+(turns>900?'':' '+turns+' 回合'))
    if(mods.defDown>0)emit('defDown',{unit:owner,enemy:u})
    return val
  }
+ // Each shield is a timed effect keyed by (recipient, source, name). The
+ // visible value is the strongest surviving layer, never their sum.
+ function refreshShield(u){
+   let best=0,source
+   for(const f of u.buffs)if(f.srShield&&f.remaining>best){best=f.remaining;source=f.by}
+   u.shield=best;u.shieldSource=source
+ }
+ function shieldOf(u,from,name){
+   if(u.isMemo&&u.owner?.memosprite?.unit)u=u.owner.memosprite.unit
+   if(!u.shield)return 0
+   let amount=0,tracked=false
+   for(const f of u.buffs)if(f.srShield){
+     tracked=true
+     if((!from||f.by===from.uid)&&(!name||name===f.name))amount=Math.max(amount,f.remaining)
+   }
+   return tracked||name||from&&u.shieldSource!==from.uid?amount:u.shield
+ }
+ function grantShield(u,from,name,turns,amount,limit,mode='replace'){
+   if(!Number.isFinite(amount)||amount<0||!Number.isInteger(turns)||turns<1||
+      !['replace','max','add'].includes(mode)||limit!==undefined&&(!Number.isFinite(limit)||limit<0))
+     throw Error('护盾需要非负有限数值、正整数持续回合与可用叠加规则')
+   const old=shieldOf(u,from,name)
+   const value=Math.min(limit??Infinity,mode==='add'?old+amount:mode==='max'?Math.max(old,amount):amount)
+   const effect=buff(u,name,turns,{},from)
+   effect.srShield=true;effect.remaining=value
+   if(!value)u.buffs.splice(u.buffs.indexOf(effect),1)
+   refreshShield(u)
+   emit('shield',{unit:u,from,effect,amount:mode==='replace'?value:Math.max(0,value-old),before:old,after:value})
+   return effect
+ }
+ function absorbShield(u,amount){
+   const blocked=Math.min(Math.max(0,amount),u.shield||0)
+   if(!blocked)return 0
+   let tracked=false,spent=false
+   for(const f of u.buffs)if(f.srShield){
+     tracked=true;f.remaining=Math.max(0,f.remaining-blocked)
+     if(!f.remaining)spent=true
+   }
+   if(spent)u.buffs=u.buffs.filter(f=>!f.srShield||f.remaining>0)
+   if(tracked)refreshShield(u)
+   else u.shield-=blocked
+   return blocked
+ }
  function tick(u){
    const expires=u.buffs.filter(s=>s.born!==u.turn&&--s.turns<=0)
    u.buffs=u.buffs.filter(s=>!expires.includes(s))
-   if(expires.some(z=>z.srShield))u.shield=0
+   if(expires.some(z=>z.srShield))refreshShield(u)
    for(const z of expires)if(z.mods.weakness&&!u.natural.includes(z.mods.weakness)&&!u.buffs.some(f=>f.mods.weakness===z.mods.weakness))u.weak=u.weak.filter(v=>v!==z.mods.weakness)
    // Timed SR states see the updated list, so a handler may safely reapply one.
    for(const f of expires)if(f.srStatus)emit('srStatusChange',{
@@ -501,7 +553,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
        const ticking=!u.away&&!u.capturedBy&&!mem.paused&&clock.some(c=>c.unit===mem)
        const pace=ticking?speed(mem):0
        memo={uid:mem.uid,name:mem.name,hp:mem.hp,maxHp:panel.hp,turn:mem.turn||0,
-         isMemo:true,slot:u.slot,owner:u.uid,targetable:!!model.targetable,inField:!!(model.inField||model.targetable),
+         isMemo:true,slot:u.slot,owner:u.uid,targetable:!!model.targetable,allyTargetable:!!(model.allyTargetable||model.targetable),inField:!!(model.inField||model.targetable),
          next:pace>0&&Number.isFinite(mem.gauge)?mem.gauge/pace:null,
          ...(detailed?{stats:panel}:{}),shield:mem.shield||0,shieldSource:mem.shieldSource,
          buffs:mem.buffs.map(f=>({...f,mods:{...f.mods}}))}
@@ -594,11 +646,11 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    const taken=Math.max(0,old-e.hp-suppression-(impact.mechanicLoss||0))
    if(probe?.active)probe.progress+=taken+suppression+(impact.absorbed||0)+(impact.shieldTaken||0)+(impact.mechanicLoss||0)
    const {debtAdded=0}=emit('damagedHP',{enemy:e,unit:u,taken})
-   const h={...impact,firstHit:!!(attack&&!o.additional&&!attack.enemies.has(e)),...(frame&&frame.attack===attack?{frame:frame.index}:{}),...(o.memo||companion(src)?{memo:true}:{}),...(o.dotEcho?{dotEcho:true}:{}),...(type!==originalType?{originalType}:{}),debtAdded,taken,suppression,mid:o.mid||0,actor:attack?.unit.name||u.name,stats:s,resources:hitResources(u),owner:u.uid,name:o.label||type,src:src.name,from:u.name,targetId:e.uid,target:e.name,element,type,base,n,bonus,crit,roll,cr:s.cr,cd:s.cd,el:s.el,
+   const h={...impact,firstHit:!!(attack&&!o.additional&&!attack.enemies.has(e)),...(frame&&frame.attack===attack?{frame:frame.index}:{}),...(o.memo||companion(src)?{memo:true}:{}),...(o.dotEcho?{dotEcho:true}:{}),...(o.converted?{converted:true}:{}),...(type!==originalType?{originalType}:{}),debtAdded,taken,suppression,mid:o.mid||0,actor:attack?.unit.name||u.name,stats:s,resources:hitResources(u),owner:u.uid,name:o.label||type,src:src.name,from:u.name,targetId:e.uid,target:e.name,element,type,base,n,bonus,crit,roll,cr:s.cr,cd:s.cd,el:s.el,
      factor,ign,vul,res,def,tough,mult,value,attack:o.additional?null:(attack?.id||null),tag:o.damageTag||(o.additional?'附加伤害':attack?.tag||''),...extra}
    current.hits.push(h);current.damage+=value;total+=value
    if(attack&&!o.additional)attack.enemies.add(e)
-   emit('damage',{unit:u,enemy:e,old,hit:h,attack,family:ctx.family})
+   emit('damage',{unit:u,enemy:e,old,hit:h,attack,family:ctx.family,natural:o.natural})
    // A lethal packet still completes its own cuts. Never offer the dead unit to a new bounce.
    const finishHit=!!(attack?.finishLethalCut&&!u.environment)
    if(finishHit&&old>0&&!alive(e))(attack.casualties??=new Map()).set(e,{old,u})
@@ -666,16 +718,25 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    }
    function removeBar(key,amount){
      const exo=key==='exo'
-     const remaining=amount-e[key]
-     e[key]=Math.max(0,-remaining)
+     const before=e[key],remaining=amount-before
+     e[key]=remaining>=-1e-6?0:-remaining
+     if(before>e[key])emit('stanceDamage',{unit:u,source:src,enemy:e,amount:before-e[key],exo,attack,transfer:!!o.transfer})
      if(e[key]<1e-6){
        e[key]=0;note(e.name+(exo?' 云火昭击破':' 弱点击破'))
        emit('beforeBreak',{unit:u,enemy:e,exo,source:src})
        p=stat(src)
-       const delay=element==='虚数'?30:element==='量子'?20:0
+       // Breaking always delays by 25%. Only the extra status is resistible.
+       const kind={冰:'冻结',虚数:'禁锢',量子:'纠缠',火:'灼烧',物理:'裂伤',风:'风化',雷:'触电'}[element]
+       const rate=kind?statusChance(src,e,1.5,kind):0
+       const applied=rate>=1||rate>0&&b.random('击破 · '+kind+' · '+e.name)<rate
+       const delay=!applied?0:element==='虚数'?30:element==='量子'?20:0
        advance(e,-25-delay*(1+p.be/100))
-       if(element==='虚数')e.speed=e.base.spd*.9
-       if(element==='冰')e.frozen=true
+       if(applied&&element==='虚数')e.speed=e.base.spd*.9
+       if(applied&&element==='冰'){
+         e.frozen=true
+         e.iceBreak={unit:u,source:src}
+       }
+       if(!applied&&kind)note(e.name+' · 抵抗击破附加的'+kind)
        const coef=({火:2,物理:2,风:1.5,雷:1,冰:1,量子:.5,虚数:.5})[element]||1
        if(!exo)emit('weaknessBroken',{unit:u,enemy:e,source:src})
        let basisTough=e.maxTough
@@ -686,7 +747,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
          basisTough=step.basisTough
        }
        deal(u,e,coef,{source:src,type:'击破',label:exo?'云火昭击破':'弱点击破',element,basisTough,finishHit:o.finishHit,base:3767.5533*(.5+basisTough/40)*(1+p.be/100),mult:exo?1:.9,additional:true})
-       emit('break',{unit:u,enemy:e,exo,source:src,element,basisTough})
+       emit('break',{unit:u,enemy:e,exo,source:src,element,basisTough,applied})
      }
      return Math.max(0,remaining)
    }
@@ -747,6 +808,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    }
    if(!act.primary&&chosen.enemy)act.primary=[...act.enemies].find(e=>e.uid===chosen.enemy)
    emit('attackEnd',act)
+   emit('attackResolved',act)
    item.after=snapshot(false)
    attack=save
  }
@@ -757,7 +819,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    else emit('beforeHurt',z)
    const sharedBlock=Math.min(z.amount,world.sharedShield||0)
    if(sharedBlock){world.sharedShield-=sharedBlock;z.amount-=sharedBlock;note('悲剧内核 · 共同抵挡 '+Math.round(sharedBlock))}
-   const blocked=Math.min(z.amount,u.shield);u.shield-=blocked
+   const blocked=absorbShield(u,z.amount)
    let n=interceptLoss(u,Math.max(0,z.amount-blocked),from,'hit')
    if(model){
      n=Math.min(n,u.hp);u.hp-=n;packet.loss+=n
@@ -780,6 +842,9 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    u.hp=Math.max(0,u.hp-n)
    note(u.name+' 生命 −'+Math.round(n)+(blocked?' · 护盾吸收 '+Math.round(blocked):''))
    packet.loss+=n
+   // Resolve HP-loss effects on the actual hit frame. Energy and counters
+   // continue to use the final, aggregated hurt event for the whole attack.
+   if(n>0)emit('hurtPart',{...z,loss:n})
    if(!last&&alive(u))return
    if(packet.redirected){
      emit('sharedDamage',{...z,loss:packet.loss})
@@ -790,17 +855,83 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    emit('hurt',{...z,shielded:packet.shielded,loss:packet.loss})
    if(!alive(u))defeat(u)
  }
- function control(from,u,{name,turns=1,chance=1,skip=true}){
-   if(!alive(u))return false
-   const rate=cap(chance*(1+(from.effectHit||0)/100)*(1-stat(u).effectRes/100),0,1)
-   if(rate<=0||rate<1&&random(name+' · '+u.name+' 命中率 '+(rate*100).toFixed(1)+'%')>=rate){
-     note(u.name+' · 未命中 '+name);return false
+ // Monster status hit chance. Effect resistance, category resistance and
+ // the particular status have distinct multipliers; a true immunity holds.
+ function statusChance(unit,enemy,chance,kind='',specificRes=0){
+   const extra=enemy.statusRes||{}
+   const control=kind==='冻结'||kind==='禁锢'||kind==='纠缠'
+   const dot=kind==='灼烧'||kind==='风化'||kind==='触电'||kind==='裂伤'
+   let resist=enemy.effectRes||0
+   if(resist>=100)return 0
+   for(const f of enemy.buffs||[])resist-=f.mods?.effectResDown||0
+   const category=control?extra.control:dot?extra.dot:0
+   const rate=chance*(1+(stat(unit).ehr||0)/100)*(1-resist/100)*
+     (1-(category||0)/100)*(1-(Object.hasOwn(extra,kind)?extra[kind]:0)/100)*(1-specificRes/100)
+   return cap(rate,0,1)
+ }
+ // A failed refresh leaves the previous instance and its countdown intact.
+ // Callers that already resolved accuracy omit chance. Specific category
+ // resistance and one-use wards still apply to hostile effects.
+ function acceptsDebuff(from,unit,{name,turns=1,chance,control=false,dot},specificOnly=false){
+   if(!alive(unit))return false
+   const panel=stat(unit)
+   const hit=chance===undefined?1:chance*(1+(from.effectHit||0)/100)
+   const base=chance===undefined?1:hit*(1-panel.effectRes/100)
+   const specific=control?panel.controlRes:dot?panel.dotRes:0
+   const rate=cap(base*(1-cap(specific||0,0,100)/100),0,1)
+   // A miss cannot spend a ward. A successful attempt spends immunity
+   // before RES. Reuse the same draw for the product so rates above 100%
+   // still offset resistance and do not introduce an extra random event.
+   const draw=()=>random(name+' · '+unit.name+' 命中率 '+(rate*100).toFixed(1)+'%')
+   const roll=hit>0&&hit<1?draw():undefined
+   if(hit<=0||roll>=hit){note(unit.name+' · 未命中 '+name);return false}
+   const attempt={from,unit,name,turns,control:!!control,dot,kind:dot?.kind,prevent:false}
+   if(control)emit('beforeControl',attempt)
+   if(dot&&!attempt.prevent)emit('beforeAllyDot',attempt)
+   if(!specificOnly&&!attempt.prevent)emit('beforeSelfDebuff',attempt)
+   if(!specificOnly&&!attempt.prevent)emit('beforeDebuff',attempt)
+   if(attempt.prevent){note(unit.name+' · 免疫 '+name);return false}
+   if(rate<=0||rate<1&&(roll??draw())>=rate){
+     note(unit.name+' · 抵抗 '+name);return false
    }
-   const result=emit('beforeControl',{from,unit:u,name,turns,prevent:false})
-   if(result.prevent){note(u.name+' · 免疫 '+name);return false}
-   Object.assign(buff(u,name,turns,{},from),{control:true,skip})
    return true
  }
+ function debuff(from,unit,{name,turns=1,chance,control=false,skip=true,dot,mods={}}){
+   if(!from||!unit||!name||!Number.isInteger(turns)||turns<=0||chance!==undefined&&(!Number.isFinite(chance)||chance<0))
+     throw Error('负面状态需要来源、目标、名称、正整数回合及非负基础概率')
+   if(!acceptsDebuff(from,unit,{name,turns,chance,control,dot}))return null
+   const f=buff(unit,name,turns,mods,from,[],true)
+   f.debuff=true
+   if(control)Object.assign(f,{control:true,skip})
+   if(dot)f.dot=dot
+   return f
+ }
+ function control(from,u,options){
+   return !!debuff(from,u,{chance:1,...options,control:true})
+ }
+
+ // A direct b.buff(...).dot = ... or .control = true is still an
+ // application. Hooks must see the old state, even if this is a refresh.
+ function observeNegative(unit,from,f,previous){
+   let checked=false,rejected=false
+   for(const key of ['debuff','dot','control']){
+     Object.defineProperty(f,key,{configurable:true,set(value){
+       Object.defineProperty(f,key,{value,writable:true,configurable:true,enumerable:true})
+       if(!value||rejected||checked&&key==='debuff')return
+       const index=unit.buffs.indexOf(f)
+       if(index<0)return
+       if(previous)unit.buffs[index]=previous
+       else unit.buffs.splice(index,1)
+       const accepted=acceptsDebuff(from,unit,f,checked)
+       checked=true
+       if(!accepted){rejected=true;return}
+       if(previous&&unit.buffs.includes(previous))unit.buffs[unit.buffs.indexOf(previous)]=f
+       else unit.buffs.splice(index,0,f)
+       if(key!=='debuff')f.debuff=true
+     }})
+   }
+ }
+
  function enqueue(unit,kind,label,fn,priority=20){
    queue.push({unit,kind,label,fn,priority,seq:++seq})
  }
@@ -979,6 +1110,16 @@ function simulate(cfg,brief=false,probe=null,driver=null){
  function enemyMove(e){
    turns++;e.turn++;e.gauge=10000;emit('enemyTurnStart',{unit:e})
    if(!alive(e)||e.dismissed){current.label='回合开始时退场';return}
+   // Thaw consumes this action before recovery. Skill freeze and break
+   // freeze have independent extra damage but skip only one enemy action.
+   if(e.frozen){
+     const f=e.freezeHit,ice=e.iceBreak
+     if(f&&alive(f.unit))deal(f.unit,e,f.n,{label:'冻结附加伤害',element:'冰',additional:true})
+     if(ice&&alive(e))deal(ice.unit,e,1,{source:ice.source,type:'击破',label:'击破 · 冻结',element:'冰',
+       base:3767.5533*(1+(stat(ice.source).be||0)/100),additional:true,crit:false})
+     e.freezeHit=e.iceBreak=null;e.frozen=false;advance(e,50);current.label='解除冻结'
+     tick(e);emit('thaw',{unit:e,freeze:f});return
+   }
    if(e.maxTough&&e.tough<=0&&!e.state.toughLocked){
      const recovery=emit('beforeToughnessRecovery',{unit:e,prevent:false,label:''})
      if(!alive(e)||e.dismissed){current.label='韧性恢复前退场';return}
@@ -990,10 +1131,6 @@ function simulate(cfg,brief=false,probe=null,driver=null){
      e.exo=e.maxExo||0;e.speed=e.base.spd;note('韧性恢复')
      emit('toughnessRecovered',{unit:e})
    }
-   if(e.frozen){
-     const f=e.freezeHit
-     if(f&&alive(f.unit))deal(f.unit,e,f.n,{label:'冻结附加伤害',element:'冰',crit:false})
-     e.freezeHit=null;e.frozen=false;advance(e,50);current.label='解除冻结';tick(e);emit('thaw',{unit:e,freeze:f});return}
    if(e.atk<=0)note('目标跳过行动')
    else {
      const previous=enemyCaster
@@ -1016,7 +1153,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    const forced=e.buffs.find(f=>f.mods.taunt)?.mods.taunt
    return list.find(u=>u.uid===forced)||list.find((u,i)=>(roll-=weights[i])<0)||list[0]
  }
- function enemyAttack(e,{label,targets,aoe=false,mult=1,fixedDamage,energy:base,segments=1,split=[1],afterHit}={}){
+ function enemyAttack(e,{label,targets,aoe=false,mult=1,fixedDamage,energy:base,segments=1,split=[1],afterHit,noCounter=false}={}){
    if(label)current.label=label
    if(e!==enemyCaster)emit('enemySkillStart',{unit:e,inserted:true})
    const selected=targets||(aoe?living():[enemyTarget(e,true)])
@@ -1030,7 +1167,10 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    // Each independent attack still awards energy and triggers counters once per target.
    for(let step=0;step<segments;step++){
      const victims=list.filter(alive)
+     if(victims.length&&split.length)emit('enemyAttackStepStart',{unit:e,victims,step,segments,noCounter})
      const packets=victims.map(u=>({loss:0,shielded:u.shield>0,form:u.form}))
+     const protectedBy=victims.flatMap(unit=>unit.shield?unit.buffs.filter(f=>f.srShield&&f.remaining>0)
+       .map(f=>({unit,by:f.by,name:f.name})):[])
      for(let j=0;j<split.length;j++)for(const [i,u] of victims.entries()){
        if(!alive(u)||packets[i].form!==u.form)continue
        const attackScale=Math.max(0,1-e.buffs.reduce((sum,f)=>sum+(f.mods.atkDown||0),0)/100)
@@ -1048,7 +1188,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
      }
      // One attack may have multiple hit frames and targets. A counter
      // tied to that attack rolls once, even when several allies had shields.
-     if(victims.length&&split.length)emit('enemyAttackStepEnd',{unit:e,victims,step,segments,shielded:victims.filter((_,i)=>packets[i].shielded)})
+     if(victims.length&&split.length)emit('enemyAttackStepEnd',{unit:e,victims,step,segments,noCounter,protectedBy,shielded:victims.filter((_,i)=>packets[i].shielded)})
    }
    // Team-wide energy grants apply once. A separate enemy hit on a
    // memosprite also produces its own hit energy for the memomaster.
@@ -1059,7 +1199,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    emit('enemyAttackEnd',{unit:e,victims:list})
    return list
  }
- const b={cfg,channel,option,trackResource,omitSource:!!(brief||probe),ppBench,get choosing(){return choosing},get pendingExtra(){return queue[0]?.allowUltimate?queue[0].unit:null},chooseAlly:(list,t)=>targetChoice('ally','选择队友',list,t,true),chooseEnemy:(list,t)=>targetChoice('enemy','选择攻击目标',list,t,true),command:(...args)=>orders.ask(...args),environmentDamage,available,summon,dismiss,capture,release,environment:req=>policy.environment(req),decide:(...args)=>policy.explain(...args),transform,restore,enemyLoseHP,loseLife,defeat,control,enemyAttack,enemyTarget,get wave(){return wave},get round(){return round},party,foes,world,formulas,registerDamage,stat,spritePanel,targets,targetable,living,first,main,shave,implant,actNow,advance,advanceGroup,energy,energyCap,drain,isFollow:tag=>['反击','追加攻击','欢愉追击'].includes(tag)||(tag==='终结技'&&!!(world.ultFollow||attack?.follow)),sp,pay,buff,heal,pick,random,emit,deal,strike,note,
+ const b={cfg,channel,option,trackResource,omitSource:!!(brief||probe),ppBench,get choosing(){return choosing},get pendingExtra(){return queue[0]?.allowUltimate?queue[0].unit:null},chooseAlly:(list,t)=>targetChoice('ally','选择队友',list,t,true),chooseEnemy:(list,t)=>targetChoice('enemy','选择攻击目标',list,t,true),segmentTarget,command:(...args)=>orders.ask(...args),environmentDamage,available,summon,dismiss,capture,release,environment:req=>policy.environment(req),decide:(...args)=>policy.explain(...args),transform,restore,enemyLoseHP,loseLife,defeat,control,debuff,statusChance,enemyAttack,enemyTarget,get wave(){return wave},get round(){return round},party,foes,world,formulas,registerDamage,stat,spritePanel,targets,targetable,living,first,main,shave,implant,actNow,advance,advanceGroup,energy,energyCap,drain,isFollow:tag=>['反击','追加攻击','欢愉追击'].includes(tag)||(tag==='终结技'&&!!(world.ultFollow||attack?.follow)),sp,pay,buff,grantShield,shieldOf,absorbShield,heal,pick,random,emit,deal,strike,note,
    enqueue,extraTurn,addClock,memoTurn,summonEnemy,get turnIndex(){return turns},get time(){return av},get action(){return current},hitFrame,get total(){return total}}
  const policy=b.auto=battlePolicy(b)
  cfg.team.forEach((spec,i)=>{
@@ -1137,7 +1277,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
  function putEnemy(d,i,suffix=''){
      const ai=d.script?enemies.get(d.script):null
      if(d.script&&!ai)throw Error('缺少敌人脚本 '+d.script)
-     const e={...d,ai,state:{},bars:d.bars||[],phase:1,weak:[...d.weak],natural:[...d.weak],slot:i,uid:(wave===1?'':'w'+wave)+'e'+i+suffix,
+     const e={...d,ai,statusRes:enemyStatusRes(d),state:{},bars:d.bars||[],phase:1,weak:[...d.weak],natural:[...d.weak],slot:i,uid:(wave===1?'':'w'+wave)+'e'+i+suffix,
        maxTough:d.tough,base:{hp:d.hp,spd:d.speed},gauge:10000,buffs:[],turn:0}
      if(d.pool)Object.defineProperties(e,{
        hp:{get:()=>d.pool.value,set:x=>{d.pool.value=x}},
@@ -1171,13 +1311,18 @@ function simulate(cfg,brief=false,probe=null,driver=null){
      emit('enemyEnter',{enemies:incoming})
    })
  }
+ // Hold only the current action's applications, including effects consumed
+ // before its end. Never retain live target references in a saved row.
+ let enemyEffects=null
  function record(u,kind,label,fn,prior=null){
    current={av,...progress(),gains:[],paidBy:{},uid:u.uid,id:u.id||'',actor:u.name,kind,label,damage:0,attacks:[],hits:[],trace:[],rolls:[],
      before:prior||snapshot(),stats:u.role?stat(u):null}
    delete chosen.ally;delete chosen.enemy
    orders.attach(current)
+   enemyEffects=[]
    fn()
-   emit('actionResolved',{unit:u,kind:current.kind})
+   emit('actionResolved',{unit:u,kind:current.kind,enemyEffects})
+   enemyEffects=null
    current.after=snapshot();current.total=total
    rows.push(current);current=null
  }
@@ -1209,7 +1354,7 @@ function simulate(cfg,brief=false,probe=null,driver=null){
    record(marker,'转阶段',(e.group==='banana'?'蕉研组':e.name)+' · 阶段 '+(e.phase+1),()=>{
      for(const f of group){
        f.hp=f.base.hp=f.bars[f.phase-1];f.phase++;delete f.corrosion
-       f.tough=f.maxTough;f.exo=f.maxExo||0;f.debt=0;f.frozen=false;f.freezeHit=null;f.speed=f.base.spd
+       f.tough=f.maxTough;f.exo=f.maxExo||0;f.debt=0;f.frozen=false;f.freezeHit=f.iceBreak=null;f.speed=f.base.spd
      }
      note('上一阶段溢出伤害不带入新血条，未结算击杀')
      emit('phaseStart',{enemies:group,phase:e.phase,carriedDebt})

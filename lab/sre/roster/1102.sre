@@ -12,7 +12,7 @@ role R1102 "1102" {
   element "量子"
   energy 120 start 60
   technique "幻身"
-  coverage "默认强化版，原版希儿设为 1 可还原。两版均可在再现前插入终结技。强化后自动战技不耗点、不回基础能量，乱蝶按本次终结技直伤记录。WIP 群攻同时触发时优先主目标，其余按受击顺序。再现回合开始也会刷新自动战技次数，尚待实测。"
+  coverage "默认强化版，原版希儿设为 1 可还原。自动战技优先命中目标中当前生命最低且不超过半血者，目标失效改选全场最低生命。自然回合开始重置，再现不重置。"
   baseStats {hp: 931.392, atk: 640.332, def: 363.825, spd: 115}
   stats {hp: 3100, atk: 3000, def: 820, spd: 115, cr: 75, cd: 150, dmg: 38.8}
 
@@ -117,16 +117,34 @@ role R1102 "1102" {
     }
 
     fn automatic(b, u, x) {
-      if x.seeleAuto or u.state.usedAuto or x.unit.environment or not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) { stop }
+      if x.seeleAuto or u.state.usedAuto or u.autoPending or u.autoRetry or x.unit.environment { stop }
       let threshold = u.param("skill", "02", 3)
       let candidates = [...x.enemies].filter(fn(e) { return e.hp <= e.base.hp * threshold })
       if not candidates.length { stop }
-      let chosen = candidates.includes(x.primary) ? x.primary : candidates[0]
-      u.state.usedAuto = true
+      let chosen = candidates.sort(fn(a, c) { return a.hp - c.hp })[0]
+      queueAuto(b, u, chosen)
+    }
+
+    fn queueAuto(b, u, chosen) {
+      u.autoRetry = false
+      if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) {
+        u.autoRetry = true
+        stop
+      }
+      u.autoPending = true
       b.enqueue(u, "战技", "归刃 · 自动", fn() {
-        if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) { stop }
-        let e = b.targetable(chosen) ? chosen : b.targets().sort(fn(a, c) { return a.hp - c.hp })[0]
-        if e { blade(b, u, e, true) }
+        u.autoPending = false
+        if not b.available().includes(u) or u.buffs.some(fn(f) { return f.control }) {
+          u.autoRetry = true
+          stop
+        }
+        let e = chosen and b.targetable(chosen) ? chosen : b.targets().sort(fn(a, c) { return a.hp - c.hp })[0]
+        if not e {
+          u.autoRetry = true
+          stop
+        }
+        u.state.usedAuto = true
+        blade(b, u, e, true)
       })
     }
 
@@ -149,6 +167,9 @@ role R1102 "1102" {
     }
 
     hook on(b, u, event, x) {
+      if u.autoRetry and ["actionResolved", "waveStart", "enemyEnter"].includes(event) and b.available().includes(u) and not u.buffs.some(fn(f) { return f.control }) and b.targets().length {
+        queueAuto(b, u, null)
+      }
       if event == "kill" { defeated(b, u, x) }
       if event == "attackEnd" {
         if u.rank >= 6 {
@@ -167,7 +188,10 @@ role R1102 "1102" {
         if not u.state.original { automatic(b, u, x) }
       }
       if x.unit != u { stop }
-      if event == "turnStart" { u.state.usedAuto = false }
+      if event == "turnStart" and not x.extra {
+        u.state.usedAuto = false
+        u.autoRetry = false
+      }
       if event == "attackStart" {
         u.copiedStrike = x.copy
         u.state.resurgence = not x.copy and b.action?.cause != "再现" and ["普攻", "战技", "终结技"].includes(x.tag)

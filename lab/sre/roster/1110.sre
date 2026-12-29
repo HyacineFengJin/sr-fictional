@@ -8,7 +8,7 @@ role R1110 "1110" {
   element "量子"
   energy 100 start 50
   technique "巧克力能量棒"
-  coverage "求生反应仅对毁灭和存护增加受击概率。WIP · 二魂只拦截已有 beforeControl 事件，生命上限变化按原生命比例调整。"
+  coverage "求生反应仅对毁灭和存护增加受击概率。二魂每次施加可抵挡一次负面，探险技术提供 35% 控制抵抗。生命上限换算未获实测，规则选项可切换保留比例与保留当前生命。死龙上限固定。"
   baseStats {hp: 1058.4, atk: 493.92, def: 551.25, spd: 100}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -60,6 +60,12 @@ role R1110 "1110" {
     data state = {}
     data fields = {}
 
+    // 普通单位上限改变后的当前生命换算尚无直接数值证据。只在上限实际改变时换算。
+    fn resize(u, t, before, after) {
+      if before == after or before <= 0 or t.hp <= 0 { stop }
+      t.hp = Math.min(after, u.hpRule == "current" ? t.hp : t.hp * after / before)
+    }
+
     fn ongoing(b, u, v) {
       b.buff(v, "户外生存经验", u.param("talent", "04", 0) + (traceEnabled(u, "极境求生") ? 1 : 0), {}, u)
     }
@@ -71,28 +77,34 @@ role R1110 "1110" {
     }
 
     hook setup(b, u) {
+      u.hpRule = b.option("Lynx/maxHP", "ratio", {
+        group: "玲可", label: "求生反应 · 上限变化时的生命换算（未实测）",
+        choices: {ratio: "保留生命比例", current: "保留当前生命，超出新上限时截断"}
+      })
       if u.tech { for v in fieldTargets(b) { ongoing(b, u, v) } }
+    }
+
+    hook modifiers(b, u, v, p) {
+      if v == u and traceEnabled(u, "探险技术") { p.controlRes = (p.controlRes or 0) + 35 }
     }
 
     hook on(b, u, event, x) {
       if event == "srStatusChange" and x.unit == u and x.name == "求生反应" and x.reason == "expire" {
         let t = x.target
         let hp = b.stat(t).hp
-        t.hp = Math.min(1, t.hp / (hp + (t.state.lynxExtra or 0))) * hp
+        resize(u, t, hp + (t.state.lynxExtra or 0), hp)
         delete t.state.lynxExtra
       }
-      if not ["turnStart", "memoTurnStart", "hurt", "memoHurt", "beforeControl"].includes(event) { stop }
+      if not ["turnStart", "memoTurnStart", "hurt", "memoHurt", "beforeDebuff"].includes(event) { stop }
       let v = x.memo or x.unit
       let ward = effectFrom(v, "求生反应", u)
-      if event == "beforeControl" and not x.prevent {
-        if v == u and traceEnabled(u, "探险技术") and b.random("探险技术") < 0.35 { x.prevent = true }
-        else if ward?.count {
-          x.prevent = true
-          ward.count = 0
-        }
+      if event == "beforeDebuff" and not x.prevent and ward?.count {
+        x.prevent = true
+        ward.count = 0
+        b.note("求生反应 · 抵挡" + x.name)
       }
       if ["hurt", "memoHurt"].includes(event) and ward and traceEnabled(u, "提前勘测") { b.energy(u, 2) }
-      if ["turnStart", "memoTurnStart"].includes(event) and hasEffectFrom(v, "户外生存经验", u) {
+      if ["turnStart", "memoTurnStart"].includes(event) and not x.extra and hasEffectFrom(v, "户外生存经验", u) {
         treat(b, u, v, u.param("talent", "04", 1) + (ward ? u.param("talent", "04", 3) : 0), u.param("talent", "04", 2) + (ward ? u.param("talent", "04", 4) : 0))
       }
     }
@@ -116,15 +128,17 @@ role R1110 "1110" {
         let list = fieldTargets(b)
         let v = b.chooseAlly(list, lowestRatio(list, b))
         b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
-        let old = hpFraction(v, b)
+        let before = b.stat(v).hp
+        let previous = v.state.lynxExtra or 0
         let hp = convertibleStat(b, u, "hp")
         let aggro = ["毁灭", "存护"].includes(v.role?.path) ? u.param("skill", "02", 5) * 100 : 0
         let extra = hp * (u.param("skill", "02", 0) + (u.rank >= 6 ? 0.06 : 0)) + u.param("skill", "02", 1)
         let ward = b.buff(v, "求生反应", u.param("skill", "02", 2), {hp: extra, aggro: aggro, effectRes: u.rank >= 6 ? 30 : 0}, u, ["hp"])
         ward.srStatus = true
         ward.layers = 1
-        v.state.lynxExtra = extra
-        v.hp = Math.min(1, old) * b.stat(v).hp
+        let after = b.stat(v).hp
+        v.state.lynxExtra = after - before + previous
+        resize(u, v, before, after)
         ward.count = u.rank >= 2 ? 1 : 0
         if u.rank >= 4 { b.buff(v, "四魂 · 攻击提高", 1, {atk: hp * 0.03}, u, ["atk"]) }
         treat(b, u, v, u.param("skill", "02", 3), u.param("skill", "02", 4))

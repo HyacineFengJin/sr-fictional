@@ -1,7 +1,10 @@
 // The same registry powers checking, completion, and the searchable dictionary.
 // Examples are executable fragments. The author decides where to insert them.
 const srHints={
- beforeControl:'控制命中后、效果附加前触发。读取来源、名称、持续回合和是否已阻止。',
+ beforeSelfDebuff:'敌方负面效果通过初步命中和专项免疫后触发。用于目标自己的免疫，先于队友提供的免疫。',
+ beforeDebuff:'敌方负面效果通过自身免疫后、附加前触发。一次性抵挡请先检查已阻止标记。',
+ preventDebuff:'在自身负面免疫判定或负面附加前同步使用，阻止本次效果，保留原有状态与剩余回合。',
+ beforeControl:'控制初步命中后、结算效果抵抗前触发。读取来源、名称、持续回合和是否已阻止。',
  beforeHurt:'每段受击在共享盾和个人盾吸收前触发。伤害字段是前序干预后的当前值。',
  lethal:'友方受到致命伤或生命被清空时，在倒下前触发。来源可能为空，先检查是否已免死。',
  preventControl:'仅在受控前同步使用。传入本次事件，阻止这次控制。',
@@ -34,10 +37,11 @@ const srHints={
  owned:'判断目标是否持有由自身施加的同名效果。',
  duration:'读取自身施加的同名效果还剩多少回合。没有对应效果时返回 0。',
  chooseEnemy:'在候选敌人中选择目标，同时提供默认目标。手动调轴时可以改选。',
+ segmentTarget:'在同一次攻击中重新选敌。每次调用都能单独调整，只剩一个敌人时直接选中。',
  gainSP:'恢复非负数量的战技点。消耗战技点请用「支付战技点」。',
  markChests:'标记一批场景中的普通战利品，最多标记场景已有的数量。',
  actNow:'让存活且未被抓走的友方单位的剩余路程归零，按立即行动的优先级排队。',
- grantShield:'给友方单位设置指定数值的护盾和持续回合。护盾值非负，持续回合为正整数。',
+ grantShield:'按来源和护盾名称设置非负护盾值与正整数持续回合。多层护盾同时扣除伤害，面板显示剩余最高值。',
  drain:'消耗友方生命，至少保留 1 点生命。实际扣血时触发生命流失。',
  heal:'为友方结算一次治疗，传入非负的基础治疗量。实际恢复量可以从治疗事件读取。',
  implant:'为指定敌人植入给定属性的弱点，持续时间按回合填写。',
@@ -56,11 +60,13 @@ const srHints={
  moveEnd:'已选招式执行完毕时触发。按整个回合处理的效果可以使用「回合结束」。',
  roundStart:'轮次切换时触发。角色自己的回合开始应使用「回合开始」。',
  shielded:'单位获得护盾时触发，可读取获得护盾的单位。',
+ hurtPart:'角色每段受击实际扣除生命时触发。完全由护盾吸收的段不会触发，整次受击可查 hurt。',
  hurt:'我方受击结算时触发，可读取攻击者、有盾标记和实际扣除的生命。',
  break:'击破结算时触发，包含特殊韧性击破。只统计常规弱点击破可监听「弱点击破」。',
  allyTargeted:'指定友方后触发，可按施放者、目标、招式类别和是否群体筛选。',
  weaknessBroken:'常规弱点被击破时触发。可读取击破者和被击破的敌人。',
  enemyTurnStart:'敌人回合开始时触发。敌方攻击次数可以另外监听「敌方攻击结束」。',
+ enemyAttackStepStart:'敌方每次独立攻击开始时触发，按目标集查看受击者。可检查是否不可反击，段内多次伤害不会重复触发。',
  enemyAttackStepEnd:'同一次独立攻击的所有受击目标与伤害段结算完毕时触发。目标集记录受击者，带盾目标记录受击前持盾者。索引从 0 开始，总次数记录独立攻击数量。',
  enemyAttackEnd:'敌方的整组攻击结束时触发。可读取攻击者和本组目标列表。',
  inUniverse:'当前场景为模拟宇宙或差分宇宙时为真。',
@@ -91,6 +97,8 @@ const srHints={
  round:'当前关卡的轮次。它和单个单位自己的回合数分别计数。',
  wave:'当前波次。阶段变化和敌人召唤不一定改变波次。',
  attackStart:'每次攻击开始时触发。可读攻击的类别和发起者。',
+ attackResolved:'所有攻击结束监听执行完毕后触发。每次攻击触发一次，排队的追加攻击尚未执行。',
+ stanceDamage:'每次实际扣除韧性后、击破结算前触发。按目标和韧性条分别记录扣除量，不含溢出或未削动的部分。',
  attackEnd:'整次攻击结束后触发一次。多段或同时命中多个敌人时，仍按本次攻击计数。',
  damage:'按伤害段触发。首次命中按同一次攻击的每个目标分别判断，附加伤害不占次数。分段序号从 0 开始。攻击类别由外层攻击决定，伤害类型可以逐段指定。',
  ultimateStart:'角色实际施放终结技时触发。仅造成终结技类型的伤害不会触发此事件。',
@@ -133,6 +141,7 @@ const srHints={
  note:'向本次行动的结算记录写入文本。可以用来核对中间值。'
 }
 const srWritingExamples={
+ beforeDebuff:'当 负面附加前(本次) {\n  若 本次.单位 == 自身 且 非 本次.已阻止 { 阻止负面(本次) }\n}',
  beforeControl:'当 受控前(本次) {\n  若 本次.单位 == 自身 且 非 本次.已阻止 { 阻止控制(本次) }\n}',
  beforeHurt:'当 受击前(本次) {\n  若 本次.单位 == 自身 {\n    降低受伤(本次, 20%)\n    抵挡伤害(本次, 100)\n  }\n}',
  lethal:'资源 庇护 上限 1 初始 1\n当 致命伤害(本次) {\n  若 本次.单位 == 自身 且 非 本次.已阻止 且 庇护 > 0 {\n    免于倒下(本次, 1)\n    庇护 -= 1\n  }\n}',
@@ -295,7 +304,7 @@ function srAtlasEntries(files,en,libs={},gear={}){
  const meaning={read:'可在条件和纯函数中读取',write:'在招式、事件或执行操作的函数中使用',panel:'读取面板，不能用于被动属性计算',choose:'使用战斗决策或随机数，不能用于纯函数',passive:'只在被动计算中生效'}
  const put=(group,pair,detail,plus={})=>{
    const key=pair[i]||pair[0],alt=pair[other]!==key?pair[other]:''
-   const example=({preventControl:'beforeControl',reduceHurt:'beforeHurt',absorbHurt:'beforeHurt',preventDeath:'lethal'})[pair[1]]||pair[1]
+   const example=({preventControl:'beforeControl',preventDebuff:'beforeDebuff',reduceHurt:'beforeHurt',absorbHurt:'beforeHurt',preventDeath:'lethal'})[pair[1]]||pair[1]
    const entry={group,key,alt,insert:key,detail,rule:srHints[pair[1]],example:srWritingExamples[example]?example:null,...plus}
    const props=entry.props?.map(p=>[...p.names,p.type].join(' ')).join(' ')
    entry.search=[...pair,entry.alt,entry.detail,props,entry.rule,entry.hint,entry.file,entry.origin].filter(Boolean).join(' ').toLowerCase()

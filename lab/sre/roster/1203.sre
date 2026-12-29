@@ -67,10 +67,7 @@ role R1203 "1203" {
       b.emit("targetAlly", {unit: u, target: v, kind: "战技"})
       if traceEnabled(u, "浸池苏生") { cleanseDebuffs(b, v, false, 1, true) }
       if u.rank >= 2 and not low {
-        v.shield = (0.18 * p.atk + 240) * (1 + p.shieldBonus / 100)
-        let effect = b.buff(v, "净庭赐礼", 2, {}, u)
-        effect.srShield = true
-        b.emit("shield", {unit: v, from: u, effect: effect, amount: v.shield})
+        b.grantShield(v, u, "净庭赐礼", 2, (0.18 * p.atk + 240) * (1 + p.shieldBonus / 100))
       }
       b.heal(v, (p.atk * u.param("skill", "02", 0) + u.param("skill", "02", 1)) * (1 + p.healing / 100 + (low and u.rank >= 2 ? 0.3 : 0)), u)
       bloom(u)

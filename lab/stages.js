@@ -6,6 +6,21 @@ const finishModes={clear:'全部敌人阵亡',rounds:'到达轮次上限',av:'�
 const isExtreme=s=>['hard','balanceHard'].includes(s.rule)
 const ruleLabels={balanceHard:'残秽+ · 均衡+ · 鳞甲+',balance:'残秽 · 均衡',steady:'残秽 · 沉毅',aa1202:'忘却 · 先行版',none:'无关卡特性',moc1037:'漆黑残响',pf2028:'虚事成理',as3022:'领航冥茫',blood:'血嗜',armor:'鳞甲',iron:'刚毅 · 破军',king:'残秽 · 滋扰',hard:'残秽+ · 滋扰+'}
 const quadrantLabels={cleanup:'清扫时间',laugh:'捧腹大笑',lead:'领航誓言',none:'不选择',joy:'无上喜悦',ult:'终结之吻',anvil:'锤砧战术'}
+// MonsterConfig.DebuffResist, in percentage points. A shared control
+// roll and the named status resistance are separate multipliers.
+const statusResistById=Object.create(null)
+for(const id of [1004010,100401012])statusResistById[id]=Object.freeze({"冻结":100,"control":50})
+for(const id of [1022010,1023020,8003010])statusResistById[id]=Object.freeze({"冻结":100})
+for(const id of [1023010,8003020,800302023])statusResistById[id]=Object.freeze({"灼烧":100})
+for(const id of [3014020])statusResistById[id]=Object.freeze({"冻结":50,"纠缠":50})
+for(const id of [3024020,3024030,4014020,4044010,5014020,5014030,5024010,5024014,8034010,100402014,401403601,401403602,401403603,401403604,501402401,501402402,501402403,501402404])statusResistById[id]=Object.freeze({"control":50})
+for(const id of [4032024,5034010,302401304,503501202,801503006])statusResistById[id]=Object.freeze({"control":100})
+for(const id of [4034010,4034014])statusResistById[id]=Object.freeze({"冻结":75,"禁锢":75,"纠缠":75})
+const specialStatusKinds=['control','dot','冻结','禁锢','纠缠','灼烧','风化','触电','裂伤']
+function enemyStatusRes(e){
+ const id=e.monsterId||e.script
+ return {...statusResistById[id],...e.statusRes}
+}
 const stageWaves=s=>[s.enemies,...(s.nextWaves||[])]
 // Full cycles elapsed. The first round is 0T in reports.
 function clearMedal(cycles){
@@ -50,6 +65,8 @@ function validateStage(s){
      if(e.fallenSupport!=null&&typeof e.fallenSupport!=='boolean')throw Error('请检查幻身策略')
      if(e.dicePolicy!=null&&!['auto','first','second','third'].includes(e.dicePolicy))throw Error('请检查掷骰策略')
      if(e.disarm!=null&&typeof e.disarm!=='boolean')throw Error('请检查爆梗处理设置')
+     if(e.statusRes!=null&&(typeof e.statusRes!=='object'||Array.isArray(e.statusRes)||
+       Object.entries(e.statusRes).some(([k,v])=>!specialStatusKinds.includes(k)||!num(v,0,100))))throw Error('请检查敌人控制与特殊抵抗')
      if(e.seasonRate!=null&&!num(e.seasonRate,0,1))throw Error('请检查紊流伤害比例')
      if([e.killEnergy,e.hitEnergy,e.skillEnergy].some(v=>v!=null&&!num(v,0,1000))||!num(e.effectHit??0,0,1000))throw Error('请检查敌人回能或效果命中')
      if(e.script&&(!Object.hasOwn(enemyScripts,e.script)||e.group||(e.bars||[]).length>=enemyScripts[e.script].phases))throw Error('请检查敌人脚本和阶段数')

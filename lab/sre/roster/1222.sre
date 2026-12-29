@@ -171,7 +171,7 @@ role R1222 "1222" {
             b.deal(u, t, p(7), {label: "浮元 · 额外攻击", breakPower: 10})
           }
         }
-      })
+      }, {summon: true})
       for v in teamTargets(b) {
         cleanseDebuffs(b, v, false, p(5), true)
       }

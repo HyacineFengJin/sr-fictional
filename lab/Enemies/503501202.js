@@ -16,7 +16,7 @@ function skullPalm(d,pool,side){
      f.speed=f.base.spd
    }
    f.frozen=false
-   f.freezeHit=null
+   f.freezeHit=f.iceBreak=null
    f.buffs=f.buffs.filter(v=>!v.control)
  }
  function clear(b,e,restore){
@@ -79,8 +79,7 @@ function skullPalm(d,pool,side){
          const amount=b.stat(v).hp*.25*mult
          const shared=Math.min(b.world.sharedShield||0,amount)
          if(shared)b.world.sharedShield-=shared
-         const blocked=Math.min(v.shield,amount-shared)
-         v.shield-=blocked
+         const blocked=b.absorbShield(v,amount-shared)
          const loss=amount-shared-blocked
          b.note('炸膛 · '+v.name+' 护盾吸收 '+Math.round(shared+blocked)+'，损失生命 '+Math.round(Math.min(loss,v.hp)))
          if(loss>0)b.loseLife(v,loss)
@@ -276,7 +275,7 @@ function skullPalm(d,pool,side){
       !s.inserting&&e.hp>0&&s.lastTrigger-e.hp>=e.base.hp*.35-1e-6){
      s.inserting=true
      e.frozen=false
-     e.freezeHit=null
+     e.freezeHit=e.iceBreak=null
      e.buffs=e.buffs.filter(f=>!f.control)
      const large=s.power===2
      b.enqueue(e,'插入行动',large?'谵妄痴愚，寰宇笑剧':'为死而生的啼哭',()=>{

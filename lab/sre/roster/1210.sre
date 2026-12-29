@@ -8,7 +8,7 @@ role R1210 "1210" {
   element "火"
   energy 120 start 60
   technique "耍耍把式卖卖艺"
-  coverage "引爆仅筛选灼烧，含击破灼烧、其他角色的烬煨和奥迹。吞火按每个灼烧伤害事件判定。秘技入场全体削韧 20，四次随机单体伤害各判定吞火。WIP · 入场削韧与其他秘技的相对顺序待核。"
+  coverage "引爆仅筛选灼烧，含击破灼烧、其他角色的烬煨和奥迹。吞火按每个灼烧伤害事件判定。秘技入场全体削韧 20，四次随机单体伤害各判定吞火。开战削韧先于秘技伤害和阮梅的入场战技。"
   baseStats {hp: 882, atk: 582.12, def: 441, spd: 106}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -78,7 +78,7 @@ role R1210 "1210" {
       if u.tech {
         b.enqueue(u, "秘技", "耍耍把式卖卖艺", fn() {
           b.strike(u, "秘技", fn() {
-            // SkillMazeInLevel 的四次随机攻击均未配置独立 StanceValue。
+            // 通用开战削韧优先级 −70，早于四次随机攻击（−60）。后四段无独立削韧。
             for t in b.targets() { b.shave(u, t, 20) }
             repeat tableParam(u, "07", 1, 1) as i {
               if not b.targets().length { break }
@@ -87,7 +87,7 @@ role R1210 "1210" {
               swallow(b, u, e, tableParam(u, "07", 1, 2))
             }
           })
-        }, 0)
+        }, -70)
       }
     }
     hook modifyHit(b, u, x) {
@@ -126,7 +126,7 @@ role R1210 "1210" {
             b.deal(u, e, e == m ? u.param("skill", "02", 0) : u.param("skill", "02", 1), {breakPower: e == m ? 20 : 10})
             burn(b, u, e, u.param("skill", "02", 2))
           }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         b.energy(u, 30)
       }
     }
@@ -138,7 +138,7 @@ role R1210 "1210" {
             b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20})
             detonate(b, e, u.param("ultimate", "03", 1), "灼烧")
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 5)
       }
     }

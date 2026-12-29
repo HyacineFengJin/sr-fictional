@@ -92,9 +92,8 @@ role R1209 "1209" {
           splitHits(b, [e], [3, 7], fn(t, w) {
             b.deal(u, t, u.param("talent", "04", 3) * w, {breakPower: 10 * w})
           })
-          if statusLands(b, u, e, u.param("talent", "04", 5), "呼剑如影 · 冻结") {
-            e.frozen = true
-            e.freezeHit = {unit: u, n: u.param("talent", "04", 4)}
+          if statusLands(b, u, e, u.param("talent", "04", 5), "呼剑如影 · 冻结", 0, "冻结") {
+            freezeTarget(b, u, e, u.param("talent", "04", 4))
           }
           b.energy(u, 10)
         })

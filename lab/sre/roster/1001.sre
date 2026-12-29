@@ -11,7 +11,7 @@ role R1001 "1001" {
   element "冰"
   energy 120 start 60
   technique "冻人的瞬间"
-  coverage "单层护盾模型，叠盾按最后一次处理。一轮群攻至多反击一次，独立攻击分开计。终结技四段后判定冻结，星魂一只统计新冻结的目标。秘技仅处理进战冻结。"
+  coverage "战技盾单独计时，受击权重和六魂回复只读取自身战技盾。一轮群攻至多反击一次，独立攻击分开计。终结技四段后判定冻结，星魂一只统计新冻结的目标。秘技仅处理进战冻结。"
   baseStats {hp: 1058.4, atk: 511.56, def: 573.3, spd: 101}
   stats {hp: 3500, atk: 1550, def: 3000, spd: 142, cr: 30, cd: 80}
 
@@ -59,16 +59,11 @@ role R1001 "1001" {
     data traces = {basic: 6, skill: 10, ultimate: 10, talent: 10}
 
     hook shield(b, u, v, n, flat, turns, skill = false) {
-      delete v.state.gepShieldUntil
       let p = b.stat(u)
-      v.shield = (p.def * n + flat) * (1 + p.shieldBonus / 100)
-      v.state.marchTaunt = skill and v.hp >= b.stat(v).hp * u.param("skill", "02", 2)
-      v.state.marchSkillOwner = skill ? u.uid : null
-      v.state.marchShieldOwner = u.uid
-      v.state.marchShieldHealing = p.healing
-      v.state.shieldTurns = turns
-      v.state.marchShieldBorn = v.turn
-      b.emit("shield", {unit: v, from: u})
+      let taunt = skill and v.hp >= b.stat(v).hp * u.param("skill", "02", 2)
+      let f = b.grantShield(v, u, skill ? "可爱即是正义" : "二魂 · 护盾", turns, (p.def * n + flat) * (1 + p.shieldBonus / 100))
+      f.marchTaunt = taunt
+      f.marchHealing = p.healing
     }
 
     hook setup(b, u) {
@@ -80,18 +75,18 @@ role R1001 "1001" {
       if u.tech {
         b.enqueue(u, "秘技", "冻人的瞬间", fn() {
           let e = b.pick(b.targets(), "冻结目标")
-          if e and statusLands(b, u, e, tableParam(u, "07", 1, 0), "秘技冻结") {
-            e.frozen = true
-            e.freezeHit = {unit: u, n: tableParam(u, "07", 1, 2)}
+          if e and statusLands(b, u, e, tableParam(u, "07", 1, 0), "秘技冻结", 0, "冻结") {
+            freezeTarget(b, u, e, tableParam(u, "07", 1, 2))
           }
         }, 0)
       }
     }
 
     hook modifiers(b, u, v, p, mark) {
-      if v.shield > 0 and v.shieldSource == u.uid and v.state.marchTaunt {
+      let f = effectFrom(v, "可爱即是正义", u)
+      if f?.marchTaunt {
         p.aggro += 100 * u.param("skill", "02", 4)
-        mark?.("可爱即是正义", u, v.state.shieldTurns, "施放时生命比例至少 30%，护盾持续期间提高受击权重")
+        mark?.("可爱即是正义", u, f.turns, "施放时生命比例至少 30%，护盾持续期间提高受击权重")
       }
     }
     data state = {counters: 2}
@@ -100,31 +95,14 @@ role R1001 "1001" {
     hook on(b, u, event, x) {
       if event == "attackStart" and x.unit == u { u.copiedStrike = x.copy }
       if event == "attackEnd" and x.unit == u { u.copiedStrike = false }
-      if ((event == "shield" and x.from != u) or (event == "hurt" and not x.unit.shield)) and x.unit.state.marchShieldOwner == u.uid {
-        delete x.unit.state.marchTaunt
-        delete x.unit.state.marchSkillOwner
-        delete x.unit.state.marchShieldOwner
-        delete x.unit.state.marchShieldHealing
-        delete x.unit.state.shieldTurns
-        delete x.unit.state.marchShieldBorn
-      }
       if event == "turnStart" {
         let v = x.unit
         if v == u and not x.extra {
           u.state.counters = u.param("talent", "04", 1) + (u.rank >= 4 ? 1 : 0)
         }
-        if u.rank >= 6 and not x.extra and v.shield > 0 and v.shieldSource == u.uid and v.state.marchSkillOwner == u.uid {
-          b.heal(v, (0.04 * b.stat(v).hp + 106) * (1 + v.state.marchShieldHealing / 100), u)
-        }
-      }
-      if event == "turnEnd" and not x.extra {
-        let v = x.unit
-        if v.shieldSource == u.uid and v.state.shieldTurns > 0 and v.turn != v.state.marchShieldBorn and not --v.state.shieldTurns {
-          v.shield = 0
-          delete v.state.marchTaunt
-          delete v.state.marchSkillOwner
-          delete v.state.marchShieldOwner
-          delete v.state.marchShieldHealing
+        let f = effectFrom(v, "可爱即是正义", u)
+        if u.rank >= 6 and not x.extra and f?.remaining {
+          b.heal(v, (0.04 * b.stat(v).hp + 106) * (1 + f.marchHealing / 100), u)
         }
       }
       if event == "enemyAttackStepEnd" and x.shielded.length and b.foes.includes(x.unit) {
@@ -184,8 +162,7 @@ role R1001 "1001" {
           }
           for e in b.targets() {
             if statusLands(b, u, e, chance, "冻结") {
-              e.frozen = true
-              e.freezeHit = {unit: u, n: u.param("ultimate", "03", 3)}
+              freezeTarget(b, u, e, u.param("ultimate", "03", 3))
             }
           }
           if u.rank >= 1 {

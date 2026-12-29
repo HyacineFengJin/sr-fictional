@@ -34,10 +34,10 @@ function collectEffects(frame,u){
  if(u.away)add({by:u.uid,name:'离场',info:'暂时离开战场，行动条暂停，不能被指定。'})
  if(u.capturedBy)add({by:u.capturedBy,name:'被大手抓走',info:'无法行动或被选为目标。消灭抓走自己的手后获救。'})
  if(u.captive)add({by:u.uid,name:'紧握',info:'抓住了'+(frame.units.find(v=>v.uid===u.captive)?.name||'队友')+'。'})
- if(!isFoe)for(const f of u.buffs)add(f)
+ if(!isFoe)for(const f of u.buffs)add(f.srShield?{...f,info:'该护盾剩余 '+n(f.remaining,3)+' 点。多种护盾同时承受伤害，当前最多抵挡 '+n(u.shield,3)+' 点。'}:f)
  for(const f of u.effects||[])add(f)
  if(u.isMemo){
-   if(u.shield>0)add({by:u.shieldSource||u.owner,name:'护盾',info:'可吸收 '+n(u.shield,3)+' 点伤害。'})
+   if(u.shield>0&&!u.buffs.some(f=>f.srShield))add({by:u.shieldSource||u.owner,name:'护盾',info:'可吸收 '+n(u.shield,3)+' 点伤害。'})
    return list
  }
  if(isFoe){
@@ -59,7 +59,7 @@ function collectEffects(frame,u){
  const s=u.state
  if(u.form)add({by:u.uid,name:'幻身',turns:u.form.turns,info:u.form.original+' 已离场，由'+u.form.name+'代替。持续时间结束或受到致命攻击时解除。全员陷入幻身时战斗失败。'})
  if(frame.shared.sharedShield>0)add({by:'stage',name:'悲剧内核',info:'全队共享护盾剩余 '+n(frame.shared.sharedShield,2)+' 点，先于个人护盾吸收伤害。'})
- if(u.shield>0)add({by:u.shieldSource||u.uid,name:'护盾',turns:s.shieldTurns||s.gepShieldUntil-u.turn||undefined,info:'当前可吸收 '+n(u.shield,3)+' 点伤害。'})
+ if(u.shield>0&&!u.buffs.some(f=>f.srShield))add({by:u.shieldSource||u.uid,name:'护盾',turns:s.shieldTurns||s.gepShieldUntil-u.turn||undefined,info:'当前可吸收 '+n(u.shield,3)+' 点伤害。'})
  if(s.good>0)add({name:'好活当赏',by:u.uid,info:'当前 '+n(s.good,2)+' 点。'+(u.goodParts?.length?u.goodParts.map(t=>n(t.n,2)+' 点剩余 '+t.left+' 回合').join('，')+'。':'由抵御值折算，每 200 点计 1 点。')})
  if(s.barrier>0)add({name:'艺术壁垒',by:u.uid,info:'剩余抵御值 '+n(s.barrier,3)+'。单次最多抵消当次伤害的 60%。'})
  if(u.id==='1409'&&s.stacks){
@@ -94,7 +94,7 @@ function describeEffect(f,frame,u){
  if(f.name==='甘霖')info=(owner===u?'为其他队友提供治疗后，每回合最多触发一次。自身速度提高基础速度的 6%。':'')+'全队暴击伤害提高 15%，同类效果不叠加。'
  if(f.name==='欢愉令使')info='该目标通常回合开始时，星神★阿哈获得 1 点愿力。'
  if(f.name==='我们自成旋律')info='秘技入场时为全队提供增伤。'
- if(f.name==='地载八荒')info='当前剩余护盾 '+n(u.shield,3)+' 点，到期后移除护盾。'
+ if(f.name==='地载八荒'&&!f.srShield)info='当前剩余护盾 '+n(u.shield,3)+' 点，到期后移除护盾。'
  if(f.name==='十方无赦')info='受到的伤害降低 90%。'
  if(f.name==='屏障')info=u.stats?'抵挡下一次敌方伤害，触发后移除。':'抵挡下一次攻击及其削韧，触发后移除。'
  if(f.name==='堕神衰腐')info='每次施放技能后减少 1 层。达到 3 层时进入幻身状态。'
@@ -143,7 +143,7 @@ function effectBlock(row,u,pre){
 function spriteView(row,pre,unit,line){
  const a=pre.memo,b=unit.memo,m=b||a
  if(!m)return ''
- const badge=!b?'已离场':!a?'已召唤':!m.inField?'界外':m.targetable?'在场':'不可选中'
+ const badge=!b?'已离场':!a?'已召唤':!m.inField?'界外':m.targetable?'在场':m.allyTargetable?'仅我方可选':'不可选中'
  const value=(q,key,d=0)=>q?.[key]==null?'—':n(q[key],d)
  const compare=(name,k,d)=>line(name,value(a,k,d),value(b,k,d))
  const focus=m.stats||{}
@@ -161,5 +161,5 @@ function spriteView(row,pre,unit,line){
     (a?.next!=null||b?.next!=null?compare('距行动 AV','next',2):'')+
     keys.filter(k=>focus[k]||a?.stats?.[k]).map(k=>line(effectLabel(k),stat(a,k),stat(b,k))).join('')+
     (m.buffs.length||a?.buffs.length||m.shield||a?.shield?effectBlock(row,b||departed,a):'')+
-    '<p class="muted">面板已计入从角色继承的属性。'+(m.inField?(m.targetable?'可被单独选中。':'不单独受击。'):'界外忆灵没有独立行动条。')+'</p></div></details>'
+    '<p class="muted">面板已计入从角色继承的属性。'+(m.inField?(m.targetable?'可被单独选中。':m.allyTargetable?'可被我方选中，敌方不能单独选中。':'不单独受击。'):'界外忆灵没有独立行动条。')+'</p></div></details>'
 }

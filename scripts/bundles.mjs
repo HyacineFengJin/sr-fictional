@@ -1,8 +1,8 @@
 // Both clients load a small, stable interface. Bump it only for incompatible changes.
 import {createHash} from 'node:crypto'
-// v4 adds gear declarations, path and damage libraries, dependency groups
-// and the catalog image maps. A v3 client cannot compile this content.
-const api=4
+// v5 role scripts call the shared shield, status and segmented targeting
+// methods. The old runtime cannot compile this catalog.
+const api=5
 const standard=new Set(['Battle.sre','Combat.sre','战斗.srz'])
 function bundle(fields){
   const id=createHash('sha256').update(JSON.stringify(fields)).digest('hex').slice(0,16)

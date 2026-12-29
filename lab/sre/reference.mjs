@@ -30,6 +30,7 @@ export const srBattleCatalog={
    ['spritePanel','unit local?','panel','以忆师入场面板为起点，计算忆灵可享受的光环。不复制忆师身上的单体效果。'],
    ['main','','foe','按行动轴选择敌方主目标。'],['first','except?','actor','按策略或行动轴选择友方目标。'],
    ['chooseAlly','list preferred','actor','指定友方候选列表和默认选择。'],['chooseEnemy','list preferred','foe','指定敌方候选列表和默认选择。'],
+   ['segmentTarget','title preferred?','foe','本次攻击中重新选择存活敌人。每次调用在行动轴上独立选敌，沿用原攻击和施放次数。'],
    ['living','','actors','我方存活单位。'],['available','','actors','排除已被抓走和处于幻身的单位。'],
    ['targets','','foes','当前可选的敌人。'],['targetable','enemy','bool','检查能否选为攻击目标。'],
    ['strike','unit tag run flags?',null,'执行一次攻击。run 中可结算多段伤害，tag 代表攻击类别。'],
@@ -62,6 +63,10 @@ export const srBattleCatalog={
    ['environment','request',null,'查询环境交互决策。'],['environmentDamage','enemy amount label element? breakPower?','num','结算环境伤害。'],
    ['enemyAttack','enemy options?',null,'执行敌方攻击。'],['enemyTarget','enemy','actor','选择敌方攻击的目标。'],
    ['enemyLoseHP','enemy amount unit','num','扣除敌方生命，返回实际流失量。'],['summonEnemy','owner data side','foe','召唤敌方单位。'],
+   ['grantShield','unit from name turns amount limit? mode?','buff','给我方单位添加按名称和施加者区分的护盾。返回该护盾状态。'],
+   ['shieldOf','unit from? name?','num','读取匹配的护盾剩余量，多个来源同时匹配时返回最大值。'],
+   ['debuff','from unit options','buff','向我方单位尝试施加负面效果。被免疫或抵抗时返回空值。'],
+   ['statusChance','unit enemy chance kind? specificRes?','num','读取施加给敌人的最终命中概率，范围为 0 到 1。本方法不消耗随机数。'],
    ['control','from unit options','bool','进行控制判定。'],['capture','unit enemy','bool','抓走我方单位。'],['release','unit',null,'解救被抓走的单位。'],
    ['joy','amount',null,'欢愉系统启用时增加笑点。'],['charge','battle unit amount ttl?',null,'欢愉系统启用时添加好活。'],
    ['world',null,'world','队伍共享资源和机制状态。'],['party',null,'actors','我方队伍，包含已倒下的成员。'],
@@ -110,7 +115,7 @@ export const srBattleFields={
    ['attack','attack','当前攻击，可为空'],['s','panel','实际伤害来源的动态面板'],['p','panel','归属者面板，独立忆灵命中时沿用忆灵面板'],
    ['element','text','本段属性'],['o',null,'传给 deal 的选项副本'],['n','num','传给 deal 的倍率']
  ],
- attack:[['tag','text','本次攻击类别'],['finishLethalCut','bool','致死段仍处理削韧'],['settleAfterAttack','bool','推迟行动收尾结算']],
+ attack:[['tag','text','本次攻击类别'],['primary','foe','脚本指定的主目标'],['targets','foes','开打前已确定的选区，可为空'],['finishLethalCut','bool','致死段仍处理削韧'],['settleAfterAttack','bool','推迟行动收尾结算']],
  cut:[
    ['enemy','foe','削韧或恢复目标'],['unit','actor','本次削韧归属者'],['source','actor','实际削韧来源'],['amount','num','削韧效率计算后的韧性量，恢复时为可修改的回复量'],
    ['fixed','bool','本段为固定削韧'],['locked','bool','本段锁韧'],['cut','num','考虑弱点和锁韧后的削韧量'],['options',null,'削韧选项'],
@@ -124,7 +129,7 @@ export const srBattleFields={
  gear:[['cone','text','光锥编号'],['super','num','叠影等级'],['outer','text','隧洞遗器套装编号'],['inner','text','位面饰品套装编号']],
  traces:['basic','skill','ultimate','talent','show','memoSkill','memoTalent'].map(key=>[key,'num','实例行迹等级，未计入星魂加级']),
  white:[['hp','num','生命白值'],['atk','num','攻击白值'],['def','num','防御白值'],['spd','num','速度白值']],
- buff:[['name','text','状态名'],['source','text','来源名称'],['by','text','来源单位标识'],['turns','num','剩余回合'],['born','num','施加时回合'],['mods','panel','属性加成'],['converted',null,'不能二次转化的属性名']],
+ buff:[['name','text','状态名'],['srShield','bool','是否为独立计时的护盾'],['remaining','num','本层护盾剩余量'],['source','text','来源名称'],['by','text','来源单位标识'],['turns','num','剩余回合'],['born','num','施加时回合'],['mods','panel','属性加成'],['converted',null,'不能二次转化的属性名']],
  foe:[
    ['name','text','敌人名称'],['uid','text','本场标识'],['slot','num','敌方位置，从 0 开始'],
    ['hp','num','当前生命'],['base','foeBase','初始面板'],['tough','num','剩余韧性'],['maxTough','num','韧性上限'],
@@ -150,6 +155,7 @@ export const srBattleOptions={
  },
  shave:cuts,
  extraTurn:{allowUltimate:'允许在额外回合前插入该角色终结技'},
+ debuff:{name:'负面效果名称',turns:'持续回合，默认 1',chance:'基础命中率，不填表示已经过命中判定',mods:'效果期间的属性改变',control:'是否同时视为控制',skip:'控制时是否跳过行动',dot:'持续伤害信息，含 kind 等'},
  control:{name:'控制效果名称',turns:'持续回合，默认 1',chance:'基础命中率，默认 1',skip:'是否跳过行动，默认开启'}
 }
 
@@ -168,6 +174,10 @@ const notes={
  'b.enqueue':{run:'执行时调用的无参函数。',priority:'队列优先级，默认 20。'},
  'b.shave':{amount:'基础削韧值。',options:'可填 {fixed: true} 跳过弱点击破效率。'},
  'b.stat':{local:'填 true 排除不能二次转化的加成。',log:'可传入空列表收集属性来源。'},
+ 'b.segmentTarget':{title:'这一段在行动轴中的选敌标题。',preferred:'可选的默认目标。未指定或已退场时按当前策略重新选择。'},
+ 'b.grantShield':{name:'同一来源与同名的护盾共用一层。',turns:'持续回合，为正整数。',amount:'实际护盾量，按技能需要先计入护盾加成。',limit:'本层上限。',mode:'replace 覆盖，max 保留较大值，add 累加。默认 replace。'},
+ 'b.shieldOf':{from:'可按施加者过滤。',name:'可按护盾名过滤。'},
+ 'b.statusChance':{chance:'基础概率，1 表示 100%。',kind:'例如“冻结”或“灼烧”，自动查询对应的具体抵抗和类别抵抗。',specificRes:'额外的独立抵抗百分数，勿重复传入已在关卡声明的数值。'},
  'b.heal':{amount:'受治疗加成前的治疗量。',from:'施加治疗的单位。'},
  'u.param':{slot:'行迹等级来源，如 "skill"。',code:'技能参数表编号，保留前导零，如 "02"。',index:'参数列下标，从 0 开始。',fallback:'缺少参数时的备用值，未提供则报错。'}
 }

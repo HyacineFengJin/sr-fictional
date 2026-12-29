@@ -8,7 +8,7 @@ role R1309 "1309" {
   element "物理"
   energy 160 start 80
   technique "酣醉序曲"
-  coverage "协奏以独立速度倒计时，六魂逐击计数。WIP · 群攻附伤从命中存活目标中选取。"
+  coverage "协奏独立倒计时。我方每次攻击后从命中的存活目标中随机选一个造成附伤，六魂按实际附伤次数消耗。"
   baseStats {hp: 1280.664, atk: 640.332, def: 485.1, spd: 102}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -98,11 +98,12 @@ role R1309 "1309" {
       if u.tech and ["boot", "waveStart"].includes(event) { b.energy(u, 5) }
       if event == "turnStart" and x.unit == u and u.state.song { u.state.song -= 1 }
       if event == "beforeControl" and x.unit == u and u.state.concert { x.prevent = true }
-      if event == "attackEnd" and x.enemies.size {
+      if event == "attackEnd" and not x.unit.environment and x.enemies.size {
         b.energy(u, talentParam(u, 1) + (u.rank >= 2 ? 1 : 0))
         let list = [...x.enemies].filter(fn(e) { return b.targetable(e) })
         if u.state.concert and list.length {
-          b.deal(u, b.pick(list, "协奏"), u.param("ultimate", "03", 3), {label: "协奏", additional: true})
+          let target = list.length == 1 ? list[0] : b.pick(list, "协奏")
+          b.deal(u, target, u.param("ultimate", "03", 3), {label: "协奏", additional: true})
           if u.state.solo { u.state.solo -= 1 }
         }
       }

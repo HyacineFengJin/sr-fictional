@@ -8,7 +8,7 @@ role R1201 "1201" {
   element "量子"
   energy 140 start 70
   technique "独弈之乐"
-  coverage "三色独立抽牌，战技沿用当前回合。WIP · 满手换牌按弃最少花色，同数随机。二魂每次抽牌动作回能一次，四魂追击保留本次强化。"
+  coverage "按万、筒、条三色抽牌，超出四张弃数量最少的花色，并列随机。二魂按抽牌次数回能，四魂追击沿用本次强化。"
   baseStats {hp: 1023.12, atk: 652.68, def: 441, spd: 98}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -61,20 +61,22 @@ role R1201 "1201" {
       let keys = ["a", "b", "c"].filter(fn(k) { return s[k] > 0 })
       if not keys.length { stop }
       let n = Math.min(...keys.map(fn(k) { return s[k] }))
-      let k = b.pick(keys.filter(fn(key) { return s[key] == n }), "弃牌")
+      let tied = keys.filter(fn(key) { return s[key] == n })
+      let k = tied.length == 3 ? (b.random("弃万") < 0.34 ? "a" : b.pick(["c", "b"], "弃牌")) : b.pick(tied, "弃牌")
       s[k] -= 1
     }
 
     fn draw(b, u, n) {
       let s = u.state
-      if s.kong or full(s) { stop }
       repeat n as i {
-        let k = b.pick(["a", "b", "c"], "抽牌")
-        s[k] += 1
-        if s.a + s.b + s.c > 4 { discard(b, s) }
-        if full(s) { break }
+        // 二魂在换牌判断之外。第一张已和，下一次抽牌仍触发回能。
+        if not s.kong and not full(s) {
+          let k = b.random("摸万") < 0.33 ? "a" : b.pick(["b", "c"], "摸筒或条")
+          s[k] += 1
+          if s.a + s.b + s.c > 4 { discard(b, s) }
+        }
+        if u.rank >= 2 { b.energy(u, 1) }
       }
-      if u.rank >= 2 { b.energy(u, 1) }
     }
 
     fn check(s) {
@@ -99,7 +101,7 @@ role R1201 "1201" {
     fn play(b, u, boost) {
       let m = b.main()
       if not boost { discard(b, u.state) }
-      b.strike(u, boost ? "强化普攻" : "普攻", fn() { throwTiles(b, u, m, boost) })
+      b.strike(u, boost ? "强化普攻" : "普攻", fn() { throwTiles(b, u, m, boost) }, {primary: m, targets: boost ? aroundTarget(b.targets(), m) : [m]})
       if u.state.chase {
         u.state.chase = false
         followUp(b, u, "不求人", m, fn(b, u, e) {
@@ -123,7 +125,7 @@ role R1201 "1201" {
     hook setup(b, u) { if u.tech { draw(b, u, 2) } }
 
     hook on(b, u, event, x) {
-      if event == "turnStart" or event == "memoTurnStart" {
+      if (event == "turnStart" or event == "memoTurnStart") and not x.extra {
         draw(b, u, 1)
         if event == "turnStart" and x.unit == u { check(u.state) }
       }
@@ -162,13 +164,13 @@ role R1201 "1201" {
         // 每次海底捞月只选中自己一次，摸牌数量不影响司铎层数。
         b.emit("targetAlly", {unit: u, target: u, kind: "战技"})
         let s = u.state
+        if u.rank >= 4 and b.random("不求人") < 0.24 { s.chase = true }
         draw(b, u, u.param("skill", "02", 0))
         s.stacks = Math.min(u.param("skill", "02", 2), s.stacks + 1)
         if not s.refunded and traceEnabled(u, "争番") {
           b.sp(1)
           s.refunded = true
         }
-        if u.rank >= 4 and b.random("不求人") < 0.24 { s.chase = true }
         check(s)
       }
     }
@@ -177,11 +179,11 @@ role R1201 "1201" {
       run: fn(b, u) {
         b.strike(u, "终结技", fn() {
           for e in b.targets() { b.deal(u, e, u.param("ultimate", "03", 0), {label: "四幺暗刻？和！", breakPower: 20, dmg: u.rank >= 1 ? 10 : 0}) }
-        })
-        u.state.a = 4
+        }, {targets: b.targets()})
+        u.state.a = 0
         u.state.b = 0
         u.state.c = 0
-        if b.choosing == u or u.state.stacks { check(u.state) }
+        u.state.kong = true
         b.energy(u, 5)
       }
     }

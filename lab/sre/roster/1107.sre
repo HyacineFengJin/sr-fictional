@@ -8,7 +8,7 @@ role R1107 "1107" {
   element "物理"
   energy 110 start 55
   technique "胜利的小小代价"
-  coverage "独立敌方攻击分开反击，群攻仅一次。WIP · 六魂按每次攻击判定一次，特殊免反击攻击未区分。"
+  coverage "六魂按每个受击队友独立判定，标记与反击分别处理。同次群攻只反击一次，独立攻击分开，免反击和受控时不消耗强化次数。"
   baseStats {hp: 1241.856, atk: 737.352, def: 485.1, spd: 90}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -58,6 +58,7 @@ role R1107 "1107" {
     data fields = {counter: ["强化反击", 3]}
 
     hook setup(b, u) {
+      u.counterSteps = bag()
       if u.tech {
         b.buff(u, "胜利的小小代价", 2, {aggro: 500}, u)
         b.enqueue(u, "秘技", "胜利的小小代价", fn() { b.shave(u, b.main(), 20) }, 0)
@@ -73,18 +74,31 @@ role R1107 "1107" {
           if hasEffectFrom(u, "是约定不是命令", u) { x.amount *= 1 - u.param("ultimate", "03", 3) }
           if u.state.guard { x.amount *= 0.7 }
         }
-        if event == "hurt" {
-          if traceEnabled(u, "家人") and b.random("家人") < 0.35 { cleanseDebuffs(b, u, false, 1, true) }
-          if u.rank >= 4 { u.state.guard = true }
-        }
       }
-      if event != "enemyAttackStepEnd" or not b.foes.includes(x.unit) { stop }
+      if not b.foes.includes(x.unit) { stop }
       let m = x.unit
-      let marked = x.victims.includes(u) or u.rank >= 6 and b.random("六魂 · 反击") < 0.5
-      if marked { b.buff(m, "反击标记", 999, {}, u) }
-      if not marked and not u.state.counter { stop }
+      if event == "enemyAttackStepStart" {
+        let self = x.victims.includes(u)
+        if self and traceEnabled(u, "家人") and b.random("家人") < 0.35 { cleanseDebuffs(b, u, false, 1, true) }
+        if x.noCounter { stop }
+        // 六魂给每个队友分别挂监听。反击标记总会添加，反击本身才抽概率。
+        let trigger = self
+        if self or u.rank >= 6 { b.buff(m, "反击标记", 999, {}, u) }
+        if u.rank >= 6 {
+          for v in x.victims {
+            if v != u and b.random("六魂 · 反击") < 0.5 { trigger = true }
+          }
+        }
+        if trigger { u.counterSteps.add(x.victims) }
+      }
+      if event != "enemyAttackStepEnd" { stop }
+      if x.victims.includes(u) and u.rank >= 4 { u.state.guard = true }
+      let marked = u.counterSteps.has(x.victims)
+      u.counterSteps.delete(x.victims)
+      if x.noCounter or not marked and not u.state.counter { stop }
+      if not b.targetable(m) or u.buffs.some(fn(f) { return f.control }) { stop }
       b.enqueue(u, "反击", "因为我们是家人", fn() {
-        if not b.available().includes(u) or not b.targetable(m) or u.buffs.some(fn(f) { return f.control and f.skip }) { stop }
+        if not b.available().includes(u) or not b.targetable(m) or u.buffs.some(fn(f) { return f.control }) { stop }
         let boost = u.state.counter > 0
         if not boost and not marked { stop }
         if boost { u.state.counter -= 1 }
@@ -114,15 +128,17 @@ role R1107 "1107" {
       run: fn(b, u) {
         b.pay(u)
         b.strike(u, "战技", fn() {
+          let marked = b.targets().filter(fn(e) { return hasEffectFrom(e, "反击标记", u) })
+          splitHits(b, marked, [1, 1, 1, 1], fn(e, w) {
+            b.deal(u, e, u.param("skill", "02", 1) * w, {label: "反击标记"})
+          })
           for e in b.targets() {
             b.deal(u, e, u.param("skill", "02", 0), {label: "史瓦罗在看着你", breakPower: 10})
-            let mark = effectFrom(e, "反击标记", u)
-            if mark {
-              b.deal(u, e, u.param("skill", "02", 1), {label: "反击标记"})
-              if u.rank < 1 { e.buffs = e.buffs.filter(fn(f) { return f != mark }) }
-            }
           }
-        })
+          if u.rank < 1 {
+            for e in marked { e.buffs = e.buffs.filter(fn(f) { return f.name != "反击标记" or f.by != u.uid }) }
+          }
+        }, {targets: b.targets()})
         b.energy(u, 30)
       }
     }

@@ -8,7 +8,7 @@ role R1312 "1312" {
   element "冰"
   energy 100 start 50
   technique "停一停吧，你真美丽！"
-  coverage "终结技逐段判定冻结和减防，首段锁定目标。WIP · 特殊敌人冻结抵抗。"
+  coverage "终结技首段锁定目标，其余段随机。每段先判二魂减防，再判冻结，最后造成伤害。冻结单独乘控制抵抗和冻结抵抗，免冻不影响二魂减防。"
   baseStats {hp: 1270.08, atk: 599.76, def: 396.9, spd: 96}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -58,7 +58,7 @@ role R1312 "1312" {
     data fields = {hits: ["终结技段数", 10], refund: ["战技返点", 1]}
 
     fn add(u, n) { u.state.hits = Math.min(u.param("ultimate", "03", 4), u.state.hits + n) }
-    hook setup(b, u) { if u.tech { add(u, 2) } }
+    hook setup(b, u) { if u.tech { add(u, tableParam(u, "07", 1, 1)) } }
     hook on(b, u, event, x) {
       if event == "spent" and x.used == "sp" {
         add(u, talentParam(u, 1))
@@ -89,7 +89,7 @@ role R1312 "1312" {
         let m = b.main()
         b.strike(u, "战技", fn() {
           for e in aroundTarget(b.targets(), m) { b.deal(u, e, u.param("skill", "02", e == m ? 0 : 1), {label: "客…客房服务！", breakPower: e == m ? 20 : 10}) }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         b.energy(u, 30)
 
         if u.state.refund {
@@ -112,12 +112,13 @@ role R1312 "1312" {
           repeat n as i {
             if not b.targets().length { break }
             let e = i == 0 ? b.main() : b.pick(b.targets(), "要…要迟到了！")
-            if statusLands(b, u, e, p[2] + (i == 0 and traceEnabled(u, "释放") ? 0.8 : 0), "冻结") {
-              e.frozen = true
-              e.freezeHit = {unit: u, n: p[3]}
-            }
-            if u.rank >= 2 and statusLands(b, u, e, 0.24, "二魂") { applyDebuff(b, u, e, "二魂 · 减防", 3, {defDown: 16}) }
-            b.deal(u, e, p[1] + (u.rank >= 4 ? 0.06 : 0), {label: "要…要迟到了！", breakPower: i == 0 ? 10 : 5})
+            b.hitFrame(i, fn() {
+              if u.rank >= 2 and statusLands(b, u, e, 0.24, "二魂") { applyDebuff(b, u, e, "二魂 · 减防", 3, {defDown: 16}) }
+              if statusLands(b, u, e, p[2] + (i == 0 and traceEnabled(u, "释放") ? 0.8 : 0), "冻结") {
+                freezeTarget(b, u, e, p[3])
+              }
+              b.deal(u, e, p[1] + (u.rank >= 4 ? 0.06 : 0), {label: "要…要迟到了！", breakPower: i == 0 ? 10 : 5})
+            })
           }
         })
         u.casting = false

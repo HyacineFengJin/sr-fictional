@@ -8,7 +8,7 @@ role R1315 "1315" {
   element "物理"
   energy 115 start 57.5
   technique "三乘九的微笑"
-  coverage "对峙后同回合继续选招，优势口袋按目标独立计。同一击同时击破、消灭时各记一层。终结技锁定对峙目标。WIP · 天赋击破伤害按击破后持有的层数结算。"
+  coverage "强化普攻按起手优势口袋层数削韧，六段后检查击破并用起手层数结算天赋。对峙目标同击击破和消灭各记一层。"
   baseStats {hp: 1203.048, atk: 620.928, def: 436.59, spd: 107}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -64,6 +64,8 @@ role R1315 "1315" {
     fn clear(u) {
       if u.foe { u.foe.buffs = u.foe.buffs.filter(fn(f) { return f.name != "绝命对峙" or f.by != u.uid }) }
       u.ended = false
+      u.duelAttack = null
+      u.awards = 0
       u.foe = null
       u.state.duel = 0
     }
@@ -100,19 +102,26 @@ role R1315 "1315" {
         if u.state.duel and not --u.state.duel { clear(u) }
       }
       if not u.foe { stop }
+      if event == "attackStart" and not u.duelAttack { u.duelAttack = x.id }
+      if event == "attackEnd" and u.duelAttack == x.id {
+        u.duelAttack = null
+        repeat (u.awards or 0) as i { pocket(b, u) }
+        u.awards = 0
+      }
       if event == "beforeHurt" and x.unit == u {
         if x.from == u.foe { x.amount *= 1 + u.param("skill", "02", 1) - (u.rank >= 4 ? 0.12 : 0) }
         else if traceEnabled(u, "蛇之上行") { x.amount *= 0.7 }
       }
       if ["break", "kill"].includes(event) and x.enemy == u.foe {
-        pocket(b, u)
+        if u.duelAttack { u.awards = (u.awards or 0) + 1 }
+        else { pocket(b, u) }
         // 致死伤害仍可在该次攻击里完成削韧。等两种事件都派发后再移除对峙。
         u.ended = true
       }
-      if event == "waveStart" or event == "enemyLeave" and x.enemy == u.foe or u.ended and ["attackEnd", "actionResolved"].includes(event) { clear(u) }
+      if event == "waveStart" or event == "enemyLeave" and x.enemy == u.foe or u.ended and not u.duelAttack and ["attackEnd", "actionResolved"].includes(event) { clear(u) }
     }
-    fn hit(b, u, e, ratio) {
-      let cap = Math.min(e.maxTough, 10 * talentParam(u, 5))
+    fn hit(b, u, e, ratio, maxTough) {
+      let cap = Math.min(maxTough, 10 * talentParam(u, 5))
       let base = 3767.5533 * (0.5 + cap / 40) * (1 + b.stat(u).be / 100)
       b.deal(u, e, ratio * 2, {label: "轮中五豆", type: "击破", base: base, additional: true})
     }
@@ -123,13 +132,23 @@ role R1315 "1315" {
         let e = u.foe
         b.strike(u, "强化普攻", fn() {
           let list = aroundTarget(b.targets(), e)
-          let power = 20 * (1 + u.state.pocket * talentParam(u, 3))
-          b.deal(u, e, u.param("basic", "08"), {label: "击锤连弩", breakPower: power})
-          if u.state.pocket and e.tough <= 0 {
-            let ratio = talentParam(u, u.state.pocket - 1)
-            hit(b, u, e, ratio)
-            if u.rank >= 6 {
-              for t in list { hit(b, u, t, ratio * (t == e ? 0.4 : 0.7)) }
+          let stacks = u.state.pocket
+          let power = 20 * (1 + stacks * talentParam(u, 3))
+          // 同一串子弹打在锁定目标上，致死后仍完成这次攻击剩余的削韧。
+          repeat 6 as i {
+            b.hitFrame(i, fn() {
+              if b.targetable(e) {
+                b.deal(u, e, u.param("basic", "08") / 6, {label: "击锤连弩", breakPower: power / 6})
+              } else if e.hp <= 0 { b.shave(u, e, power / 6, {finishHit: true}) }
+            })
+          }
+          if stacks and e.tough <= 0 {
+            let ratio = talentParam(u, stacks - 1)
+            for w in [0.2, 0.2, 0.6] {
+              hit(b, u, e, ratio * w, e.maxTough)
+              if u.rank >= 6 {
+                for t in list { hit(b, u, t, ratio * w * (t == e ? 0.4 : 0.7), e.maxTough) }
+              }
             }
           }
         }, {finishLethalCut: true})
@@ -140,7 +159,11 @@ role R1315 "1315" {
     basic "蹄铁裂颅" {
       kind: "普攻",
       run: fn(b, u) {
-        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01"), {label: "蹄铁裂颅", breakPower: 10}) })
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [3, 7], fn(e, w) {
+            b.deal(u, e, w * u.param("basic", "01"), {label: "蹄铁裂颅", breakPower: 10 * w})
+          })
+        })
         b.energy(u, 20)
         b.sp(1)
       }
@@ -167,7 +190,10 @@ role R1315 "1315" {
         let e = u.foe or b.main()
         b.strike(u, "终结技", fn() {
           b.implant(u, e, "物理", u.param("ultimate", "03", 2), "尘魔舞者的日落秀")
-          b.deal(u, e, u.param("ultimate", "03"), {label: "尘魔舞者的日落秀", breakPower: 30})
+          splitHits(b, [e], [2, 8], fn(t, w, i) {
+            b.deal(u, t, w * u.param("ultimate", "03"), {label: "尘魔舞者的日落秀", breakPower: 30 * w})
+            if i == 0 and t.hp <= 0 { b.shave(u, t, 24, {finishHit: true}) }
+          })
           b.advance(e, -100 * u.param("ultimate", "03", 1), u)
         }, {finishLethalCut: true})
         b.energy(u, 5)

@@ -62,6 +62,21 @@ function validateAxis(a){
 function axisRoster(){
  return Object.fromEntries(catalogList(roles,defaults).map(r=>[r.id,r]))
 }
+// Fields can describe transient counters as well as editable starting values.
+// Only the role's initial state declares a field's input type.
+function checkRoleResources(role,state){
+ for(const [key,[label]] of Object.entries(role.fields||{})){
+   const init=role.state?.[key],value=state?.[key]
+   if(typeof init==='boolean'){
+     if(typeof value==='boolean'||value===0||value===1)continue
+   }else if(Number.isFinite(init)){
+     if(Number.isFinite(value))continue
+   }else if(init===undefined){
+     if(value===undefined||Number.isFinite(value))continue
+   }else if(value===null||typeof value===typeof init)continue
+   throw Error('角色资源格式错误 · '+role.name+' · '+label)
+ }
+}
 function axisMember(input,roster,lookup){
  const spec=typeof input==='string'||typeof input==='number'?{id:String(input)}:input
  if(!spec||typeof spec!=='object'||Object.keys(spec).some(k=>!axisBuildKeys.includes(k)&&k!=='name'))
@@ -87,6 +102,7 @@ function axisMember(input,roster,lookup){
     !Object.values(v.state).every(x=>Number.isFinite(x)||typeof x==="boolean"||typeof x==="string"||x===null)||![v.bonus,v.traces].every(o=>Object.values(o).every(Number.isFinite))||
     !Object.entries(r.traces||{}).every(([k,max])=>Number.isInteger(v.traces[k])&&v.traces[k]>=1&&v.traces[k]<=max))
    throw Error('行动轴角色实例有误 · '+r.name)
+ checkRoleResources(r,v.state)
  if(kits[r.id]){
    v.gear.cone=String(v.gear.cone)
    if(!validCone(r,v.gear))

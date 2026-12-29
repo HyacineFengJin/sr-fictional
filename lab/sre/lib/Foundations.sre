@@ -246,7 +246,7 @@ library Foundations {
       equipped: ["21016"], events: ["hurt"],
       on: fn(b, event, {unit: u, from}) {
         if u?.gear?.cone != "21016" or not from or not b.foes.includes(from) or not b.targetable(from) { stop }
-        if statusLands(b, u, from, u.lc[1], "宇宙市场趋势") {
+        if statusLands(b, u, from, u.lc[1], "宇宙市场趋势", 0, "灼烧") {
           applyDot(b, u, from, "宇宙市场趋势 · 灼烧", u.lc[3], {kind: "灼烧", element: "火", multiplier: u.lc[2], baseStat: "def"})
         }
       }

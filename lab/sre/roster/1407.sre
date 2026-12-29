@@ -7,7 +7,7 @@ role R1407 "1407" {
   element "量子"
   energy 0 start 0
   technique "悲鸣，赐死之先声"
-  coverage "死龙可逐次选择焰息或爪痕，第三回合自动耗尽。80 级新蕊按 34000，抗性降低以等值穿透结算。焰息十等分。死龙后援与月茧只保护角色本体。死龙生命上限固定，攻击按遐蝶生命上限及死龙自身伤害面板结算。WIP · 定向治疗与部分单体增益的选取范围待核。"
+  coverage "死龙为我方后援，可被直接治疗和选为增益目标，敌方无法选中，横排扩散不波及。死龙生命上限固定，按遐蝶生命上限及自身面板造成伤害。焰息十段，第三回合自动耗尽。"
   baseStats {hp: 1629.936, atk: 523.908, def: 485.1, spd: 95}
   stats {hp: 8050, atk: 1490, def: 1090, spd: 94, cr: 63, cd: 174}
 
@@ -136,6 +136,8 @@ role R1407 "1407" {
         return panel
       }, false)
       u.memosprite.inField = true
+      u.memosprite.allyTargetable = true
+      u.wing.backline = true
       // CastoriceServant.OnStack 重设 BaseHP，HPAddedRatio 与 HPDelta 均锁为零。
       u.memosprite.fixedHp = true
       b.addClock(u.wing, fn() {
@@ -173,7 +175,7 @@ role R1407 "1407" {
     }
 
     hook spend(b, u, ratio) {
-      for v in fieldTargets(b) { b.drain(v, v.hp * ratio, u) }
+      for v in fieldTargets(b) { if v != u.wing { b.drain(v, v.hp * ratio, u) } }
     }
 
     hook gain(u, n) {
@@ -287,7 +289,7 @@ role R1407 "1407" {
         u.role.hit(b, u, b.pick(b.targets(), "晦翼弹射"), q(0) + s.overflow, "灼掠幽墟的晦翼", bonus, true, 5)
       }
       // 晦翼治疗仍在本次召唤内结算。它不为下一次召唤攒新蕊。
-      for v in fieldTargets(b) { b.heal(v, b.stat(u).hp * q(2) + q(3), u) }
+      for v in fieldTargets(b) { if v != u.wing { b.heal(v, b.stat(u).hp * q(2) + q(3), u) } }
       s.dragon = 0
       s.flames = 0
       s.dragonTurns = 0
@@ -378,7 +380,7 @@ role R1407 "1407" {
               b.deal(u, e, p(e == t ? 1 : 2), {base: b.stat(u).hp, label: "缄默，幽蝶之轻抚", breakPower: e == t ? 20 : 10})
             }
           }
-        })
+        }, {targets: b.targets()})
       }
     }
 
@@ -400,7 +402,7 @@ role R1407 "1407" {
               u.role.hit(b, u, e, p(i), "骸爪，冥龙之环拥", 0, i == 2)
             }
           }
-        }, {joint: true})
+        }, {joint: true, targets: b.targets()})
       }
     }
 

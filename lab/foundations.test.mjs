@@ -104,6 +104,9 @@ function probe(b){
  case 21015:{
    e.effectRes=100;hits();near(+!!has(e,'攻陷'),0)
    b.buff(e,'降低抵抗',2,{effectResDown:100},u);b.buff(u,'命中',2,{ehr:100},u)
+   // 基础抵抗 100% 是免疫。低于免疫线时，减抗和命中才生效。
+   hits('战技',[e,e]);near(+!!has(e,'攻陷'),0)
+   e.effectRes=99
    hits('战技',[e,e]);const f=has(e,'攻陷')
    near(+f.debuff,1);near(f.turns,a[2]);near(f.mods.defDown,a[1]*100);break
  }

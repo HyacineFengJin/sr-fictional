@@ -8,7 +8,7 @@ role R1218 "1218" {
   element "火"
   energy 100 start 50
   technique "旺火却乱"
-  coverage "烬煨作为灼烧结算，层数只增加易伤和六魂减抗。敌方出招前才施加结界层数，冻结跳过不触发。WIP 炙香按期间峰值。"
+  coverage "烬煨作为灼烧结算，层数只增加易伤和六魂减抗。敌方出招前才施加结界层数，冻结跳过不触发。炙香按本次结界期间的峰值给新入场目标施加烬煨，最少一层，重开结界重新计算。"
   baseStats {hp: 1358.28, atk: 601.524, def: 509.355, spd: 98}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -75,7 +75,7 @@ role R1218 "1218" {
       if u.state.zone { u.state.peak = Math.max(n, u.state.peak) }
     }
     fn ash(b, u, e, chance, talent = false) {
-      if statusLands(b, u, e, chance, "烬煨") {
+      if statusLands(b, u, e, chance, "烬煨", 0, "灼烧") {
         setAsh(b, u, e, stacks(e, u) + (talent and u.rank >= 1 ? 2 : 1))
         return true
       }
@@ -85,6 +85,9 @@ role R1218 "1218" {
       if u.rank >= 4 { applyDebuff(b, u, e, "藏腑和平", 9999, {atkDown: 15}) }
     }
     fn expire(b, u) {
+      u.state.peak = 0
+      u.state.quota = 0
+      u.state.zone = 0
       for e in b.foes { e.buffs = e.buffs.filter(fn(f) { return f.name != "藏腑和平" or f.by != u.uid }) }
     }
     hook onDefeat(b, u) { expire(b, u) }
@@ -98,7 +101,7 @@ role R1218 "1218" {
               ash(b, u, e, 1)
             }
           })
-        }, 0)
+        }, -60)
       }
     }
     hook share(b, u, v, p) {
@@ -123,10 +126,14 @@ role R1218 "1218" {
         x.unit.ashTurn = x.unit.turn
         if ash(b, u, x.unit, u.param("ultimate", "03", 1)) { s.quota -= 1 }
       }
-      if event == "enemyEnter" or event == "phaseStart" {
+      // 炙香仅监听新实体创建。原敌人换血条时只恢复结界自身的效果。
+      if ["enemyEnter", "waveStart", "phaseStart"].includes(event) {
+        if event != "phaseStart" and traceEnabled(u, "炙香") {
+          for t in b.targets() { s.peak = Math.max(s.peak, stacks(t, u)) }
+        }
         for e in x.enemies {
           zone(b, u, e)
-          if traceEnabled(u, "炙香") { setAsh(b, u, e, Math.max(1, s.peak)) }
+          if event != "phaseStart" and traceEnabled(u, "炙香") { setAsh(b, u, e, Math.max(1, s.peak)) }
         }
       }
     }
@@ -155,7 +162,7 @@ role R1218 "1218" {
             ash(b, u, e, u.param("talent", "04", 0), true)
             if e == m { ash(b, u, e, u.param("skill", "02", 2)) }
           }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         b.energy(u, 30)
       }
     }
@@ -175,7 +182,7 @@ role R1218 "1218" {
             b.deal(u, e, u.param("ultimate", "03", 0), {breakPower: 20})
             ash(b, u, e, u.param("talent", "04", 0), true)
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 5)
       }
     }

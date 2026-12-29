@@ -86,7 +86,7 @@ library GearTeam {
           let r = v.eq
           if g.inner == "323" and companionPresent(v) { fast = true }
           if g.outer == "125" and has(v, "甘霖") { rain = true }
-          if g.outer == "128" and u.shield > 0 and (u.isMemo ? u.owner.memosprite.unit.shieldSource : u.shieldSource) == v.uid {
+          if g.outer == "128" and b.shieldOf(u, v) > 0 {
             p.cd += 15
           }
           if g.outer { mark?.(relics[g.outer], v) }

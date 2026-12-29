@@ -39,9 +39,9 @@ function test(l,id,opt={}){
 for(let disabled of [true,false]){
  const rows=test(arlan,1008,{team:[1103],disabledTraces:disabled?['坚忍']:[]})
  const row=rows.find(r=>r.label==='坚忍试验')
- const w=row.after.shared,rolls=row.rolls.filter(t=>t.label==='坚忍')
+ const w=row.after.shared,rolls=row.rolls.filter(t=>t.label.startsWith('火 · 阿兰 命中率 50.0%'))
  assert.equal(rolls.length,disabled?0:80)
- assert.equal(w.applied,80-rolls.filter(t=>t.n<.5).length)
+ assert.equal(w.applied,80-rolls.filter(t=>t.n>=.5).length)
  assert.equal(w.applied,w.stacks)
  if(disabled)assert.equal(w.applied,80)
  else assert.ok(w.applied>0&&w.applied<80)

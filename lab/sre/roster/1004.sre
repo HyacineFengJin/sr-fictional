@@ -1,6 +1,6 @@
 use Battle
 
-// 来自 Content/role-1004.json。技能名、削韧、回能与目标规则请核对 intake 摘要。
+// 来自 Content/role-1004.json。Nanoka 4.7.55，强化版。见核查-削韧与弱点。
 role R1004 "1004" {
   identity "1004"
   name "瓦尔特"
@@ -8,7 +8,7 @@ role R1004 "1004" {
   element "虚数"
   energy 120 start 60
   technique "画地为牢"
-  coverage "强化版。失重按每个受击目标的行动回合重置延后上限。WIP · 审判和天赋按每段命中结算，禁锢仅模拟减速和延后。"
+  coverage "强化版。审判与一魂每次施放对每名目标各一次，天赋逐段检查已有减速。终结技两段后判定禁锢，再施加失重。"
   baseStats {hp: 1125.432, atk: 620.928, def: 509.355, spd: 102}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -66,12 +66,13 @@ role R1004 "1004" {
 
     fn imprison(b, u, e, rate, delay, slow) {
       if statusLands(b, u, e, rate, "禁锢") {
-        applyDebuff(b, u, e, "禁锢", 1, {slow: slow * 100})
+        let debuff = applyDebuff(b, u, e, "禁锢", 1, {slow: slow * 100})
+        debuff.control = true
         b.advance(e, -100 * delay, u)
       }
     }
 
-    fn slowed(e) { return e.buffs.some(fn(f) { return f.mods.slow > 0 }) }
+    fn slowed(e) { return e.speed < e.base.spd or e.buffs.some(fn(f) { return f.mods.slow > 0 }) }
 
     hook setup(b, u) {
       if traceEnabled(u, "惩戒") { b.energy(u, 30) }
@@ -85,7 +86,22 @@ role R1004 "1004" {
     }
 
     hook modifyHit(b, u, c) {
-      if u.rank >= 4 and hasEffectFrom(c.e, "失重", u) { c.s.pen += 30 }
+      let e = c.e
+      if u.rank >= 4 and hasEffectFrom(e, "失重", u) { c.s.pen += 30 }
+      if c.attack and not c.o.additional and not c.attack.enemies.has(e) and hasEffectFrom(e, "失重", u) {
+        if (e.state.weightDelays or 0) < u.param("ultimate", "03", 5) {
+          e.state.weightDelays = (e.state.weightDelays or 0) + 1
+          b.advance(e, -100 * u.param("ultimate", "03", 4), u)
+        }
+        if traceEnabled(u, "惩戒") and b.party.includes(c.u) {
+          let v = c.u
+          let previous = effectFrom(v, "惩戒", u)?.count or 0
+          let count = Math.min(10, previous + 1)
+          let effect = b.buff(v, "惩戒", 2, {dmg: count * 10}, u)
+          effect.count = count
+          c.s.dmg += (count - previous) * 10
+        }
+      }
       if u.rank >= 6 and c.u == u and ["战技", "终结技"].includes(c.tag) and slowed(c.e) {
         c.s.cr += 30
         c.s.cd += 60
@@ -93,21 +109,11 @@ role R1004 "1004" {
     }
 
     hook on(b, u, event, x) {
-      if event == "enemyTurnStart" { x.unit.state.weightDelays = 0 }
+      if event == "enemyTurnStart" and x.unit.state.weightDelays { x.unit.state.weightDelays = 0 }
       if event != "damage" or not x.hit.attack { stop }
       let e = x.enemy
       let tag = x.hit.tag
       if hasEffectFrom(e, "失重", u) and x.hit.firstHit {
-        if (e.state.weightDelays or 0) < u.param("ultimate", "03", 5) {
-          e.state.weightDelays = (e.state.weightDelays or 0) + 1
-          b.advance(e, -100 * u.param("ultimate", "03", 4), u)
-        }
-        if traceEnabled(u, "惩戒") {
-          let v = x.unit
-          let count = Math.min(10, (effectFrom(v, "惩戒", u)?.count or 0) + 1)
-          let effect = b.buff(v, "惩戒", 2, {dmg: count * 10}, u)
-          effect.count = count
-        }
         if x.unit == u and u.rank >= 1 and ["战技", "终结技"].includes(tag) {
           b.deal(u, e, u.param("ultimate", "03", 0) * 0.4, {label: "一魂 · 失重", additional: true})
         }
@@ -117,7 +123,7 @@ role R1004 "1004" {
         b.deal(u, e, u.param("talent", "04", 0), {label: "时空扭曲", additional: true})
         if u.rank >= 2 { b.energy(u, 3) }
       }
-      if traceEnabled(u, "审判") and ["普攻", "战技"].includes(tag) {
+      if x.hit.firstHit and traceEnabled(u, "审判") and ["普攻", "战技"].includes(tag) {
         b.deal(u, e, tag == "普攻" ? u.param("basic", "01", 0) * 0.8 : u.param("skill", "02", 0) * 1.2, {label: "审判", additional: true})
       }
     }
@@ -141,23 +147,27 @@ role R1004 "1004" {
           repeat 5 as i {
             let e = i == 0 ? b.main() : b.pick(b.targets())
             if not e { break }
-            if statusLands(b, u, e, u.param("skill", "02", 1), "虚空断界") { applyDebuff(b, u, e, "虚空断界", u.param("skill", "02", 3), {slow: u.param("skill", "02", 2) * 100}) }
-            b.deal(u, e, u.param("skill", "02", 0), {label: "虚空断界", breakPower: i == 0 ? 10 : 5})
+            b.deal(u, e, u.param("skill", "02", 0), {label: "虚空断界", breakPower: 10})
+            b.energy(u, 6)
+            if b.targetable(e) and statusLands(b, u, e, u.param("skill", "02", 1), "虚空断界") { applyDebuff(b, u, e, "虚空断界", u.param("skill", "02", 3), {slow: u.param("skill", "02", 2) * 100}) }
           }
         })
-        b.energy(u, 30)
       }
     }
 
     ultimate "拟似黑洞" {
       run: fn(b, u) {
         b.strike(u, "终结技", fn() {
+          splitHits(b, b.targets(), [1, 9], fn(e, w) {
+            b.deal(u, e, w * u.param("ultimate", "03", 0), {label: "拟似黑洞", breakPower: 20 * w})
+          })
           for e in b.targets() {
             imprison(b, u, e, u.param("ultimate", "03", 2), u.param("ultimate", "03", 1), u.param("ultimate", "03", 3))
-            b.deal(u, e, u.param("ultimate", "03", 0), {label: "拟似黑洞", breakPower: 20})
           }
-        })
-        for e in b.targets() { applyDebuff(b, u, e, "失重", u.param("ultimate", "03", 6), {slow: u.param("talent", "04", 2) * 100, defDown: u.param("talent", "04", 1) * 100}) }
+        }, {targets: b.targets()})
+        for e in b.targets() {
+          e.state.weightDelays = 0
+          applyDebuff(b, u, e, "失重", u.param("ultimate", "03", 6), {slow: u.param("talent", "04", 2) * 100, defDown: u.param("talent", "04", 1) * 100}) }
         if traceEnabled(u, "裁决") { b.energy(u, 5) }
         b.energy(u, 5)
       }

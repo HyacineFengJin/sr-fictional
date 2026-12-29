@@ -8,7 +8,7 @@ role R1317 "1317" {
   element "虚数"
   energy 140 start 70
   technique "忍步•血义理"
-  coverage "结印后立即获得额外回合，彩墨耗尽退出。WIP · 三段削韧分配采用前两段主攻10、相邻5，末段全体5。"
+  coverage "结印获得额外回合。强化普攻前两段分别选敌，各削主10、邻5，末段全体5，分别回能5、5、10。天赋另行全额削韧，末段新增充能留给下一次。"
   baseStats {hp: 1086.624, atk: 717.948, def: 460.845, spd: 96}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -80,9 +80,9 @@ role R1317 "1317" {
     data fields = {ink: ["彩墨", 3], charge: ["充能", 15]}
 
     fn add(u, n) { u.state.charge = Math.min(talentParam(u) + (u.rank >= 6 ? 5 : 0), u.state.charge + n) }
-    fn impact(b, u, e, ratio, cut, name) {
+    fn impact(b, u, e, ratio, cut, name, rate = 0) {
       let base = 3767.5533 * (0.5 + e.maxTough / 40) * (1 + b.stat(u).be / 100)
-      b.deal(u, e, ratio * 0.5, {label: name, type: "击破", base: base, breakPower: cut, ignoreWeakness: true, additional: true})
+      b.deal(u, e, ratio * 0.5, {label: name, type: "击破", base: base, breakPower: cut, superBreak: rate, ignoreWeakness: true, additional: true})
     }
     hook setup(b, u) {
       if u.rank >= 6 { add(u, 5) }
@@ -129,17 +129,22 @@ role R1317 "1317" {
         b.strike(u, "强化普攻", fn() {
           repeat 2 as i {
             if not b.targets().length { break }
-            let m = b.main()
+            let m = b.segmentTarget("忍具•降魔花弁 · 第 " + (i + 1) + " 段")
             for e in aroundTarget(b.targets(), m) {
               b.deal(u, e, p[e == m ? 0 : 1], {label: "忍具•降魔花弁", rainbow: p[3], superBreak: rate, breakPower: e == m ? (u.rank >= 2 ? 15 : 10) : 5})
             }
+            b.energy(u, 5)
           }
+          // 第三段开头记录本轮充能。先结算所有目标直伤，再结算全体天赋。
           let n = u.state.charge
           u.state.charge = 0
           for e in b.targets() {
             b.deal(u, e, p[2], {label: "忍具•降魔花弁", rainbow: p[3], superBreak: rate, breakPower: 5})
-            impact(b, u, e, talentParam(u, 2) + talentParam(u, 4) * n, talentParam(u, 3) + talentParam(u, 5) * n, "忍•科学•堪忍袋")
           }
+          for e in b.targets() {
+            impact(b, u, e, talentParam(u, 2) + talentParam(u, 4) * n, talentParam(u, 3) + talentParam(u, 5) * n, "忍•科学•堪忍袋", rate)
+          }
+          b.energy(u, 10)
           if u.rank >= 6 { add(u, 5) }
         })
         u.state.ink -= 1
@@ -150,7 +155,11 @@ role R1317 "1317" {
     basic "忍术•七转八起" {
       kind: "普攻",
       run: fn(b, u) {
-        b.strike(u, "普攻", fn() { b.deal(u, b.main(), u.param("basic", "01"), {label: "忍术•七转八起", breakPower: 10}) })
+        b.strike(u, "普攻", fn() {
+          splitHits(b, [b.main()], [1, 1], fn(e, w) {
+            b.deal(u, e, w * u.param("basic", "01"), {label: "忍术•七转八起", breakPower: 10 * w})
+          })
+        })
         b.energy(u, 20)
         b.sp(1)
       }
@@ -162,8 +171,10 @@ role R1317 "1317" {
       run: fn(b, u) {
         b.pay(u)
         b.strike(u, "战技", fn() {
-          for e in b.targets() { b.deal(u, e, u.param("skill", "02"), {label: "忍切•初志贯彻", breakPower: 10}) }
-        })
+          splitHits(b, b.targets(), [1, 1], fn(e, w) {
+            b.deal(u, e, w * u.param("skill", "02"), {label: "忍切•初志贯彻", breakPower: 10 * w})
+          })
+        }, {targets: b.targets()})
         b.energy(u, 30)
       }
     }

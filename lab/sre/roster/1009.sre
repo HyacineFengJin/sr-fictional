@@ -66,7 +66,7 @@ role R1009 "1009" {
       if x.unit != u { stop }
       if event == "damage" and x.hit.firstHit {
         u.state.charge = Math.min(u.param("talent", "04", 1), u.state.charge + (x.enemy.weak.includes("火") ? 2 : 1))
-        if x.hit.tag == "普攻" and traceEnabled(u, "火花") and statusLands(b, u, x.enemy, 0.8, "火花") {
+        if x.hit.tag == "普攻" and traceEnabled(u, "火花", 0, "灼烧") and statusLands(b, u, x.enemy, 0.8, "火花", 0, "灼烧") {
           applyDot(b, u, x.enemy, "火花", 3, {kind: "灼烧", element: "火", multiplier: u.param("basic", "01", 0) * 0.5})
         }
       }

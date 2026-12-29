@@ -8,7 +8,7 @@ role R1207 "1207" {
   element "虚数"
   energy 130 start 65
   technique "云鸢逐风"
-  coverage "鸣弦号令、气壮回能、满能逐人记次与六魂先叠层。WIP 襄尺仅对引擎控制事件生效。"
+  coverage "襄尺抵挡一次负面效果，驭空第二个正常回合开始后恢复。鸣弦号令期间气壮回能，满能逐人记次，六魂先叠层再结算终结技。"
   baseStats {hp: 917.28, atk: 599.76, def: 374.85, spd: 107}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -76,9 +76,11 @@ role R1207 "1207" {
     hook on(b, u, event, x) {
       let s = u.state
       let v = x.unit
-      if event == "beforeControl" and v == u and not x.prevent and traceEnabled(u, "襄尺") and u.turn >= s.guard {
+      if event == "turnStart" and v == u and not x.extra and s.guard > 0 { s.guard -= 1 }
+      if event == "beforeSelfDebuff" and v == u and not x.prevent and traceEnabled(u, "襄尺") and not s.guard {
         x.prevent = true
-        s.guard = u.turn + 2
+        s.guard = 2
+        b.note("襄尺 · 抵挡" + x.name)
       }
       if event == "energized" and u.rank >= 2 and v.maxEnergy and v.energy >= v.maxEnergy and not u.full.includes(v) {
         u.full.push(v)

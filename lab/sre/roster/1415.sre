@@ -459,7 +459,7 @@ role R1415 "1415" {
       let s = u.state
       let v = x.unit
       if event == "damage" and s.field and x.hit.type != "真实" and x.enemy.hp > 0 and x.hit.value > 0 and b.party.includes(v) {
-        b.deal(v, x.enemy, fieldRatio(u), {type: "真实", base: x.hit.value, label: "来世的乐土", additional: true})
+        b.deal(v, x.enemy, fieldRatio(u), {type: "真实", base: x.hit.value, label: "来世的乐土", additional: true, converted: true, memo: x.hit.memo})
       }
       if u.rank >= 6 and s.songs and s.demi and ["enemyEnter", "waveStart", "phaseStart"].includes(event) {
         defenseRipple(b, u, x.enemies)

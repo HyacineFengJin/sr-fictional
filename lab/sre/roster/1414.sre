@@ -63,10 +63,7 @@ role R1414 "1414" {
       let factor = 1 + p.shieldBonus / 100
       let cap = (p.atk * skill(u, 0) + skill(u, 1)) * factor * skill(u, 3)
       for v in targets {
-        let prev = v.shield
-        v.shield = Math.min(cap, prev + (ratio * p.atk + flat) * mult * factor)
-        b.buff(v, "地载八荒", skill(u, 2), {}, u).srShield = true
-        b.emit("shield", {unit: v, from: u, amount: v.shield - prev})
+        b.grantShield(v, u, "地载八荒", skill(u, 2), (ratio * p.atk + flat) * mult * factor, cap, "add")
       }
     }
 
@@ -106,13 +103,13 @@ role R1414 "1414" {
       let shieldNow = v.shield
       b.strike(u, "追加攻击", fn() {
         for e in b.targets() {
-          b.deal(u, e, ult(u, 1), {label: "强化龙灵", breakPower: 20})
-          b.deal(v, e, ult(u, 7) * doubled, {label: "同袍 · 龙灵", additional: true})
+          b.deal(u, e, ult(u, 1), {summon: true, label: "强化龙灵", breakPower: 20})
+          b.deal(v, e, ult(u, 7) * doubled, {label: "同袍 · 龙灵", summon: true, additional: true})
           if earth {
-            b.deal(v, e, u.earthVerse[3], {base: shieldNow, label: "献予「大地」之诗", element: v.element, additional: true})
+            b.deal(v, e, u.earthVerse[3], {base: shieldNow, label: "献予「大地」之诗", element: v.element, summon: true, additional: true})
           }
         }
-        if traceEnabled(u, "峥嵘") { b.deal(v, b.targets().sort(fn(a, c) { return c.hp - a.hp })[0], 0.4 * doubled, {label: "峥嵘", additional: true}) }
+        if traceEnabled(u, "峥嵘") { b.deal(v, b.targets().sort(fn(a, c) { return c.hp - a.hp })[0], 0.4 * doubled, {label: "峥嵘", summon: true, additional: true}) }
       })
     }
 

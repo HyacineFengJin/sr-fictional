@@ -116,14 +116,27 @@ function saveBuild(v,asNew=false){
  openLibrary(o.id,o.key)
  toast('已保存「'+o.instance+'」')
 }
+// A runtime-only counter (e.g. pending bounces) has no editable initial value.
+function startingFields(role){
+ return Object.entries(role.fields||{}).filter(([key])=>Number.isFinite(role.state?.[key])||typeof role.state?.[key]==='boolean')
+}
 function resourcesMarkup(u,prefix=''){
  const r=catalog[u.id]
- return '<div class="formGrid">'+num(prefix+'startHP','初始生命 %',u.hp,1,100)+(r.energy?num(prefix+'start','初始能量 / '+r.energy,u.energy,0,r.energy):'')+(r.path==='欢愉'?num(prefix+'good','初始好活',u.state.good,0,999,1):'')+Object.entries(r.fields).map(([k,[label,max,digits=0]])=>num(prefix+'res_'+k,label,u.state[k],0,max,10**-digits)).join('')+'</div>'
+ const fields=startingFields(r).map(([k,[label,max,digits=0]])=>{
+   const key=prefix+'res_'+k,value=u.state[k]??r.state[k]
+   return typeof r.state[k]==='boolean'?checkbox(key,label,value):num(key,label,value,0,max,10**-digits)
+ }).join('')
+ return '<div class="formGrid">'+num(prefix+'startHP','初始生命 %',u.hp,1,100)+(r.energy?num(prefix+'start','初始能量 / '+r.energy,u.energy,0,r.energy):'')+(r.path==='欢愉'?num(prefix+'good','初始好活',u.state.good,0,999,1):'')+fields+'</div>'
 }
 function readResources(u,f,prefix=''){
- u.hp=+f.get(prefix+'startHP');u.energy=+f.get(prefix+'start')
+ const r=catalog[u.id]
+ u.hp=+f.get(prefix+'startHP')
+ if(f.has(prefix+'start'))u.energy=+f.get(prefix+'start')
  if(f.has(prefix+'good'))u.state.good=+f.get(prefix+'good')
- for(const k of Object.keys(catalog[u.id].fields))u.state[k]=+f.get(prefix+'res_'+k)
+ for(const [k] of startingFields(r)){
+   const key=prefix+'res_'+k
+   u.state[k]=typeof r.state[k]==='boolean'?f.has(key):+f.get(key)
+ }
 }
 // A battle publishes only the controls installed by its participating rules.
 // Index-based form names keep authored identifiers separate from DOM keys.

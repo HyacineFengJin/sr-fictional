@@ -12,15 +12,15 @@ function scene(sim,id,opt={}){
 }
 const buff=(v,name)=>v.buffs.find(f=>f.name===name)
 
-// 白露。两次重抽皆可选择首目标。衣匠可选，死龙不可选。
+// 白露。两次重抽皆可选择首目标。衣匠和后援死龙均可被友方选中。
 const bounce=fixture(`
  place("布场",()=>v.role.ultimate.run(b,v))
  place("弹射",()=>{
    const mem=v.memosprite.unit
-   const first=v.id==="1402"?mem:v
+   const first=mem
    first.hp=1
    const choose=targets=>{
-     if(targets.includes(mem)!==(v.id==="1402"))throw Error("忆灵的选取范围不符")
+     if(!targets.includes(mem))throw Error("忆灵的选取范围不符")
      if(!targets.includes(first)||!targets.includes(u))throw Error("漏掉首目标或施放者")
      return first
    }
@@ -32,9 +32,9 @@ const bounce=fixture(`
 `)
 for(const id of [1402,1407]){
  const [,r]=scene(bounce,1211,{team:[id],rank:4,disabledTraces:['岐黄精义']})
- const t=r.after.units[1],recipient=id===1402?t.memo:t
+ const t=r.after.units[1],recipient=t.memo
  assert.equal(buff(recipient,'肘后备急除外障').mods.dmg,30)
- assert.equal(buff(id===1402?t:t.memo,'肘后备急除外障'),undefined)
+ assert.equal(buff(t,'肘后备急除外障'),undefined)
  assert.equal(buff(actor(r),'肘后备急除外障'),undefined)
 }
 

@@ -8,7 +8,7 @@ role R1307 "1307" {
   element "风"
   energy 120 start 60
   technique "取此真相，弃舍表征"
-  coverage "强化版。奥迹按实际层数结算并在自然结算时扩散。奥迹只引爆一次，视为四类持续伤害。WIP · 减半暂向上取整，本批结算后新增的层数单独保留。"
+  coverage "强化版。奥迹按实际层数结算并在自然结算时扩散。奥迹只引爆一次，视为四类持续伤害。自然结算在普通持续伤害后、海瑟音结界前。天赋叠层后清溢出，扩散后移除当前层数的一半（移除量向上取整），揭露期间免减半。"
   baseStats {hp: 1086.624, atk: 659.736, def: 485.1, spd: 102}
 
   // minor 已按属性合计。速度为固定值，百分比保留原单位。
@@ -87,8 +87,8 @@ role R1307 "1307" {
       let f = b.buff(e, "奥迹", 999, {}, u)
       f.debuff = true
       f.allDots = true
-      f.dot = {element: "风", kind: "奥迹", hpRatio: 0}
-      write(u, f, (previous?.count or 0) + total)
+      f.dot = {element: "风", kind: "奥迹", hpRatio: 0, priority: 90}
+      write(u, f, Math.min(999, (previous?.count or 0) + total))
       b.emit("debuffApplied", {unit: u, enemy: e, effect: f})
       return true
     }
@@ -102,16 +102,17 @@ role R1307 "1307" {
       }
     }
     hook setup(b, u) {
-      u.ticking = dict()
       enter(b, u, b.targets())
       if u.tech {
-        for e in b.targets() {
-          let chance = 1.5
-          repeat 32 as i {
-            if not arcana(b, u, e, 1, chance) { break }
-            chance *= 0.5
+        b.enqueue(u, "秘技", "取此真相，弃舍表征", fn() {
+          let chance = tableParam(u, "07", 1, 0)
+          let pool = b.targets()
+          repeat 99 as i {
+            pool = pool.filter(fn(e) { return arcana(b, u, e, 1, chance) })
+            if not pool.length { break }
+            chance *= tableParam(u, "07", 1, 1)
           }
-        }
+        }, -55)
       }
     }
     hook share(b, u, v, p) {
@@ -134,27 +135,21 @@ role R1307 "1307" {
       if u.rank >= 4 and ["enemyTurnStart", "kill"].includes(event) and effectFrom(x.enemy or x.unit, "揭露", u) { b.energy(u, 8) }
       if event == "damage" and x.hit.tag == "持续伤害" {
         let e = x.enemy
-        if x.unit == u and x.hit.name == "奥迹" {
-          let f = effectFrom(e, "奥迹", u)
-          if f {
-            // 引爆与自然结算都先按完整层数伤害，随后才清除溢出。记录本批已结算层数，
-            // 避免把奥迹自身及后续持续伤害新施加的层数一并减半。
-            let paid = Math.min(f.count, talentParam(u, 7) + (u.rank >= 6 ? 30 : 0))
-            write(u, f, paid)
-            u.ticking.set(e, paid)
-          }
-        }
+        // 伤害倍率已按跳伤前层数读取。OnBeforeBeingHitAll 的天赋叠层先于清除溢出。
         arcana(b, u, e, 1, talentParam(u, 1))
-      }
-      if event == "dotEnd" and u.ticking.has(x.enemy) {
-        let e = x.enemy
-        let paid = u.ticking.get(e)
-        u.ticking.delete(e)
-        if not x.natural { stop }
+        if x.unit != u or x.hit.name != "奥迹" { stop }
         let f = effectFrom(e, "奥迹", u)
-        if f and not effectFrom(e, "揭露", u) { write(u, f, Math.ceil(paid / 2) + f.count - paid) }
+        if not f { stop }
+        write(u, f, Math.min(f.count, talentParam(u, 7) + (u.rank >= 6 ? 30 : 0)))
+        if not x.natural { stop }
         for t in aroundTarget(b.targets(), e) {
           if t != e { b.deal(u, t, talentParam(u, 4), {label: "奥迹扩散", damageTag: "持续伤害", additional: true, crit: false}) }
+        }
+        // 配置移除 ceil(MDF_Layer / 2) 层。
+        if not effectFrom(e, "揭露", u) {
+          let left = f.count - Math.ceil(f.count / 2)
+          if left > 0 { write(u, f, left) }
+          else { e.buffs = e.buffs.filter(fn(v) { return v != f }) }
         }
       }
     }
@@ -178,7 +173,7 @@ role R1307 "1307" {
             expose(b, u, e)
             b.deal(u, e, u.param("skill", "02"), {label: "失坠，伪神的黄昏", breakPower: e == m ? 20 : 10})
           }
-        })
+        }, {primary: m, targets: aroundTarget(b.targets(), m)})
         b.energy(u, 30)
       }
     }
@@ -191,7 +186,7 @@ role R1307 "1307" {
             applyDebuff(b, u, e, "揭露", p[1], {vul: 100 * p[2] + (u.rank >= 4 ? 20 : 0)})
             b.deal(u, e, p[0], {label: "沉醉于彼界的臂湾", breakPower: 20})
           }
-        })
+        }, {targets: b.targets()})
         b.energy(u, 5)
       }
     }

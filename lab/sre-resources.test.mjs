@@ -218,8 +218,11 @@ for(const [body,pat] of rejects){
   const run=()=>compile(body+' basic "等待" {}').replayAxis(inputs(['dial']))
   assert.throws(run,e=>/dial\.sre:1:\d+/.test(e.message)&&pat.test(e.message),body)
 }
-for(const Dust of [-.001,true,'2.5']){
-  assert.throws(()=>counters.replayAxis(inputs([{id:'dial',state:{Dust}}])),/资源不足/)
+// A negative number reaches the fixed-point resource guard. Non-numeric
+// input now fails at import with the role and field name before simulation.
+assert.throws(()=>counters.replayAxis(inputs([{id:'dial',state:{Dust:-.001}}])),/资源不足/)
+for(const Dust of [true,'2.5']){
+  assert.throws(()=>counters.replayAxis(inputs([{id:'dial',state:{Dust}}])),/角色资源格式错误 · Dial · 星尘值/)
 }
 const excessive=counters.replayAxis(inputs([{id:'dial',state:{Dust:100.05}}],1)).result
 assert.equal(excessive.initial.units[0].state.Dust,1.24)
